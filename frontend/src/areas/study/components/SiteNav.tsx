@@ -5,7 +5,7 @@ import { useAuth } from "../../../store/auth";
 
 /**
  * Danh sách trang dùng chung cho header mọi trang và header Căn phòng (FR-PAGE-02).
- * Từ 768 px: 5 mục nằm một hàng, không xuống dòng. Dưới 768 px: gom vào nút ☰.
+ * Từ 768 px: 6 mục nằm một hàng, không xuống dòng. Dưới 768 px: gom vào nút ☰.
  * fullReload: dùng thẻ <a> (Căn phòng cần tải trang đầy đủ khi vào và khi rời).
  */
 export function SiteNav({ current, fullReload = false }: { current: string; fullReload?: boolean }) {

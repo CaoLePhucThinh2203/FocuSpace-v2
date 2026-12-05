@@ -20,7 +20,8 @@ import { drawStudyDesk, drawStudyLight, drawStudyStatic } from "../data/rooms/st
 import { drawBedLight, drawBedStatic } from "../data/rooms/bed";
 import { drawOutForeground, drawOutLight, drawOutStatic } from "../data/rooms/out";
 import { drawCurtains } from "../data/rooms/curtains";
-import { drawCharacter, drawDeskTop, drawHeadNotes } from "../data/rooms/character";
+import { drawCharacter, drawDeskTop, drawHeadNotes, setHeadArt } from "../data/rooms/character";
+import { loadHead } from "../../areas/study/engine/character";
 import { drawFire, drawStudyWindow } from "../data/rooms/studyAnim";
 import { drawBedAnim } from "../data/rooms/bedAnim";
 import { drawOutAnim } from "../data/rooms/outAnim";
@@ -40,6 +41,7 @@ type TestWindow = Window & { __focuspacePauseLoop?: boolean; __focuspace?: unkno
 export function startRoomEngine(): void {
   const tel = startRoomTelemetry();   // N10: phiên sử dụng, Pomodoro, lỗi client → POST /telemetry/batch (areas/garden/telemetry.ts)
   const state = loadState();
+  setHeadArt(loadHead(localStorage));   // đầu nhân vật tự vẽ ở Xưởng vẽ (FR-PAGE-09), không có thì đầu mặc định
   const { cfg: pomoCfg, pomo } = loadPomo();
   initRotation();
 

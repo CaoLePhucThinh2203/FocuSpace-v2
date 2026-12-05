@@ -25,20 +25,20 @@ test.describe("UC.12 Trang chủ, Giới thiệu (Thịnh)", () => {
     await page.goto("/");
   });
 
-  test("AC-12.4 từ 768 px menu 5 mục nằm 1 hàng; dưới 768 px thu thành nút ☰", async ({ page }) => {
+  test("AC-12.4 từ 768 px menu 6 mục nằm 1 hàng; dưới 768 px thu thành nút ☰", async ({ page }) => {
     await page.goto("/");
     const width = page.viewportSize()!.width;
     const menuBtn = page.getByRole("button", { name: "Mở menu các trang" });
     const links = page.locator("header ul[aria-label='Các trang'] a");
     if (width >= 768) {
       await expect(menuBtn).toBeHidden();
-      await expect(links).toHaveCount(5);
+      await expect(links).toHaveCount(6);
       const tops = await links.evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
       expect(new Set(tops).size).toBe(1);   // cùng một hàng
     } else {
       await expect(menuBtn).toBeVisible();
       await menuBtn.click();
-      await expect(page.locator("#site-menu a")).toHaveCount(5);
+      await expect(page.locator("#site-menu a")).toHaveCount(6);
     }
   });
 

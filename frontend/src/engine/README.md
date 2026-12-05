@@ -14,7 +14,8 @@ Engine không import React. Quy tắc nghiệp vụ (BR/AC) là **hàm thuần**
 | `core/viewport.ts` | Xoay trang trên điện thoại dựng dọc, toạ độ con trỏ, `$`, `fmt` | Thịnh |
 | `core/pixel.ts`, `core/pixelRenderer.ts`, `core/layerCache.ts` | Hàm vẽ pixel; vẽ dữ liệu hình đồ vật; canvas phụ cho lớp tĩnh | Thịnh |
 | `data/items/*.ts` | Hình 17 đồ vật (dữ liệu pixel, mục 4 của ENGINE-REFACTOR) | Hưng |
-| `data/rooms/study.ts`, `studyAnim.ts`, `character.ts` | Phòng học: lớp tĩnh, bàn, ánh sáng; cửa sổ theo thời tiết, lửa lò sưởi; nhân vật đọc sách | Thịnh |
+| `data/characters/head.ts` | Đầu nhân vật mặc định 22×20 (dữ liệu pixel: mắt mở, chớp mắt, ngủ). Đầu người dùng tự vẽ ở Xưởng vẽ `/studio` lưu ở LocalStorage `focuspace.character.v1`, engine nạp lúc khởi động (`areas/study/engine/character.ts` `loadHead`, PRD FR-PAGE-09) | Thịnh |
+| `data/rooms/study.ts`, `studyAnim.ts`, `character.ts` | Phòng học: lớp tĩnh, bàn, ánh sáng; cửa sổ theo thời tiết, lửa lò sưởi; nhân vật đọc sách (đầu vẽ từ dữ liệu pixel qua `drawHead` / `drawSleepHead`, `setHeadArt`) | Thịnh |
 | `data/rooms/bed.ts`, `bedAnim.ts` | Phòng ngủ: lớp tĩnh, ánh sáng; bầu trời đêm, dây đèn, người ngủ, đèn ngủ, đồng hồ treo tường | Lộc |
 | `data/rooms/out.ts`, `outAnim.ts` | Sân vườn: trời, khung cảnh, nhà, cây, ánh sáng; mây, xe, sóng, chim, xích đu | Nhiên |
 | `data/rooms/curtains.ts` | Rèm hai phòng trong nhà (hình học có test + hàm vẽ) | Thịnh |

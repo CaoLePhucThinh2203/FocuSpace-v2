@@ -7,6 +7,7 @@ const BASE_PAGES = [
   { path: "/library", label: "Thư viện", order: 20 },
   { path: "/account", label: "Tài khoản", order: 40 },
   { path: "/about", label: "Giới thiệu & Liên hệ", order: 50 },
+  { path: "/studio", label: "Xưởng vẽ", order: 60 },
 ];
 
 export const PAGES = [

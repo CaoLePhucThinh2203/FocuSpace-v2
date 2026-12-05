@@ -7,6 +7,7 @@ import { R, disc, pline, type Ctx } from "../../core/pixel";
 import { drawBedStars, stepBedRain, stepBedSnow, type Particles } from "../../systems/particles";
 import { drawCurtains } from "./curtains";
 import { BW } from "./bed";
+import { drawSleepHead } from "./character";
 
 export interface BedAnimEnv {
   weather: string;     // "stars" | "rain" | "wind" (tuyết rơi)
@@ -62,20 +63,9 @@ function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContex
   return [cv, cv.getContext("2d")!];
 }
 
-const sleepHead = once(() => {   // đầu giống nhân vật phòng học/sân vườn (không tai nghe, mắt nhắm), vẽ sẵn rồi xoay 90°
-  const [cv, k] = canvas(22, 20), hy = 3;
-  k.translate(-149, 0);
-  R(k, 152, hy, 16, 15, "#f0c39b"); R(k, 151, hy + 2, 18, 11, "#f0c39b");
-  R(k, 151, hy - 3, 18, 6, "#3a2418"); R(k, 150, hy, 2, 10, "#3a2418"); R(k, 168, hy, 2, 10, "#3a2418");
-  [152, 153, 155, 156, 157, 160, 161, 163, 165, 166].forEach((x, i) => R(k, x, hy + 3, 1, i % 3 ? 2 : 1, "#3a2418"));
-  R(k, 155, hy + 8, 3, 1, "#2a1a14"); R(k, 162, hy + 8, 3, 1, "#2a1a14");   // mắt nhắm
-  R(k, 153, hy + 10, 2, 1, "#e8968a"); R(k, 165, hy + 10, 2, 1, "#e8968a"); R(k, 159, hy + 11, 2, 1, "#b0705a");
-  return cv;
-});
-
 function drawBedSleeper(c: Ctx, f: number): void {
   c.save(); c.translate(376, 0); c.scale(-1, 1); drawBedSleeper0(c, f); c.restore();
-  c.save(); c.translate(288, 89); c.rotate(Math.PI / 2); c.drawImage(sleepHead(), -11, -9); c.restore();   // nằm ngửa: đỉnh đầu về đầu giường, mặt nhìn lên
+  c.save(); c.translate(288, 89); c.rotate(Math.PI / 2); drawSleepHead(c, -11, -9, f); c.restore();   // nằm ngửa: đỉnh đầu về đầu giường, mặt nhìn lên
 }
 function drawBedSleeper0(c: Ctx, f: number): void {
   const b = (f % 36) < 18 ? 0 : 1;                // nhịp thở

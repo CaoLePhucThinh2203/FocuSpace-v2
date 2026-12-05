@@ -10,6 +10,7 @@ const Room = lazy(() => import("./areas/study/pages/Room"));
 const Library = lazy(() => import("./areas/study/pages/Library"));
 const Account = lazy(() => import("./areas/study/pages/Account"));
 const About = lazy(() => import("./areas/study/pages/About"));
+const Studio = lazy(() => import("./areas/study/pages/Studio"));
 const NotFound = lazy(() => import("./areas/study/pages/NotFound"));
 // Trang dev xem đồ vật (docs/ENGINE-REFACTOR.md, Bước 1): bản build bỏ hẳn vì import.meta.env.DEV = false.
 const DevSprites = import.meta.env.DEV ? lazy(() => import("./dev/SpritesPage")) : null;
@@ -32,6 +33,7 @@ export default function App() {
             ))}
             <Route path="/account" element={<Account />} />
             <Route path="/about" element={<About />} />
+            <Route path="/studio" element={<Studio />} />
             {DevSprites && <Route path="/dev/sprites" element={<DevSprites />} />}
             {DevPixel && <Route path="/dev/pixel" element={<DevPixel />} />}
             <Route path="*" element={<NotFound />} />
