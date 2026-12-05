@@ -2,7 +2,7 @@
 # Render → New → Blueprint → chọn repo này. Điền DATABASE_URL (Neon) và CORS_ORIGIN khi Render hỏi.
 services:
   - type: web
-    name: focuspace-api
+    name: focuspace-v2-api
     runtime: node
     plan: free
     region: singapore
