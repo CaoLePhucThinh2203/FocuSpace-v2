@@ -36,24 +36,24 @@ export const ITEM_FX: Record<string, Fx> = {
   tv(c, it, f) {   // nhiễu sóng + vạch quét
     if (!it.on) return;
     for (let y = 9; y < 21; y++) for (let x = 3; x < 18; x++) {
-      const v = Math.random(); R(c, x, y, 1, 1, v < 0.33 ? "#d7e0da" : v < 0.66 ? "#8a948e" : "#3e4844");
+      const v = Math.random(); R(c, x, y, 1, 1, v < 0.33 ? "#c2c6de" : v < 0.66 ? "#7c7a9e" : "#48446b");
     }
-    R(c, 3, 9 + (f % 12), 15, 1, "rgba(255,255,255,.35)");
+    R(c, 3, 9 + (f % 12), 15, 1, "rgba(255,244,214,.30)");
   },
   clock(c, _it, f, env) {   // thời gian còn lại của Pomodoro, dấu ":" nhấp nháy khi đang chạy
     const p = env.pomo, txt = fmt(p.remaining).replace(":", (p.running && f % 10 >= 5) ? " " : ":");
-    drawText(c, txt, 4, 3, p.mode === "focus" ? "#9cf0a4" : "#9fd2f2");
+    drawText(c, txt, 4, 3, p.mode === "focus" ? "#8cc26e" : "#66d9e8");
   },
   fan(c, it, f) {   // cánh quạt quay (tắt: cánh đứng yên nằm trong khung hình)
     if (!it.on) return;
     const ang = f * 0.45;
-    for (let k = 0; k < 3; k++) { const t = ang + k * 2.094; pline(c, 9, 9, 9 + Math.cos(t) * 6.5, 9 + Math.sin(t) * 6.5, "#d8d8ee"); }
-    disc(c, 9, 9, 1.6, 1.6, "#5a5a78");
+    for (let k = 0; k < 3; k++) { const t = ang + k * 2.094; pline(c, 9, 9, 9 + Math.cos(t) * 6.5, 9 + Math.sin(t) * 6.5, "#c2c6de"); }
+    disc(c, 9, 9, 1.6, 1.6, "#48446b");
   },
   vinyl(c, it, f) {   // chấm sáng chạy vòng trên đĩa, rồi vẽ lại cần đĩa đè lên
     if (!it.on) return;
-    const a = f * 0.35; R(c, Math.round(11 + Math.cos(a) * 7), Math.round(5 + Math.sin(a) * 2.5), 1, 1, "#f7d070");
-    pline(c, 23, 1, 16, 4, "#c9c9d6"); R(c, 22, 0, 3, 2, "#9a9ab8");
+    const a = f * 0.35; R(c, Math.round(11 + Math.cos(a) * 7), Math.round(5 + Math.sin(a) * 2.5), 1, 1, "#f2d58a");
+    pline(c, 23, 1, 16, 4, "#c2c6de"); R(c, 22, 0, 3, 2, "#7c7a9e");
   },
 };
 

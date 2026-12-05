@@ -73,9 +73,9 @@ export function drawFire(c: Ctx, e: { fireSide: FireSide; fireOn: boolean }): vo
   if (e.fireOn) {   // tắt lửa: chỉ còn củi, không vẽ than đỏ nhấp nháy
     for (let col = 0; col < 20; col++) {
       const x = 288 + col, base = Math.sin(Math.PI * (col + 0.5) / 20) * 20, h = base * (0.55 + Math.random() * 0.55);
-      R(c, x, 116 - h, 1, h, "#e2552b"); R(c, x, 116 - h * 0.7, 1, h * 0.7, "#ff9a3c"); R(c, x, 116 - h * 0.38, 1, h * 0.38, "#ffd36b");
+      R(c, x, 116 - h, 1, h, "#d45b3b"); R(c, x, 116 - h * 0.7, 1, h * 0.7, "#e88743"); R(c, x, 116 - h * 0.38, 1, h * 0.38, "#f5b856");
     }
-    if (Math.random() < 0.5) R(c, 292 + Math.random() * 12, 90 + Math.random() * 6, 1, 1, "#ffd36b");
+    if (Math.random() < 0.5) R(c, 292 + Math.random() * 12, 90 + Math.random() * 6, 1, 1, "#fff4d6");   // tàn lửa: lõi lửa (ART-STYLE, dải Lửa)
   }
   c.restore();
 }
