@@ -16,6 +16,8 @@ import * as CatPurr from "../../areas/items-audio/engine/catPurr";
 import { startRoomTelemetry } from "../../areas/garden/telemetry";
 import { CAT_MEOW_AT, CAT_WAKE_END, catPose } from "../../areas/items-audio/engine/catPose";
 import { drawArt } from "../core/pixelRenderer";
+import { LayerCache } from "../core/layerCache";
+import { itemLights, paintSpots } from "../systems/lighting";
 import { ITEM_ART } from "../data/items";
 
 export function startRoomEngine() {
@@ -718,7 +720,7 @@ function drawDesk(c) {
   const r = rng(99);
   for (let k = 0; k < 14; k++) R(c, 106 + r() * 106, 127 + r() * 21, 6 + r() * 10, 1, "#53341f");
 }
-const deskCache = document.createElement("canvas"); deskCache.width = W; deskCache.height = H;
+const deskLayer = new LayerCache(W, H);   // bàn học: vẽ một lần (core/layerCache.ts)
 
 /* ============================================================
    SPRITES ĐỒ VẬT (vẽ trong canvas riêng w×h của từng đồ vật)
@@ -882,7 +884,6 @@ function paintType(cv, type, on) {
 const bgCv = $("bgCv"), animCv = $("animCv"), lightCv = $("lightCv");
 const bg = bgCv.getContext("2d"), an = animCv.getContext("2d"), li = lightCv.getContext("2d");
 drawStatic(bg);
-drawDesk(deskCache.getContext("2d"));
 
 const drops = Array.from({ length: 90 }, () => ({ x: Math.random() * 72, y: Math.random() * 52, s: 3 + Math.random() * 3 }));
 const glass = Array.from({ length: 10 }, () => ({ x: Math.random() * 70, y: Math.random() * 50 }));
@@ -1215,15 +1216,10 @@ function drawWallClock0(c, f) {                  // đồng hồ treo tường t
   R(c, X, Y, 1, 1, "#c0781e");
 }
 /* Nến (đồ trang trí) phát sáng: đục bóng tối ("hole") và tỏa quầng cam ("glow") quanh ngọn lửa, lập lòe; toạ độ lớp sáng = logic / 2 */
-function candleLight(c, pass, flick) {
-  itemsById.forEach(o => {
-    if (o.data.type !== "candle") return;
-    const x = (o.data.x + 3) / 2, y = (o.data.y + 1) / 2, r = (pass === "hole" ? 14 : 11) * flick;
-    const g = c.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, pass === "hole" ? "rgba(0,0,0,.85)" : `rgba(255,170,80,${0.24 * flick})`); g.addColorStop(1, "rgba(0,0,0,0)");
-    c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
-  });
-}
+/* Ánh sáng của đồ vật đang đặt (nến…): nguồn sáng khai báo ở engine/data/items (ItemArt.light), vẽ ở systems/lighting.ts */
+function itemLight(c, pass, flick) { paintSpots(c, itemLights(Array.from(itemsById.values(), o => o.data), ITEM_ART, pass, flick)); }
+const moonBeam = new LayerCache(160, 90), moonPanes = new LayerCache(320, 180);   // ánh trăng Phòng ngủ: vẽ lại khi rèm đổi
+const sunFan = new LayerCache(160, 90);   // quạt sáng từ cửa sổ Phòng học: vẽ lại khi rèm hoặc trời đổi
 function drawLightBed(f) {
   const c = li, bs = state.bed, lamp = bs.lampOn, g = CURTAIN_GEO.bed;
   c.globalCompositeOperation = "source-over";
@@ -1236,9 +1232,9 @@ function drawLightBed(f) {
   if (open > 0) { c.fillStyle = `rgba(0,0,0,${bs.weather === "stars" ? 0.78 : 0.52})`; c.fillRect(gl / 2, BW.gy / 2, open / 2, BW.gh / 2); }
   if (!lamp) { c.fillStyle = "rgba(0,0,0,.30)"; c.fillRect(BART.x / 2, BART.y / 2, 18, 14); }   // tranh nhô nhẹ khỏi bóng tối
   const cf = 0.9 + Math.random() * 0.1;
-  candleLight(c, "hole", cf);
+  itemLight(c, "hole", cf);
   c.globalCompositeOperation = "source-over";
-  candleLight(c, "glow", cf);
+  itemLight(c, "glow", cf);
   if (lamp) {                                          // đèn ngủ: quầng vàng ấm quanh đèn, lan về phía giường
     const gw2 = c.createRadialGradient(147, 54, 0, 147, 54, 34); gw2.addColorStop(0, `rgba(247,208,112,${0.17 + 0.02 * ((f >> 3) % 2)})`); gw2.addColorStop(1, "rgba(247,208,112,0)");
     c.fillStyle = gw2; c.fillRect(0, 0, 160, 90);
@@ -1246,18 +1242,20 @@ function drawLightBed(f) {
   if (open > 6) {                                      // ánh trăng (phương án C): chùm sáng mềm + hình ô cửa sổ sắc nét trên sàn + hạt bụi + viền sáng mảnh
     const k = open / BW.gw, mw = bs.weather === "stars" ? 1 : 0.5, x0 = gl / 2, x1 = gr / 2, ow = x1 - x0, y0 = 38, y1 = 80, dx = 47;   // chùm sáng dài tới sàn (y1=80), cùng độ dốc cũ; y0=38: xuất phát đúng mép dưới khung cửa sổ; dx giữ nguyên góc nghiêng cũ
     // chùm sáng mềm vẽ ra canvas phụ + làm mờ nhẹ (tránh lốm đốm do alpha quá thấp)
-    const fc = (drawLightBed.fc = drawLightBed.fc || document.createElement("canvas"));
-    if (fc.width !== 160) { fc.width = 160; fc.height = 90; }
-    const fx = fc.getContext("2d"); fx.clearRect(0, 0, 160, 90); fx.filter = "blur(1.6px)";
-    const gs = fx.createLinearGradient(x0, y0, x0 + dx, y1); gs.addColorStop(0, "rgba(165,185,255,.9)"); gs.addColorStop(1, "rgba(165,185,255,.15)");
-    fx.fillStyle = gs; fx.beginPath(); fx.moveTo(x0, y0); fx.lineTo(x1, y0); fx.lineTo(x1 + dx, y1); fx.lineTo(x0 + dx, y1); fx.closePath(); fx.fill(); fx.filter = "none";
+    // (cả hai chỉ phụ thuộc phần kính hở gl–gr nên cache theo đó, không vẽ lại mỗi nhịp)
+    const fc = moonBeam.get(`${gl}|${gr}`, fx => {
+      fx.filter = "blur(1.6px)";
+      const gs = fx.createLinearGradient(x0, y0, x0 + dx, y1); gs.addColorStop(0, "rgba(165,185,255,.9)"); gs.addColorStop(1, "rgba(165,185,255,.15)");
+      fx.fillStyle = gs; fx.beginPath(); fx.moveTo(x0, y0); fx.lineTo(x1, y0); fx.lineTo(x1 + dx, y1); fx.lineTo(x0 + dx, y1); fx.closePath(); fx.fill(); fx.filter = "none";
+    });
     // hình ô cửa sổ chiếu xuống sàn trước giường: 4 ô kính, thanh chữ thập để lại khe tối
     const px = x0 + 27, py = 64, sh = 0.68, fy = 0.6, ph = BW.gh / 2, mx = ow / 2, my = ph / 2;   // vệt sàn lớn, thẳng hàng với đáy chùm sáng
-    const pc = (drawLightBed.pc = drawLightBed.pc || document.createElement("canvas"));
-    if (pc.width !== 320) { pc.width = 320; pc.height = 180; }
-    const p2 = pc.getContext("2d"); p2.setTransform(1, 0, 0, 1, 0, 0); p2.clearRect(0, 0, 320, 180); p2.setTransform(2, 0, 0, 2, 0, 0); p2.filter = "blur(0.7px)"; p2.fillStyle = "#afc3ff";
-    const pane = (u0, u1, v0, v1) => { p2.beginPath(); p2.moveTo(px + u0 + sh * v0, py + fy * v0); p2.lineTo(px + u1 + sh * v0, py + fy * v0); p2.lineTo(px + u1 + sh * v1, py + fy * v1); p2.lineTo(px + u0 + sh * v1, py + fy * v1); p2.closePath(); p2.fill(); };
-    pane(0, mx - 0.5, 0, my - 0.5); pane(mx + 0.5, ow, 0, my - 0.5); pane(0, mx - 0.5, my + 0.5, ph); pane(mx + 0.5, ow, my + 0.5, ph); p2.filter = "none";   // 4 ô kính, đủ thanh chữ thập
+    const pc = moonPanes.get(`${gl}|${gr}`, p2 => {
+      p2.setTransform(2, 0, 0, 2, 0, 0); p2.filter = "blur(0.7px)"; p2.fillStyle = "#afc3ff";
+      const pane = (u0, u1, v0, v1) => { p2.beginPath(); p2.moveTo(px + u0 + sh * v0, py + fy * v0); p2.lineTo(px + u1 + sh * v0, py + fy * v0); p2.lineTo(px + u1 + sh * v1, py + fy * v1); p2.lineTo(px + u0 + sh * v1, py + fy * v1); p2.closePath(); p2.fill(); };
+      pane(0, mx - 0.5, 0, my - 0.5); pane(mx + 0.5, ow, 0, my - 0.5); pane(0, mx - 0.5, my + 0.5, ph); pane(mx + 0.5, ow, my + 0.5, ph); p2.filter = "none";   // 4 ô kính, đủ thanh chữ thập
+    });
+    const p2 = pc.getContext("2d");
     c.imageSmoothingEnabled = true;
     c.globalCompositeOperation = "destination-out"; c.globalAlpha = 0.30 * mw * k; c.drawImage(fc, 0, 0);   // chùm sáng làm bớt tối không khí
     c.globalAlpha = 0.62 * mw * k; c.drawImage(pc, 0, 0, 160, 90); c.globalAlpha = 1;                              // ô sáng trên sàn đục thủng bóng tối
@@ -1490,32 +1488,35 @@ function drawLight(f) {
   const flick = 0.9 + Math.random() * 0.1;
   if (state.lampOn && lampObj) hole((lampObj.data.x + 10) / 2, (lampObj.data.y + 6) / 2, 34, 0.95);
   if (state.fireOn) hole(149 + FDX() / 2, 52 - FY / 2, 26 * flick, 0.9);
-  candleLight(c, "hole", flick);
+  itemLight(c, "hole", flick);
   if (open > 0) { c.fillStyle = `rgba(0,0,0,${w === "clear" || w === "sunset" ? 0.78 : 0.4})`; c.fillRect(gl / 2, 9, open / 2, 26); }   // chỉ đục đúng phần kính còn hở
   c.globalCompositeOperation = "source-over";
   const glow = (x, y, r, col) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, 160, 90); };
   if (state.lampOn && lampObj) glow((lampObj.data.x + 10) / 2, (lampObj.data.y + 8) / 2, 30, "rgba(255,196,110,.20)");
   if (state.fireOn) glow(149 + FDX() / 2, 54 - FY / 2, 24 * flick, `rgba(255,120,50,${0.16 * flick})`);
-  candleLight(c, "glow", flick);
+  itemLight(c, "glow", flick);
   {                                                    // ánh sáng tỏa khắp phòng từ mép trên cửa sổ, nghiêng nhẹ sang trái; kính hở cho qua đủ, rèm chặn bớt (lọt khoảng 22%)
     const day = w === "clear" || w === "sunset", col = w === "sunset" ? "255,170,150" : day ? "255,240,200" : flash ? "200,220,255" : "110,140,210", base = day ? 0.17 : flash ? 0.24 : 0.07;
     if (open > 6) { c.fillStyle = `rgba(${col},${(day ? 0.10 : flash ? 0.30 : 0.08) * k})`; c.fillRect(gl / 2, 9, open / 2, 26); }
     // vẽ quạt sáng ra canvas phụ ở độ đậm đầy đủ rồi mới trộn một lần: tránh các lớp alpha quá thấp bị làm tròn gây lốm đốm
-    const dx = -10, L = 7, fc = (drawLight.fc = drawLight.fc || document.createElement("canvas"));
-    if (fc.width !== 160) { fc.width = 160; fc.height = 90; }
-    const fx = fc.getContext("2d"); fx.clearRect(0, 0, 160, 90); fx.filter = "blur(1px)";
-    const fan = (xa, xb, wt) => {                      // nhiều lớp quạt xếp chồng, càng ngoài càng loe rộng => mép mềm, phủ gần hết phòng
-      if (xb - xa < 1 || wt <= 0) return;
-      for (let i = 0; i < L; i++) {
-        const sp = i * 9, gr2 = fx.createLinearGradient(0, 9, 0, 88), al = Math.min(1, wt * 1.6 / L);
-        gr2.addColorStop(0, `rgba(${col},${al})`); gr2.addColorStop(1, `rgba(${col},${al * 0.35})`);
-        fx.fillStyle = gr2; fx.beginPath(); fx.moveTo(xa, 9); fx.lineTo(xb, 9); fx.lineTo(xb + dx + sp, 88); fx.lineTo(xa + dx - sp, 88); fx.closePath(); fx.fill();
-      }
-    };
-    fan(gl / 2, gr / 2, open > 0 ? 1 : 0);             // qua kính
-    fan(g.x0 / 2, Math.min(gl, g.x1) / 2, 0.22 * Math.min(1, curtAmt * 2 + 0.3));   // lọt qua rèm trái (mỏng hơn)
-    fan(Math.max(gr, g.x0) / 2, g.x1 / 2, 0.22 * Math.min(1, curtAmt * 2 + 0.3));   // lọt qua rèm phải
-    fx.filter = "none"; c.globalAlpha = base * 0.62; c.drawImage(fc, 0, 0); c.globalAlpha = 1;
+    // quạt chỉ phụ thuộc phần kính hở, độ kéo rèm và màu trời nên cache theo đó (khi rèm đứng yên không vẽ lại, không blur lại)
+    const dx = -10, L = 7;
+    const fc = sunFan.get(`${gl}|${gr}|${curtAmt}|${col}`, fx => {
+      fx.filter = "blur(1px)";
+      const fan = (xa, xb, wt) => {                    // nhiều lớp quạt xếp chồng, càng ngoài càng loe rộng => mép mềm, phủ gần hết phòng
+        if (xb - xa < 1 || wt <= 0) return;
+        for (let i = 0; i < L; i++) {
+          const sp = i * 9, gr2 = fx.createLinearGradient(0, 9, 0, 88), al = Math.min(1, wt * 1.6 / L);
+          gr2.addColorStop(0, `rgba(${col},${al})`); gr2.addColorStop(1, `rgba(${col},${al * 0.35})`);
+          fx.fillStyle = gr2; fx.beginPath(); fx.moveTo(xa, 9); fx.lineTo(xb, 9); fx.lineTo(xb + dx + sp, 88); fx.lineTo(xa + dx - sp, 88); fx.closePath(); fx.fill();
+        }
+      };
+      fan(gl / 2, gr / 2, open > 0 ? 1 : 0);           // qua kính
+      fan(g.x0 / 2, Math.min(gl, g.x1) / 2, 0.22 * Math.min(1, curtAmt * 2 + 0.3));   // lọt qua rèm trái (mỏng hơn)
+      fan(Math.max(gr, g.x0) / 2, g.x1 / 2, 0.22 * Math.min(1, curtAmt * 2 + 0.3));   // lọt qua rèm phải
+      fx.filter = "none";
+    });
+    c.globalAlpha = base * 0.62; c.drawImage(fc, 0, 0); c.globalAlpha = 1;
   }
 }
 
@@ -2642,7 +2643,7 @@ function tick() {
     drawFire(an, frame);
     drawCharacter(an, frame);
     if (state.headphone.on) drawHeadNotes(an, frame);
-    an.drawImage(deskCache, 0, 0);
+    an.drawImage(deskLayer.get("desk", drawDesk), 0, 0);
     drawDeskTop(an, frame);
     drawLight(frame);
   } else if (ROOM.cur === "bed") {
