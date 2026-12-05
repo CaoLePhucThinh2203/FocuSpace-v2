@@ -76,7 +76,26 @@ export const candle: ItemArt = {
 - Chọn trạng thái là việc của engine: nến, sách chỉ có trạng thái mặc định; mèo chọn bằng hàm thuần `areas/items-audio/engine/catPose.ts` (`sleep`, `sleepZzz`, `wakeHalf`, `wakeOpen`, `wakeMeow`).
 - `core/pixelRenderer.ts` giải mã mỗi khung một lần thành canvas phụ (cache `type:biến thể:trạng thái:khung`), mỗi nhịp chỉ `drawImage`; `validateArt` kiểm tra kích thước, ký tự, màu.
 - `light` (Bước 3): nguồn sáng của đồ vật trên lớp sáng 160×90 — tâm `x`, `y` (pixel logic tính từ góc trên trái đồ vật), lỗ trong bóng tối `hole: { r, a }`, quầng màu `glow: { r, rgb, a }`, `flicker` (nhân bán kính và độ đậm quầng với hệ số 0,9–1 mỗi nhịp). Nến: `{ x: 3, y: 1, hole: { r: 14, a: 0.85 }, glow: { r: 11, rgb: "255,170,80", a: 0.24 }, flicker: true }`. Đồ có ánh sáng khai báo ở đây, không vẽ quầng vào khung hình.
-- Chưa có trong kiểu (thêm khi cần): `anchor`, `shadow`, và `draw(ctx, t, state)` cho hình ngẫu nhiên như nhiễu Tivi (Bước 4).
+- Phần hình đổi theo giờ, ngẫu nhiên hoặc góc quay liên tục không ghi được thành khung cố định, nên vẫn vẽ bằng code ở `ITEM_FX` (`legacy/roomEngine.js`), đè lên khung hình mỗi nhịp: nhiễu sóng + vạch quét Tivi, cánh quạt quay, chấm sáng đĩa than (vẽ lại cần đĩa đè lên), chữ số đồng hồ Pomodoro. Hook `paintItem(cv, type, { fx: false })` bỏ qua phần này (công cụ chụp dùng).
+- Chưa có trong kiểu (thêm khi cần): `anchor`, `shadow`.
+
+**Trạng thái của từng đồ vật** (Bước 4a, 17/17 đồ vật là dữ liệu). Thay hình thì giữ đúng tên trạng thái và số khung (hoặc sửa cả phần chọn trạng thái `artPose` trong engine):
+
+| Đồ vật | Trạng thái (số khung × `ticks`) | Engine chọn theo | Vẽ thêm bằng code (`ITEM_FX`) |
+|---|---|---|---|
+| `tv` | `on` 1, `off` 1 | bật/tắt | nhiễu sóng + vạch quét (khi bật), vùng màn hình x 3–17, y 9–20 |
+| `radio` | `on` 12 × 1, `off` 1 | bật/tắt | |
+| `diffuser` | `on` 6 × 1, `off` 1 | bật/tắt | |
+| `musicbox` | `on` 24 × 1, `off` 1 | bật/tắt | |
+| `fan` | `on` 1 (không có cánh), `off` 1 (cánh đứng yên) | bật/tắt | cánh quay + trục (khi bật) |
+| `vinyl` | `default` 1 | | chấm sáng + cần đĩa (khi bật) |
+| `lamp` | `on` 1, `off` 1 | đèn của phòng (`state.lampOn`) | |
+| `cup` | `default` 2 × 8 | | |
+| `clock` | `default` 1 (màn hình trống) | | chữ số Pomodoro, x 4, y 3 |
+| `frame` | `art0`…`art9` 1 | tranh của từng khung (`art`) | |
+| `cat` | `sleep`, `sleepZzz`, `wakeHalf`, `wakeOpen`, `wakeMeow` 2 × 12; biến thể `1`, `2` | `catPose.ts` | |
+| `candle` | `lit` 2 × 2; `light` | | |
+| `books`, `plant`, `cactus`, `catbed`, `bigplant` | `default` 1 | | |
 
 **Quy ước khi đưa hình từ chatbot / công cụ khác vào**
 
@@ -99,7 +118,7 @@ Lưu ý: `imageSmoothingEnabled = false` trên mọi context, đặt lại sau k
 
 ## 6. Các bước
 
-Mỗi bước: nhánh riêng → ảnh mẫu Bước 0 khớp 100% (trừ bước chủ ý đổi hình) → toàn bộ test xanh → merge.
+Mỗi bước: nhánh riêng → ảnh mẫu Bước 0 khớp 100% (trừ bước chủ ý đổi hình) → toàn bộ test xanh → merge. Bước 0–4 **không đổi hình**; chỉ Bước 5 đổi hình.
 
 | Bước | Việc | Xong khi |
 |---|---|---|
@@ -107,7 +126,12 @@ Mỗi bước: nhánh riêng → ảnh mẫu Bước 0 khớp 100% (trừ bướ
 | **1. Trang `/dev/sprites`** ✅ | Chỉ bật khi `import.meta.env.DEV`: lưới đồ vật, đổi state, zoom 1×/2×/4×/8×, 5 nền, xuất PNG; vẽ bằng hook `itemTypes`/`paintItem` qua `/room` trong iframe ẩn (ánh sáng thử để Bước 3) | Xem được 17 đồ vật ở mọi trạng thái |
 | **2. `pixelRenderer` + `tools/capture`** ✅ | Chuyển 3 đồ vật mẫu (nến, mèo, chồng sách) sang dữ liệu bằng công cụ chụp từ hàm vẽ cũ | Ảnh mẫu khớp; chốt kiểu `ItemArt` |
 | **3. `layerCache` + `lighting`** ✅ | Tách cache lớp tĩnh và ánh sáng đang có; nguồn sáng đọc từ dữ liệu đồ vật | Ảnh mẫu khớp; thời gian `tick()` không tăng |
-| 4. Rút dần | `audio` → `interaction` → 14 đồ vật còn lại (đèn bàn khai báo `light`) → dữ liệu 3 phòng (kèm phần ánh sáng riêng của phòng: `drawLight`, `drawLightBed`, `drawLightOut`) → `particles` | `legacy/roomEngine.js` bị xoá; hook `__focuspace` giữ nguyên |
+| **4a. 14 đồ vật còn lại** ✅ | Chụp thành dữ liệu; tách phần vẽ theo giờ / ngẫu nhiên thành `ITEM_FX`; xoá `SPRITES`, `DECOR_DRAW`, `ARTS` | Ảnh mẫu 17 đồ vật + 19 phòng khớp; `tick()` không chậm đi |
+| 4b. Dữ liệu 3 phòng | Lớp tĩnh, nội thất cố định, ánh sáng riêng của phòng (`drawLight`, `drawLightBed`, `drawLightOut`; đèn bàn, lò sưởi, đèn ngủ khai báo nguồn sáng) ra `data/rooms/`, `systems/lighting.ts` | Ảnh mẫu khớp |
+| 4c. `audio` | Web Audio, bộ đệm âm thanh tổng hợp ra `systems/audio.ts` | Test âm thanh (UC.03) xanh |
+| 4d. `interaction` | Kéo thả, vùng bấm, khay, popover ra `systems/interaction.ts` | Test UC.02–UC.06 xanh |
+| 4e. `particles`, xoá legacy | Mưa, tuyết, lá, khói, bụi ra `systems/particles.ts`; `ITEM_FX` ra `systems/`; xoá `legacy/roomEngine.js` | Hook `__focuspace` giữ nguyên; toàn bộ test xanh |
+| **5. Nâng cấp hình** | Thay hình đồ vật (sau đó là phòng) bằng hình mới từ chatbot / công cụ khác theo mục 4: sửa `data/items/<mã>.ts`, xem ở `/dev/sprites`, cập nhật ảnh mẫu, ghi PRD là đổi hình. Đồ vật làm được ngay từ sau 4a; hình phòng cần xong 4b | Người dùng duyệt hình; test xanh |
 
 ## 7. Số đo hiệu năng
 
@@ -123,6 +147,8 @@ Vòng lặp vẽ mỗi 100 ms, nên cả 3 phòng còn dư nhiều. Phòng học
 
 | Bước 3, 05/12/2026 (đo cùng lúc với code trước Bước 3) | sau: tb 1,1–2,5 ms · trước: tb 17,5–18,1 ms | sau: tb 3,0–4,6 ms · trước: tb 5,8–6,2 ms | sau: tb 0,7–1,0 ms · trước: tb 0,7–0,9 ms |
 
+| Bước 4a, 05/12/2026 (đo cùng lúc với code Bước 3) | sau: tb 0,28–0,29 ms · trước: tb 0,63–0,64 ms | sau: tb 1,9–2,0 ms · trước: tb 1,9–2,3 ms | sau: tb 0,44 ms · trước: tb 0,43–0,51 ms |
+
 Bước 3 nhanh hơn rõ vì quạt sáng cửa sổ Phòng học (7 lớp gradient + `blur`) và ánh trăng Phòng ngủ (2 canvas có `blur`) trước đây vẽ lại mỗi nhịp, nay chỉ vẽ lại khi rèm hoặc trời đổi (`core/layerCache.ts`).
 
 ## 7a. Ảnh mẫu
@@ -130,7 +156,7 @@ Bước 3 nhanh hơn rõ vì quạt sáng cửa sổ Phòng học (7 lớp gradi
 `e2e/engine-golden.spec.ts`, 19 ảnh ở project `desktop` (1280×800), so khớp từng pixel (`threshold: 0`, `maxDiffPixels: 0`): Phòng học mặc định, 4 thời tiết, phòng tối (rèm đóng, tắt đèn, tắt lò); Phòng ngủ 3 thời tiết, phòng tối, mèo màu lông 1 và 2; Sân vườn 5 khung cảnh; thêm ở Bước 3: Phòng học và Phòng ngủ có 3 cây nến (2 cây sát nhau) và rèm che một nửa. Vẽ tất định nhờ `e2e/engineHarness.ts`: giờ cố định 05/12/2026 21:30, `Math.random` gieo hạt 42 (gieo lại trước khi vẽ), vòng lặp dừng từ lúc tải (`window.__focuspacePauseLoop`), hook `renderFrames(60)` vẽ từ khung hình 0. Chạy 6 lần liên tiếp đều khớp.
 
 - Ảnh mẫu đặt tên theo hệ điều hành (`-win32.png`): chỉ dùng trên máy Windows; CI chưa chạy E2E.
-- `e2e/engine-items.spec.ts` (Bước 2): mỗi đồ vật đã chuyển một ảnh gồm mọi khung hình ở 1× — nến 8 nhịp, chồng sách, mèo 3 màu lông × (ngủ bật tiếng 60 nhịp, ngủ tắt tiếng 60 nhịp, được bấm 37 nhịp). Chụp bằng hàm vẽ cũ trước khi chuyển; đồ vật chuyển ở Bước 4 thêm vào `SHEETS` trước khi xoá hàm cũ.
+- `e2e/engine-items.spec.ts` (Bước 2, đủ 17 đồ vật từ Bước 4a): mỗi đồ vật một ảnh gồm mọi khung hình ở 1× — nến 8 nhịp, mèo 3 màu lông × (ngủ bật tiếng 60 nhịp, ngủ tắt tiếng 60 nhịp, được bấm 37 nhịp), đồ có bật/tắt chụp cả hai (quạt, đĩa than 60 nhịp; hộp nhạc 48; Tivi, radio 24; máy xông 12), ly cà phê 32 nhịp, đồng hồ 20 nhịp, khung ảnh 10 tranh, đồ tĩnh 1 khung. Math.random gieo lại trước khi vẽ (nhiễu Tivi). Chụp bằng hàm vẽ cũ trước khi chuyển.
 - Chủ ý đổi hình thì cập nhật bằng `--update-snapshots` trong cùng nhánh.
 
 ## 8. Lịch sử
@@ -142,3 +168,4 @@ Bước 3 nhanh hơn rõ vì quạt sáng cửa sổ Phòng học (7 lớp gradi
 | 05/12/2026 | Xong Bước 1: trang `/dev/sprites` (không có trong bản build), hook `itemTypes`, `paintItem`; E2E `dev-sprites.spec.ts`. |
 | 05/12/2026 | Xong Bước 2: kiểu `ItemArt` (`ticks`, `variants`; `light`/`anchor`/`shadow`/`draw` để bước sau), `core/pixelRenderer.ts`, `tools/capture.ts`, `e2e/capture-items.spec.ts`; nến, chồng sách, mèo chuyển sang `engine/data/items/`, dáng mèo tách thành `catPose.ts`; ảnh mẫu `engine-items.spec.ts`. |
 | 05/12/2026 | Xong Bước 3: `core/layerCache.ts` (bàn học, quạt sáng cửa sổ, ánh trăng — vẽ lại khi khoá đổi), `systems/lighting.ts` (nguồn sáng đồ vật từ `ItemArt.light`, thay `candleLight`); 2 ảnh mẫu nến + rèm nửa; Phòng học vẽ nhanh hơn khoảng 7–15 lần. |
+| 05/12/2026 | Bước 4 chia thành 4a–4e; thêm Bước 5 (nâng cấp hình). Xong Bước 4a: 14 đồ vật còn lại thành dữ liệu (`engine/data/items/`), phần vẽ theo giờ / ngẫu nhiên ở `ITEM_FX`; bảng trạng thái từng đồ vật ở mục 4; ảnh mẫu đủ 17 đồ vật. |
