@@ -15,7 +15,29 @@ import type { ItemArt } from "../src/engine/data/types";
  */
 type Recipe = { extra?: Pick<ItemArt, "light">; variants?: Record<string, Record<string, unknown>>; states: Record<string, { ticks: number; shots: { f: number; data?: Record<string, unknown> }[] }> };
 
+type St = Recipe["states"][string];
+const anim = (ticks: number, n: number, data: Record<string, unknown> = {}): St => ({ ticks, shots: Array.from({ length: n }, (_, i) => ({ f: i * ticks, data })) });
+const still = (data: Record<string, unknown> = {}): St => ({ ticks: 0, shots: [{ f: 0, data }] });
+const OFF = still({ on: false });
+const NOFX = { on: true, fx: false };   // phần đổi theo giờ / ngẫu nhiên vẽ ở ITEM_FX trong engine, không chụp
+
 const RECIPES: Record<string, Recipe> = {
+  // Bước 4a
+  tv: { states: { on: still(NOFX), off: OFF } },
+  radio: { states: { on: anim(1, 12, { on: true }), off: OFF } },
+  diffuser: { states: { on: anim(1, 6, { on: true }), off: OFF } },
+  musicbox: { states: { on: anim(1, 24, { on: true }), off: OFF } },
+  fan: { states: { on: still(NOFX), off: OFF } },
+  vinyl: { states: { default: still(NOFX) } },   // bật hay tắt cùng hình, chấm sáng ở ITEM_FX
+  lamp: { states: { on: still({ on: true }), off: OFF } },   // theo đèn của phòng (state.lampOn)
+  cup: { states: { default: anim(8, 2) } },
+  clock: { states: { default: still(NOFX) } },
+  frame: { states: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`art${i}`, still({ art: i })])) },
+  plant: { states: { default: still() } },
+  cactus: { states: { default: still() } },
+  catbed: { states: { default: still() } },
+  bigplant: { states: { default: still() } },
+  // Bước 2
   candle: {
     states: { lit: { ticks: 2, shots: [{ f: 0 }, { f: 2 }] } },
     extra: { light: { x: 3, y: 1, hole: { r: 14, a: 0.85 }, glow: { r: 11, rgb: "255,170,80", a: 0.24 }, flicker: true } },   // phần không chụp được: ghép thêm vào file

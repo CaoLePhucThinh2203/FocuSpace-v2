@@ -1,7 +1,26 @@
 import type { ItemArt } from "../types";
+import { bigplant } from "./bigplant";
 import { books } from "./books";
+import { cactus } from "./cactus";
 import { candle } from "./candle";
 import { cat } from "./cat";
+import { catbed } from "./catbed";
+import { clock } from "./clock";
+import { cup } from "./cup";
+import { diffuser } from "./diffuser";
+import { fan } from "./fan";
+import { frame } from "./frame";
+import { lamp } from "./lamp";
+import { musicbox } from "./musicbox";
+import { plant } from "./plant";
+import { radio } from "./radio";
+import { tv } from "./tv";
+import { vinyl } from "./vinyl";
 
-/** Đồ vật đã chuyển sang dữ liệu hình (docs/ENGINE-REFACTOR.md); đồ còn lại vẫn vẽ bằng hàm trong legacy/roomEngine.js. */
-export const ITEM_ART: Record<string, ItemArt> = { books, candle, cat };
+/**
+ * Hình 17 đồ vật (docs/ENGINE-REFACTOR.md mục 4). Phần đổi theo giờ / ngẫu nhiên (nhiễu Tivi, cánh quạt, chấm sáng
+ * đĩa than, chữ số đồng hồ) vẽ bằng code ở ITEM_FX trong legacy/roomEngine.js, đè lên khung hình.
+ */
+export const ITEM_ART: Record<string, ItemArt> = {
+  bigplant, books, cactus, candle, cat, catbed, clock, cup, diffuser, fan, frame, lamp, musicbox, plant, radio, tv, vinyl,
+};
