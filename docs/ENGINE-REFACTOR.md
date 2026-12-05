@@ -75,7 +75,8 @@ export const candle: ItemArt = {
 - `variants`: bảng màu thay thế, chỉ ghi ký tự đổi màu. Mèo dùng `"1"`, `"2"` cho màu lông Xám tro, Kem (`cat.ts`).
 - Chọn trạng thái là việc của engine: nến, sách chỉ có trạng thái mặc định; mèo chọn bằng hàm thuần `areas/items-audio/engine/catPose.ts` (`sleep`, `sleepZzz`, `wakeHalf`, `wakeOpen`, `wakeMeow`).
 - `core/pixelRenderer.ts` giải mã mỗi khung một lần thành canvas phụ (cache `type:biến thể:trạng thái:khung`), mỗi nhịp chỉ `drawImage`; `validateArt` kiểm tra kích thước, ký tự, màu.
-- Chưa có trong kiểu (thêm khi cần): `light` nguồn sáng (Bước 3, ánh sáng nến hiện vẫn ở `candleLight`), `anchor`, `shadow`, và `draw(ctx, t, state)` cho hình ngẫu nhiên như nhiễu Tivi (Bước 4).
+- `light` (Bước 3): nguồn sáng của đồ vật trên lớp sáng 160×90 — tâm `x`, `y` (pixel logic tính từ góc trên trái đồ vật), lỗ trong bóng tối `hole: { r, a }`, quầng màu `glow: { r, rgb, a }`, `flicker` (nhân bán kính và độ đậm quầng với hệ số 0,9–1 mỗi nhịp). Nến: `{ x: 3, y: 1, hole: { r: 14, a: 0.85 }, glow: { r: 11, rgb: "255,170,80", a: 0.24 }, flicker: true }`. Đồ có ánh sáng khai báo ở đây, không vẽ quầng vào khung hình.
+- Chưa có trong kiểu (thêm khi cần): `anchor`, `shadow`, và `draw(ctx, t, state)` cho hình ngẫu nhiên như nhiễu Tivi (Bước 4).
 
 **Quy ước khi đưa hình từ chatbot / công cụ khác vào**
 
@@ -105,8 +106,8 @@ Mỗi bước: nhánh riêng → ảnh mẫu Bước 0 khớp 100% (trừ bướ
 | **0. Mốc so sánh** ✅ | Hook kiểm thử vẽ tất định (`renderFrames`, dừng vòng lặp); `Math.random` gieo hạt, giờ cố định; E2E `engine-golden.spec.ts` chụp ảnh mẫu các phòng / trạng thái; `engine-perf.spec.ts` đo thời gian `tick()` (CPU chậm 4×) | Chạy 2 lần ảnh giống hệt; số đo ghi vào mục 7 |
 | **1. Trang `/dev/sprites`** ✅ | Chỉ bật khi `import.meta.env.DEV`: lưới đồ vật, đổi state, zoom 1×/2×/4×/8×, 5 nền, xuất PNG; vẽ bằng hook `itemTypes`/`paintItem` qua `/room` trong iframe ẩn (ánh sáng thử để Bước 3) | Xem được 17 đồ vật ở mọi trạng thái |
 | **2. `pixelRenderer` + `tools/capture`** ✅ | Chuyển 3 đồ vật mẫu (nến, mèo, chồng sách) sang dữ liệu bằng công cụ chụp từ hàm vẽ cũ | Ảnh mẫu khớp; chốt kiểu `ItemArt` |
-| 3. `layerCache` + `lighting` | Tách cache lớp tĩnh và ánh sáng đang có; nguồn sáng đọc từ dữ liệu đồ vật | Ảnh mẫu khớp; thời gian `tick()` không tăng |
-| 4. Rút dần | `audio` → `interaction` → 14 đồ vật còn lại → dữ liệu 3 phòng → `particles` | `legacy/roomEngine.js` bị xoá; hook `__focuspace` giữ nguyên |
+| **3. `layerCache` + `lighting`** ✅ | Tách cache lớp tĩnh và ánh sáng đang có; nguồn sáng đọc từ dữ liệu đồ vật | Ảnh mẫu khớp; thời gian `tick()` không tăng |
+| 4. Rút dần | `audio` → `interaction` → 14 đồ vật còn lại (đèn bàn khai báo `light`) → dữ liệu 3 phòng (kèm phần ánh sáng riêng của phòng: `drawLight`, `drawLightBed`, `drawLightOut`) → `particles` | `legacy/roomEngine.js` bị xoá; hook `__focuspace` giữ nguyên |
 
 ## 7. Số đo hiệu năng
 
@@ -120,9 +121,13 @@ Thời gian một lần `tick()` (vẽ lớp hoạt hoạ, ánh sáng, đồ v�
 
 Vòng lặp vẽ mỗi 100 ms, nên cả 3 phòng còn dư nhiều. Phòng học tốn nhất; Bước 3 so lại bảng này. Số đo dao động theo tải của máy (lần đo Bước 2 máy bận hơn lúc đo Bước 0), nên chỉ so hai bản đo trong cùng một lúc: Bước 2 không làm chậm đi.
 
+| Bước 3, 05/12/2026 (đo cùng lúc với code trước Bước 3) | sau: tb 1,1–2,5 ms · trước: tb 17,5–18,1 ms | sau: tb 3,0–4,6 ms · trước: tb 5,8–6,2 ms | sau: tb 0,7–1,0 ms · trước: tb 0,7–0,9 ms |
+
+Bước 3 nhanh hơn rõ vì quạt sáng cửa sổ Phòng học (7 lớp gradient + `blur`) và ánh trăng Phòng ngủ (2 canvas có `blur`) trước đây vẽ lại mỗi nhịp, nay chỉ vẽ lại khi rèm hoặc trời đổi (`core/layerCache.ts`).
+
 ## 7a. Ảnh mẫu
 
-`e2e/engine-golden.spec.ts`, 17 ảnh ở project `desktop` (1280×800), so khớp từng pixel (`threshold: 0`, `maxDiffPixels: 0`): Phòng học mặc định, 4 thời tiết, phòng tối (rèm đóng, tắt đèn, tắt lò); Phòng ngủ 3 thời tiết, phòng tối, mèo màu lông 1 và 2; Sân vườn 5 khung cảnh. Vẽ tất định nhờ `e2e/engineHarness.ts`: giờ cố định 05/12/2026 21:30, `Math.random` gieo hạt 42 (gieo lại trước khi vẽ), vòng lặp dừng từ lúc tải (`window.__focuspacePauseLoop`), hook `renderFrames(60)` vẽ từ khung hình 0. Chạy 6 lần liên tiếp đều khớp.
+`e2e/engine-golden.spec.ts`, 19 ảnh ở project `desktop` (1280×800), so khớp từng pixel (`threshold: 0`, `maxDiffPixels: 0`): Phòng học mặc định, 4 thời tiết, phòng tối (rèm đóng, tắt đèn, tắt lò); Phòng ngủ 3 thời tiết, phòng tối, mèo màu lông 1 và 2; Sân vườn 5 khung cảnh; thêm ở Bước 3: Phòng học và Phòng ngủ có 3 cây nến (2 cây sát nhau) và rèm che một nửa. Vẽ tất định nhờ `e2e/engineHarness.ts`: giờ cố định 05/12/2026 21:30, `Math.random` gieo hạt 42 (gieo lại trước khi vẽ), vòng lặp dừng từ lúc tải (`window.__focuspacePauseLoop`), hook `renderFrames(60)` vẽ từ khung hình 0. Chạy 6 lần liên tiếp đều khớp.
 
 - Ảnh mẫu đặt tên theo hệ điều hành (`-win32.png`): chỉ dùng trên máy Windows; CI chưa chạy E2E.
 - `e2e/engine-items.spec.ts` (Bước 2): mỗi đồ vật đã chuyển một ảnh gồm mọi khung hình ở 1× — nến 8 nhịp, chồng sách, mèo 3 màu lông × (ngủ bật tiếng 60 nhịp, ngủ tắt tiếng 60 nhịp, được bấm 37 nhịp). Chụp bằng hàm vẽ cũ trước khi chuyển; đồ vật chuyển ở Bước 4 thêm vào `SHEETS` trước khi xoá hàm cũ.
@@ -136,3 +141,4 @@ Vòng lặp vẽ mỗi 100 ms, nên cả 3 phòng còn dư nhiều. Phòng học
 | 05/12/2026 | Xong Bước 0: hook `renderFrames`, `resumeLoop`, cờ `__focuspacePauseLoop`; 17 ảnh mẫu; số đo mục 7. |
 | 05/12/2026 | Xong Bước 1: trang `/dev/sprites` (không có trong bản build), hook `itemTypes`, `paintItem`; E2E `dev-sprites.spec.ts`. |
 | 05/12/2026 | Xong Bước 2: kiểu `ItemArt` (`ticks`, `variants`; `light`/`anchor`/`shadow`/`draw` để bước sau), `core/pixelRenderer.ts`, `tools/capture.ts`, `e2e/capture-items.spec.ts`; nến, chồng sách, mèo chuyển sang `engine/data/items/`, dáng mèo tách thành `catPose.ts`; ảnh mẫu `engine-items.spec.ts`. |
+| 05/12/2026 | Xong Bước 3: `core/layerCache.ts` (bàn học, quạt sáng cửa sổ, ánh trăng — vẽ lại khi khoá đổi), `systems/lighting.ts` (nguồn sáng đồ vật từ `ItemArt.light`, thay `candleLight`); 2 ảnh mẫu nến + rèm nửa; Phòng học vẽ nhanh hơn khoảng 7–15 lần. |
