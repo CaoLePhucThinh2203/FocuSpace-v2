@@ -1,7 +1,7 @@
 /** Kiểu của hook kiểm thử window.__focuspace mà engine Căn phòng gắn vào (chỉ dùng trong test E2E). */
 export interface SpatialInfo { d: number; gain: number; pan: number; bg?: boolean }
 export type RoomId = "study" | "bed" | "out";
-export interface DevItemType { type: string; name: string; group: string; w: number; h: number; sound: boolean; animated: boolean }
+export interface DevItemType { type: string; name: string; group: string; w: number; h: number; sound: boolean; animated: boolean; /** đã chuyển sang dữ liệu hình (engine/data/items) */ data: boolean }
 export interface FocuspaceHook {
   ROOM: { cur: RoomId; busy: boolean };
   tel: { flush(keepalive?: boolean): Promise<void> };

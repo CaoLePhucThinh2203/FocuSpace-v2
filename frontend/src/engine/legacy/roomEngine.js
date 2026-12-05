@@ -14,6 +14,9 @@ import * as SleepTimer from "../../areas/bedroom/engine/sleepTimer";
 import * as Placement from "../../areas/items-audio/engine/placement";
 import * as CatPurr from "../../areas/items-audio/engine/catPurr";
 import { startRoomTelemetry } from "../../areas/garden/telemetry";
+import { CAT_MEOW_AT, CAT_WAKE_END, catPose } from "../../areas/items-audio/engine/catPose";
+import { drawArt } from "../core/pixelRenderer";
+import { ITEM_ART } from "../data/items";
 
 export function startRoomEngine() {
 "use strict";
@@ -55,7 +58,7 @@ const TYPES = {
 };
 const STUDY_TYPES = new Set(["tv", "cat", "clock", "bigplant", "plant", "cactus", "books", "frame", "candle", "lamp", "cup"]);
 const BED_ITEM_TYPES = new Set(["catbed", "radio", "diffuser", "vinyl", "musicbox", "fan", "cat", "clock", "bigplant", "plant", "cactus", "books", "frame", "candle"]);
-const CAT_COATS = [{ n: "Cam", a: "#e08a3c", b: "#f2b27a", c: "#b8642a", d: "#c9742f" }, { n: "Xám tro", a: "#9a98a6", b: "#d2d0da", c: "#6a6878", d: "#7e7c8c" }, { n: "Kem", a: "#e9d7b6", b: "#f8ecd8", c: "#c6a77c", d: "#d3bd98" }];   // màu lông mèo: thân, trong tai, vằn, bóng bụng (Cam = màu gốc prototype)
+const CAT_COATS = [{ n: "Cam" }, { n: "Xám tro" }, { n: "Kem" }];   // màu lông mèo (Cam = màu gốc prototype); bảng màu ở engine/data/items/cat.ts, biến thể "1", "2"
 const TRAYS = {
   sound: { title: "Đồ vật phát âm thanh", note: "Kéo vào phòng. Bấm vào đồ vật để chỉnh âm lượng.", types: ["tv", "headphone", "cat"] },
   decor: { title: "Đồ vật trang trí",     note: "Không phát âm thanh.",         types: ["bigplant", "catbed", "plant", "cactus", "books", "frame", "candle"] },
@@ -749,27 +752,6 @@ const SPRITES = {
     const pulse = it.on && (f % 6 < 3);
     R(c, 2, 9, 1, 3, pulse ? "#ffd36b" : "#8a4a22"); R(c, 15, 9, 1, 3, pulse ? "#ffd36b" : "#8a4a22");
   },
-  cat(c, it, f) {
-    c.clearRect(0, 0, 24, 13);
-    const K = CAT_COATS[it.coat | 0] || CAT_COATS[0];   // màu lông đang chọn
-    const w = catWake.has(it.id) ? f - catWake.get(it.id) : -1;   // số nhịp (10 FPS) kể từ lúc được bấm
-    if (w > CAT_WAKE_END) catWake.delete(it.id);
-    const awake = w >= 0 && w <= CAT_WAKE_END, open = awake && w >= 2 && w <= CAT_WAKE_END - 4, up = open ? 1 : 0;
-    const br = f % 24 < 12 ? 0 : 0.6;
-    disc(c, 13.5, 8, 10, 4.6 + br, K.a);
-    disc(c, 5.5, 7.5 - up, 4.2, 3.8, K.a);   // đầu: ngẩng lên 1px khi thức
-    R(c, 2, 3 - up, 2, 2, K.a); R(c, 7, 3 - up, 2, 2, K.a); R(c, 2, 2 - up * 2, 1, 1 + up, K.a); R(c, 8, 2 - up * 2, 1, 1 + up, K.a); R(c, 2, 4 - up, 1, 1, K.b); R(c, 8, 4 - up, 1, 1, K.b);
-    [11, 14, 17].forEach(x => R(c, x, 4, 1, 3, K.c));
-    R(c, 6, 11, 16, 2, K.d); R(c, 5, 11, 2, 1, K.d);
-    if (open) {   // mắt mở to, đồng tử dọc nhìn thẳng ra người dùng
-      [3, 7].forEach(x => { R(c, x, 6, 2, 2, "#e8d24a"); R(c, x + 1, 6, 1, 2, "#2a1a0a"); R(c, x, 6, 1, 1, "#fff6c8"); });
-    } else if (awake) {   // hé mắt (lúc mới thức / lúc buồn ngủ lại)
-      [3, 7].forEach(x => { R(c, x, 8, 2, 1, "#e8d24a"); R(c, x, 7, 2, 1, "#5a2e14"); });
-    } else { R(c, 3, 8, 2, 1, "#5a2e14"); R(c, 7, 8, 2, 1, "#5a2e14"); }
-    R(c, 5, 9 - up, 1, 1, "#e89a8a");
-    if (open && w >= CAT_MEOW_AT && w < CAT_MEOW_AT + 8) { R(c, 4, 10 - up, 3, 2, "#5a2e14"); R(c, 5, 11 - up, 1, 1, "#e89a8a"); }   // miệng há "meo"
-    if (!awake && it.on && f % 30 < 18) { R(c, 20, 0, 3, 1, "#cfe3ff"); R(c, 21, 1, 1, 1, "#cfe3ff"); R(c, 20, 2, 3, 1, "#cfe3ff"); }
-  },
   clock(c, it, f) { c.clearRect(0, 0, 24, 12); drawShelfClock(c, f); },
   lamp(c, it, f) {
     c.clearRect(0, 0, 20, 24);
@@ -824,23 +806,12 @@ const DECOR_DRAW = {
     R(c, 3, 1, 4, 8, "#5f9a5a"); R(c, 1, 4, 2, 1, "#5f9a5a"); R(c, 1, 3, 1, 2, "#5f9a5a"); R(c, 7, 5, 2, 1, "#5f9a5a"); R(c, 8, 4, 1, 2, "#5f9a5a");
     R(c, 4, 2, 1, 6, "#7fbf78"); R(c, 4, 0, 2, 1, "#e8968a");
   },
-  books(c) {
-    R(c, 0, 6, 14, 4, "#3b5f8c"); R(c, 0, 6, 14, 1, "#5a82b0");
-    R(c, 1, 3, 12, 3, "#8c3b3b"); R(c, 1, 3, 12, 1, "#b05a5a");
-    R(c, 2, 0, 9, 3, "#c9a24a"); R(c, 2, 0, 9, 1, "#e0c070"); R(c, 13, 7, 1, 2, "#efe3c8");
-  },
   frame(c, f, it) {   // khung gỗ viền nâu + một tranh pixel ngẫu nhiên (mỗi khung giữ tranh của nó)
     R(c, 0, 0, 14, 10, "#5c3a23"); R(c, 0, 0, 14, 1, "#8a5a35"); R(c, 0, 0, 1, 10, "#7a4e2c"); R(c, 13, 1, 1, 9, "#3e2616"); R(c, 1, 9, 13, 1, "#3e2616");
     ARTS[((it && it.art) | 0) % ART_N](c, 1, 1);
     R(c, 3, 10, 2, 2, "#5c3a23"); R(c, 9, 10, 2, 2, "#5c3a23");
   },
-  candle(c, f) {
-    if (f % 4 < 2) { R(c, 2, 0, 2, 3, "#ffb04a"); R(c, 2, 1, 2, 2, "#ffd36b"); R(c, 3, 0, 1, 1, "#ff7a3a"); }
-    else { R(c, 2, 1, 2, 2, "#ffb04a"); R(c, 2, 2, 2, 1, "#ffd36b"); }
-    R(c, 2, 3, 1, 1, "#2a1a14");
-    R(c, 1, 4, 4, 8, "#efe3c8"); R(c, 1, 4, 4, 1, "#fff6e0"); R(c, 1, 6, 1, 2, "#d8cdb4");
-  },
-};
+};   // books, candle: dữ liệu hình ở engine/data/items/ (ITEM_ART)
 function drawShelfClock(c, f) {
   R(c, 0, 1, 24, 10, "#b5532f"); R(c, 0, 1, 24, 1, "#d77a52"); R(c, 0, 10, 24, 1, "#7d351d");
   R(c, 2, 2, 20, 7, "#3a170c"); R(c, 3, 3, 18, 5, "#16241b");
@@ -848,7 +819,7 @@ function drawShelfClock(c, f) {
   drawText(c, txt, 4, 3, pomo.mode === "focus" ? "#9cf0a4" : "#9fd2f2");
   R(c, 2, 11, 3, 1, "#4a2c18"); R(c, 19, 11, 3, 1, "#4a2c18");
 }
-const catWake = new Map(), CAT_MEOW_AT = 5, CAT_WAKE_END = 34;   // mèo đang thức: id → nhịp bắt đầu (không lưu vào localStorage)
+const catWake = new Map();   // mèo đang thức: id → nhịp bắt đầu (không lưu vào localStorage)
 function wakeCat(o) {   // bấm mèo: mở mắt, nhìn người dùng, kêu "meo", rồi ngủ tiếp
   if (catWake.has(o.data.id)) return;
   catWake.set(o.data.id, frame);
@@ -884,15 +855,25 @@ function catPurrStart(em) {
   burst();
 }
 function catPurrStop(em) { if (!em) return; clearTimeout(em.pt); em.pt = 0; em.purring = false; }
-function drawItemSprite(o) {
-  const t = o.data.type, c = o.ctx;
-  if (SPRITES[t]) SPRITES[t](c, o.data, frame);
-  else { c.clearRect(0, 0, TYPES[t].w, TYPES[t].h); DECOR_DRAW[t](c, frame, o.data); }
+/* Trạng thái + biến thể hình của đồ vật đã chuyển sang dữ liệu (engine/data/items/) */
+function artPose(type, it, f) {
+  if (type !== "cat") return { state: "", variant: "" };   // trạng thái mặc định
+  let w = catWake.has(it.id) ? f - catWake.get(it.id) : -1;   // số nhịp (10 FPS) kể từ lúc được bấm
+  if (w > CAT_WAKE_END) { catWake.delete(it.id); w = -1; }
+  return { state: catPose(f, w, !!it.on), variant: String(it.coat | 0) };
 }
+/* Vẽ một đồ vật lên canvas riêng w×h của nó (xoá nền trước) */
+function paintSprite(c, type, it, f) {
+  const art = ITEM_ART[type];
+  if (art) { const p = artPose(type, it, f); c.clearRect(0, 0, TYPES[type].w, TYPES[type].h); drawArt(c, art, p.state, f, p.variant); }
+  else if (SPRITES[type]) SPRITES[type](c, it, f);
+  else { c.clearRect(0, 0, TYPES[type].w, TYPES[type].h); DECOR_DRAW[type](c, f, it); }
+}
+function drawItemSprite(o) { paintSprite(o.ctx, o.data.type, o.data, frame); }
 function paintType(cv, type, on) {
   const t = TYPES[type]; cv.width = t.w; cv.height = t.h;
   const c = cv.getContext("2d");
-  if (SPRITES[type]) SPRITES[type](c, { on }, 0); else DECOR_DRAW[type](c, 0, { art: Math.random() * ART_N | 0 });
+  paintSprite(c, type, t.group === "decor" ? { on, art: Math.random() * ART_N | 0 } : { on }, 0);   // đồ trang trí: tranh ngẫu nhiên cho khung ảnh
 }
 
 /* ============================================================
@@ -3462,7 +3443,7 @@ window.__focuspace = { tel, spatial, state, D_MAX, W_HALF, LISTENERS, itemsById,
   renderFrames: (n = 1, fromStart = true) => { loopPaused = true; if (fromStart) frame = 0; for (let i = 0; i < n; i++) tick(); return frame; },
   resumeLoop: () => { loopPaused = false; },
   // Trang /dev/sprites (chỉ bản dev) vẽ từng đồ vật bằng đúng hàm vẽ của engine (docs/ENGINE-REFACTOR.md, Bước 1)
-  itemTypes: () => Object.keys(TYPES).map(k => ({ type: k, name: TYPES[k].name, group: TYPES[k].group, w: TYPES[k].w, h: TYPES[k].h, sound: !!TYPES[k].sound, animated: !!SPRITES[k] || k === "candle" })),
+  itemTypes: () => Object.keys(TYPES).map(k => ({ type: k, name: TYPES[k].name, group: TYPES[k].group, w: TYPES[k].w, h: TYPES[k].h, sound: !!TYPES[k].sound, animated: !!SPRITES[k] || Object.values(ITEM_ART[k]?.states ?? {}).some(s => s.ticks > 0), data: !!ITEM_ART[k] })),
   paintItem: (cv, type, data = {}, f = 0) => {
     const t = TYPES[type]; if (!t) return;
     if (cv.width !== t.w) cv.width = t.w;
@@ -3470,10 +3451,7 @@ window.__focuspace = { tel, spatial, state, D_MAX, W_HALF, LISTENERS, itemsById,
     const c = cv.getContext("2d"), lamp0 = state.lampOn;
     if (type === "lamp") state.lampOn = data.on !== false;   // đèn bàn đọc trạng thái phòng, trả lại ngay sau khi vẽ
     if (data.wake != null) catWake.set("dev", f - data.wake);   // mèo: số nhịp kể từ lúc được bấm
-    try {
-      if (SPRITES[type]) SPRITES[type](c, { id: "dev", on: true, ...data }, f);
-      else { c.clearRect(0, 0, t.w, t.h); DECOR_DRAW[type](c, f, data); }
-    } finally { state.lampOn = lamp0; catWake.delete("dev"); }
+    try { paintSprite(c, type, { id: "dev", on: true, ...data }, f); } finally { state.lampOn = lamp0; catWake.delete("dev"); }
   },
   catPurrState: () => [...itemsById.values()].filter(o => o.data.type === "cat" && o.em)
     .map(o => ({ purring: !!o.em.purring, gain: o.em.input ? o.em.input.gain.value : 0, bursts: o.em.bursts || 0 })) };
