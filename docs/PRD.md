@@ -8,7 +8,7 @@ Căn phòng Semi-Sandbox · Phòng học · Phòng ngủ · Sân vườn
 |---|---|
 | **Chủ sở hữu (Product Owner / PM)** | Cao Lê Phúc Thịnh (theo PRD Semi-Sandbox gốc) |
 | **Đội ngũ tham gia** | Tuấn Hưng (đồ vật, âm thanh) · Đình Nhiên (Sân vườn) · Tuấn Lộc (Phòng ngủ) · Phúc Thịnh (Phòng học, quản lý repo, các trang còn lại) · chi tiết docs/PLAN.md mục 2 |
-| **Phiên bản / trạng thái** | v5.21 (nhãn chữ cho nút thanh công cụ trên thiết bị cảm ứng, AC-01.6, 28/11/2026) · v5.19 (tiếng rù rù làm lại: chậm, trầm, có tiếng "br", không nhiễu, 17/11/2026) · v5.18 (mèo rù rù theo lượt: 10–15 giây sau mỗi 3–5 phút, 17/11/2026) · v5.17 (Giới thiệu & Liên hệ, Trang chủ gọn lại, 17/11/2026) · v5.16 (văn phong lần 2: câu ngắn, tự nhiên hơn, 17/11/2026) · v5.15 (tải trước đủ 4 độ đậm font, chữ 500/600 không còn rơi về font máy, 17/11/2026) · v5.14 (đổi bài nhạc: báo đang chuẩn bị, chuyển 1,5 giây, giữ bài vừa nghe, 16/11/2026) · v5.13 (rù rù 1/5, máy xông bỏ tiếng xì, Thành phố bỏ tiếng nói chuyện, 16/11/2026) · v5.12 (tiếng mèo, máy xông còn 1/10, theo số đo thật, 16/11/2026) · v5.11 (văn phong giao diện đơn giản, 15/11/2026) · v5.10 (chữ chú thích Căn phòng 12 px, 15/11/2026) · v5.9 (font tự host, 15/11/2026) · v5.8 (thống nhất 25 đồ, 15/11/2026) · v5.7 (Pomodoro theo vòng 15/11/2026) · v5.6 (rút gọn 15/11/2026) · v5.0 phê duyệt 07/11/2026 · v5.1 – v5.4 duyệt ở buổi họp kế hoạch 13/11/2026 · v5.5 (sửa giao diện, âm thanh 15/11) chờ duyệt |
+| **Phiên bản / trạng thái** | v6.0 (FocuSpace v2: Giới thiệu & Liên hệ ghi người phát triển v2, 05/12/2026) · v5.21 (nhãn chữ cho nút thanh công cụ trên thiết bị cảm ứng, AC-01.6, 28/11/2026) · v5.19 (tiếng rù rù làm lại: chậm, trầm, có tiếng "br", không nhiễu, 17/11/2026) · v5.18 (mèo rù rù theo lượt: 10–15 giây sau mỗi 3–5 phút, 17/11/2026) · v5.17 (Giới thiệu & Liên hệ, Trang chủ gọn lại, 17/11/2026) · v5.16 (văn phong lần 2: câu ngắn, tự nhiên hơn, 17/11/2026) · v5.15 (tải trước đủ 4 độ đậm font, chữ 500/600 không còn rơi về font máy, 17/11/2026) · v5.14 (đổi bài nhạc: báo đang chuẩn bị, chuyển 1,5 giây, giữ bài vừa nghe, 16/11/2026) · v5.13 (rù rù 1/5, máy xông bỏ tiếng xì, Thành phố bỏ tiếng nói chuyện, 16/11/2026) · v5.12 (tiếng mèo, máy xông còn 1/10, theo số đo thật, 16/11/2026) · v5.11 (văn phong giao diện đơn giản, 15/11/2026) · v5.10 (chữ chú thích Căn phòng 12 px, 15/11/2026) · v5.9 (font tự host, 15/11/2026) · v5.8 (thống nhất 25 đồ, 15/11/2026) · v5.7 (Pomodoro theo vòng 15/11/2026) · v5.6 (rút gọn 15/11/2026) · v5.0 phê duyệt 07/11/2026 · v5.1 – v5.4 duyệt ở buổi họp kế hoạch 13/11/2026 · v5.5 (sửa giao diện, âm thanh 15/11) chờ duyệt |
 | **Tài liệu liên quan** | Tài liệu Kiến trúc giải pháp · API Docs · docs/DATABASE.md · docs/PLAN.md · Final Project Brief CSB25022 · FocuSpace_Diagrams.drawio · Chương 1 Phân tích hệ thống (FocuSpace_Chuong2_PhanTich.docx) |
 
 > **Quy tắc nguồn:** Khi hai nguồn mâu thuẫn, nguồn mới hơn thắng: tài liệu này \> prototype FocuSpace-Semi-Sandbox.html \> PRD .docx cũ. Mọi hành vi giao diện mô tả theo prototype FocuSpace-Semi-Sandbox.html. Yêu cầu của đề bài đồ án môn Web (CSB25022) đứng trên mọi nguồn.
@@ -531,7 +531,7 @@ Mức ưu tiên: **P0** bắt buộc trong bản nộp, **P1** nên có, **P2** 
 
 - Trang chủ: tên và câu giới thiệu sản phẩm, hình xem trước ba không gian vẽ bằng code, nút “Vào phòng”, mục “Tính năng chính” gồm ba điểm nổi bật (Phòng dựng sẵn, Âm thanh theo vị trí, Pomodoro và hẹn giờ ngủ), nút “Xem thư viện”. (v5.5: bỏ ô “Pixel art · Lo-fi · Semi-Sandbox” và hai nút “Bắt đầu học ngay”, “Tìm hiểu thêm” ở cuối trang.)
 
-- Giới thiệu & Liên hệ: mục tiêu dự án, cách dùng nhanh, thành viên nhóm và vai trò, email liên hệ của 4 thành viên, liên kết repo GitHub (https://github.com/CaoLePhucThinh2203/FocuSpace); mục Quyền riêng tư nói rõ GA4 và Sentry không nhận dữ liệu cá nhân (Q-14).
+- Giới thiệu & Liên hệ: mục tiêu dự án, cách dùng nhanh, người phát triển v2 (Cao Lê Phúc Thịnh, phát triển một mình) và bảng thành viên phiên bản đầu (đồ án Nhóm 2) kèm phần đã làm, không ghi email từng thành viên; liên hệ qua email của người phát triển và liên kết repo GitHub (https://github.com/CaoLePhucThinh2203/FocuSpace-v2); mục Quyền riêng tư nói rõ GA4 và Sentry không nhận dữ liệu cá nhân (Q-14).
 
 - Chân trang ở mọi trang trừ Căn phòng: tên dự án, môn học (CSB25022, VNUK), “Học kỳ 1, năm học 2026–2027”, liên kết GitHub.
 
@@ -719,7 +719,7 @@ Mỗi gạch đầu dòng ở Tính năng A–M ứng với một hoặc vài m�
 | FR-PAGE-02 | Header chung mọi trang (kể cả Căn phòng): logo, 5 liên kết một hàng từ 768 px, trạng thái đăng nhập, đánh dấu trang hiện tại; < 768 px thu thành nút ☰ | P0 | UC.12 | AC-12.4 |
 | FR-PAGE-03 | Căn phòng giữ bố cục prototype, dùng header chung; điện thoại dựng dọc tự xoay ngang | P0 | UC.01, UC.12 | AC-01.5 |
 | FR-PAGE-04 | Trang chủ: giới thiệu, hình xem trước ba không gian vẽ bằng code, nút “Vào phòng”, ba điểm nổi bật, liên kết Thư viện | P0 | UC.12 | AC-12.1 |
-| FR-PAGE-05 | Giới thiệu & Liên hệ: mục tiêu, cách dùng nhanh, thành viên và vai trò, email từng thành viên, link GitHub, mục Quyền riêng tư | P0 | UC.12 | AC-12.2 |
+| FR-PAGE-05 | Giới thiệu & Liên hệ: mục tiêu, cách dùng nhanh, người phát triển v2, thành viên phiên bản đầu và phần đã làm, email liên hệ, link GitHub, mục Quyền riêng tư | P0 | UC.12 | AC-12.2 |
 | FR-PAGE-06 | Chân trang (trừ Căn phòng): tên dự án, môn học, năm học, link GitHub | P0 | UC.12 | — |
 | FR-PAGE-07 | URL không tồn tại: trang “Không tìm thấy” kèm liên kết về Trang chủ | P0 | UC.12 | AC-12.3 |
 | FR-PAGE-08 | Rời Căn phòng: âm tắt dần 0,3 giây, phòng đã tự lưu, Pomodoro vẫn đếm trong cùng tab | P0 | UC.12, UC.05 | — |
@@ -930,7 +930,7 @@ Mọi câu hỏi mở đã chốt (Q-03, Q-04, Q-07 trước 07/11; còn lại �
 | Q-12 | Phân vai: Tuấn Hưng (đồ vật, âm thanh), Đình Nhiên (Sân vườn), Tuấn Lộc (Phòng ngủ), Phúc Thịnh (Phòng học, repo, các trang còn lại) |
 | Q-13 | Không có tài khoản demo hay số liệu mẫu; nhóm tự dùng thật vài ngày trước khi quay video |
 | Q-14 | Không làm banner đồng ý GA4; trang Giới thiệu có mục Quyền riêng tư |
-| Q-15 | Email từng thành viên (thinh.cao240924, loc.dau240925, hung.nguyen240919, nhien.truong240960 @vnuk.udn.vn); repo https://github.com/CaoLePhucThinh2203/FocuSpace |
+| Q-15 | Liên hệ v2: caolephucthinh2203@gmail.com; repo https://github.com/CaoLePhucThinh2203/FocuSpace-v2 (v6.0). Bản đồ án dùng email trường của 4 thành viên và repo https://github.com/CaoLePhucThinh2203/FocuSpace |
 | Q-16 | Thông báo khi đủ 25 đồ vật (G12 giảm từ 40): “Phòng đã đầy — hãy xóa bớt đồ để thêm mới” |
 | Q-17 | Bảng mã FR cuối mục 5.1; đổi tên, đăng xuất = FR-ACC-08; xóa tài khoản = FR-ACC-07 |
 
@@ -974,3 +974,4 @@ Mọi câu hỏi mở đã chốt (Q-03, Q-04, Q-07 trước 07/11; còn lại �
 | v5.19 | 17/11/2026 | Tiếng rù rù của mèo làm lại sau nhiều vòng nghe thử: bản cũ nghe dồn dập, như tiếng gõ trống hoặc tiếng điện. Nay mỗi nhịp là một đợt rung mềm gồm 7 âm trầm 110–460 Hz (âm 460 Hz rất nhỏ cho bớt đục) đổi cao độ ngẫu nhiên, khoảng 24 nhịp/giây không đều, có tiếng "br" (vào nhanh, rung con ~60 lần/giây), không nhiễu; nhịp thở 3,6 giây; độ to trung bình giữ như cũ. |
 | v5.20 | 17/11/2026 | Mục 5.3 và bảng đáp ứng đề bài: wireframe 6 trang vẽ bằng draw.io (`docs/wireframes/FocuSpace_Wireframes.drawio`), bỏ nhắc tới Figma. Không đổi yêu cầu chức năng. |
 | v5.21 | 28/11/2026 | Thanh công cụ Căn phòng (mục 5, FR-UI-03): trên thiết bị không có chuột (`@media (hover: none)`), mỗi nút có nhãn chữ 12 px dưới biểu tượng (“Âm thanh”, “Trang trí”, “Âm lượng”, “Khung cảnh”), cùng màu chữ chính; thêm AC-01.6. Theo góp ý nhận được #11 (Nhóm 3), #17 (Nhóm 4) và bản chấm thử lần 2 (#181). Khác prototype: prototype ẩn chú thích nút trên màn hẹp; máy có chuột giữ như prototype. |
+| v6.0 | 05/12/2026 | FocuSpace v2 (phát triển tiếp sau đồ án, một người): Giới thiệu & Liên hệ (FR-PAGE-05, mục 5, Q-15) ghi người phát triển v2, bảng thành viên phiên bản đầu không còn email, liên hệ caolephucthinh2203@gmail.com, repo FocuSpace-v2; chân trang ghi "FocuSpace v2 · Phát triển tiếp từ đồ án Nhóm 2". |

@@ -14,4 +14,4 @@ export const PAGES = [
   ...areaRoutes().filter((r) => r.nav).map((r) => ({ path: r.path, label: r.nav!.label, order: r.nav!.order })),
 ].sort((a, b) => a.order - b.order);
 
-export const GITHUB_URL = "https://github.com/CaoLePhucThinh2203/FocuSpace";
+export const GITHUB_URL = "https://github.com/CaoLePhucThinh2203/FocuSpace-v2";
