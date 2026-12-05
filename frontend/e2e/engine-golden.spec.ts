@@ -9,6 +9,8 @@ import { openRoom, renderFrames, type StatePatch } from "./engineHarness";
 type Bed = { weather: string; curtain: string; lampOn: boolean; items: { type: string; coat?: number }[] };
 type S = { room: string; weather: string; curtain: string; fireOn: boolean; lampOn: boolean; bed: Bed; out: { scene: string } };
 const FRAMES = 60;
+// Hai cây nến gần nhau (quầng sáng chồng lên nhau) và một cây đứng riêng
+const CANDLES = [[60, 140], [68, 142], [250, 150]].map(([x, y], i) => ({ id: `nen${i}`, type: "candle", x, y, on: true, vol: 0.5, track: 0 }));
 
 const CASES: [string, StatePatch][] = [
   ["study-mac-dinh", () => {}],
@@ -20,6 +22,9 @@ const CASES: [string, StatePatch][] = [
   ["bed-toi", (s) => { (s as S).room = "bed"; Object.assign((s as S).bed, { curtain: "closed", lampOn: false }); }],
   ...([1, 2] as const).map((coat): [string, StatePatch] =>
     [`bed-meo-long-${coat}`, (s) => { (s as S).room = "bed"; (s as S).bed.items.filter((i) => i.type === "cat").forEach((i) => { i.coat = coat; }); }]),
+  // Bước 3: nến (nguồn sáng của đồ vật) và rèm che một nửa (quạt sáng lọt qua rèm)
+  ["study-nen-rem-nua", (s) => { Object.assign(s, { weather: "rain", curtain: "half", lampOn: false }); (s as unknown as { items: object[] }).items.push(...CANDLES); }],
+  ["bed-nen-rem-nua", (s) => { (s as S).room = "bed"; Object.assign((s as S).bed, { weather: "stars", curtain: "half", lampOn: false }); (s as S).bed.items.push(...CANDLES); }],
   ...(["city", "forest", "beach", "glacier", "hill"] as const).map((sc): [string, StatePatch] =>
     [`out-${sc}`, (s) => { (s as S).room = "out"; (s as S).out.scene = sc; }]),
 ];
