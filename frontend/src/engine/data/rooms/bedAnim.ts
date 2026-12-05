@@ -1,9 +1,9 @@
 /**
- * Lớp hoạt hoạ Phòng ngủ (10 FPS): bầu trời đêm ngoài cửa sổ, dây đèn, người nằm ngủ, đèn ngủ, đồng hồ treo tường.
- * Chép nguyên từ engine cũ (Bước 4e). Sao / mưa / tuyết ngoài cửa sổ: systems/particles.ts; rèm: curtains.ts.
- * Đổi hình (Bước 5): viết lại thân hàm, giữ tên và tham số (docs/ENGINE-REFACTOR.md mục 4b).
+ * Lớp hoạt hoạ Phòng ngủ (10 FPS — Bước 5.7): bầu trời đêm ngoài cửa sổ, dây đèn,
+ * người nằm ngủ, đèn ngủ, đồng hồ treo tường.
+ * Giữ nguyên chữ ký hàm và tọa độ hợp đồng.
  */
-import { R, disc, pline, type Ctx } from "../../core/pixel";
+import { R, pline, type Ctx } from "../../core/pixel";
 import { drawBedStars, stepBedRain, stepBedSnow, type Particles } from "../../systems/particles";
 import { drawCurtains } from "./curtains";
 import { BW } from "./bed";
@@ -16,40 +16,87 @@ export interface BedAnimEnv {
   particles: Particles;
 }
 
+function drawMoon(c: Ctx, cx: number, cy: number, main: string, edge: string): void {
+  for (let dy = -5; dy <= 5; dy++) {
+    for (let dx = -5; dx <= 5; dx++) {
+      const d1 = dx * dx + dy * dy;
+      if (d1 > 30.25) continue;
+      const d2 = (dx - 3) * (dx - 3) + (dy + 1.5) * (dy + 1.5);
+      if (d2 <= 23.04) continue;
+      // Viền ngoài trên-trái sáng hơn nhẹ, lòng trăng dịu ấm
+      R(c, cx + dx, cy + dy, 1, 1, d1 > 18 && dx <= 0 ? edge : main);
+    }
+  }
+}
+
 function drawWindowBed(c: Ctx, f: number, e: BedAnimEnv): void {
   const { gx, gy, gw, gh } = BW, w = e.weather;
-  c.save(); c.beginPath(); c.rect(gx, gy, gw, gh); c.clip();
-  R(c, gx, gy, gw, 18, "#0b0a22"); R(c, gx, gy + 18, gw, 16, "#121036"); R(c, gx, gy + 34, gw, 16, "#1a1646");
+  c.save();
+  c.beginPath();
+  c.rect(gx, gy, gw, gh);
+  c.clip();
+
+  // Bầu trời đêm tím sâu 3 dải
+  R(c, gx, gy, gw, 18, "#0e0c24");
+  R(c, gx, gy + 18, gw, 16, "#161336");
+  R(c, gx, gy + 34, gw, 16, "#201c4a");
+
   if (w === "stars") {
     drawBedStars(c, e.particles, gx, gy, f);
-    disc(c, gx + 13, gy + 11, 6, 6, "#f7d070"); disc(c, gx + 16, gy + 9, 5, 5, "#0b0a22");
+    drawMoon(c, gx + 13, gy + 11, "#f2d58a", "#fff4d6");
   } else if (w === "rain") {
-    R(c, gx, gy, gw, 12, "#1d1a45"); R(c, gx + 6, gy + 10, 22, 4, "#1d1a45"); R(c, gx + 34, gy + 9, 20, 5, "#1d1a45");
+    R(c, gx, gy, gw, 12, "#1f1b45");
+    R(c, gx + 6, gy + 10, 22, 4, "#27244f");
+    R(c, gx + 34, gy + 9, 20, 5, "#27244f");
   } else {
-    disc(c, gx + 13, gy + 11, 6, 6, "#c9b36a"); disc(c, gx + 16, gy + 9, 5, 5, "#0b0a22");
-    R(c, gx, gy + 14, 26, 3, "#1d1a45"); R(c, gx + 30, gy + 8, 24, 3, "#1d1a45");
+    drawMoon(c, gx + 13, gy + 11, "#c9b36a", "#e6d598");
+    R(c, gx, gy + 14, 26, 3, "#27244f");
+    R(c, gx + 30, gy + 8, 24, 3, "#27244f");
   }
-  const sil = "#0a0818";
-  [[0, 12, 14], [12, 9, 20], [21, 11, 12], [32, 14, 17], [46, 9, 22], [55, 5, 13]].forEach(([x, w2, h]) => R(c, gx + x, gy + gh - h, w2, h, sil));
-  [[3, 40], [14, 34], [16, 38], [25, 42], [36, 37], [39, 41], [49, 30], [57, 40]].forEach(([x, y], i) => R(c, gx + x, gy + y, 1, 1, (i + (f >> 4)) % 5 ? "#f7d070" : "#7a6a3a"));
+
+  // Lớp thành phố xa mờ tạo chiều sâu
+  [[4, 10, 21], [19, 12, 18], [39, 10, 24], [52, 8, 17]].forEach(([x, w2, h]) =>
+    R(c, gx + x, gy + gh - h, w2, h, "#181533")
+  );
+  // Lớp thành phố gần
+  const roofs: [number, number, number][] = [
+    [0, 12, 14], [12, 9, 20], [21, 11, 12], [32, 14, 17], [46, 9, 22], [55, 5, 13],
+  ];
+  roofs.forEach(([x, w2, h]) => R(c, gx + x, gy + gh - h, w2, h, "#0e0c1e"));
+  [[3, 40], [14, 34], [16, 38], [25, 42], [36, 37], [39, 41], [49, 30], [57, 40]].forEach(([x, y], i) =>
+    R(c, gx + x, gy + y, 1, 1, (i + (f >> 4)) % 5 ? "#f2d58a" : "#966144")
+  );
+
   if (w === "rain") {
     stepBedRain(c, e.particles, gx, gy, gw, gh);
-  } else if (w === "wind") {   // tuyết rơi: bông tuyết rơi chậm, lắc nhẹ; tuyết phủ trên mái nhà và mặt đất
-    [[0, 12, 14], [12, 9, 20], [21, 11, 12], [32, 14, 17], [46, 9, 22], [55, 5, 13]].forEach(([x, w2, h]) => R(c, gx + x, gy + gh - h, w2, 1, "#c9d2f0"));
-    R(c, gx, gy + gh - 2, gw, 2, "#b9c3e6");
+  } else if (w === "wind") {
+    roofs.forEach(([x, w2, h]) => R(c, gx + x, gy + gh - h, w2, 1, "#d8def2"));
+    R(c, gx, gy + gh - 2, gw, 2, "#c2c6de");
     stepBedSnow(c, e.particles, gx, gy, gw, gh, f);
   }
+
+  // Vệt bóng kính nhẹ góc trên-trái
+  R(c, gx + 2, gy + 3, 1, 5, "rgba(194,198,222,.16)");
+  R(c, gx + 4, gy + 2, 1, 3, "rgba(194,198,222,.10)");
   c.restore();
-  R(c, 159, 18, 2, 50, "#3a2d58"); R(c, 130, 41, 60, 2, "#3a2d58"); R(c, 159, 18, 1, 50, "#54437f");
+
+  // Song cửa đồng bộ khung bed.ts + bóng hắt
+  R(c, 161, 18, 1, 50, "rgba(10,8,24,.30)");
+  R(c, 130, 43, 60, 1, "rgba(10,8,24,.30)");
+  R(c, 159, 18, 2, 50, "#3b3260");
+  R(c, 130, 41, 60, 2, "#3b3260");
+  R(c, 159, 18, 1, 50, "#5c508a");
+  R(c, 130, 41, 60, 1, "#5c508a");
 }
 
 function drawStringLights(c: Ctx, f: number): void {
-  const wy = (x: number) => 6 + Math.round(3 * Math.sin((x - 4) / 308 * Math.PI * 3));   // dây đèn kéo dài tới ngay trên đuôi giường
-  for (let x = 4; x < 312; x++) R(c, x, wy(x), 1, 1, "#0d0820");
+  const wy = (x: number) => 6 + Math.round(3 * Math.sin(((x - 4) / 308) * Math.PI * 3));
+  for (let x = 4; x < 312; x++) R(c, x, wy(x), 1, 1, "#141224");
   for (let x = 10, i = 0; x < 312; x += 14, i++) {
     const hot = ((f >> 3) + i) % 4 === 0;
-    R(c, x, wy(x) + 1, 2, 2, hot ? "#fff1b0" : "#f7d070");
-    if (hot) R(c, x - 1, wy(x) + 3, 4, 1, "rgba(247,208,112,.35)");
+    if (hot) R(c, x - 1, wy(x), 4, 4, "rgba(242,213,138,.22)");
+    R(c, x, wy(x) + 1, 2, 2, hot ? "#fff4d6" : "#f2d58a");
+    if (hot) R(c, x, wy(x) + 1, 1, 1, "#ffffff");
   }
 }
 
@@ -59,59 +106,131 @@ function once(make: () => HTMLCanvasElement): () => HTMLCanvasElement {
   return () => cv || (cv = make());
 }
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
-  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const cv = document.createElement("canvas");
+  cv.width = w;
+  cv.height = h;
   return [cv, cv.getContext("2d")!];
 }
 
 function drawBedSleeper(c: Ctx, f: number): void {
-  c.save(); c.translate(376, 0); c.scale(-1, 1); drawBedSleeper0(c, f); c.restore();
-  c.save(); c.translate(288, 89); c.rotate(Math.PI / 2); drawSleepHead(c, -11, -9, f); c.restore();   // nằm ngửa: đỉnh đầu về đầu giường, mặt nhìn lên
-}
-function drawBedSleeper0(c: Ctx, f: number): void {
-  const b = (f % 36) < 18 ? 0 : 1;                // nhịp thở
-  R(c, 74, 100, 102, 12, "#cfc6e6"); R(c, 74, 100, 102, 1, "#e6defa");
-  R(c, 76, 90, 28, 10, "#e6defa"); R(c, 76, 90, 28, 2, "#ffffff"); R(c, 76, 98, 28, 2, "#b9afd6"); R(c, 76, 92, 1, 6, "#cfc6ea");
-  const LUMP = [[94, 4], [98, 9], [103, 10.5], [109, 11.5], [116, 10.5], [122, 8.5], [128, 8], [134, 8], [138.8, 7.5], [143.6, 7.5], [147.2, 7], [150.8, 7], [153.2, 5.5], [155.0, 6.5], [156.8, 6], [157.4, 3]];   // chân duỗi tự nhiên, ngắn lại 40%: đùi → đầu gối → bắp chân gần bằng đùi → mắt cá thót lại → mũi bàn chân hướng lên
-  const SLIM = 0.92;   // độ nổi của thân dưới chăn còn 92%
-  const lumpAt = (u: number) => { if (u <= LUMP[0][0]) return LUMP[0][1] * SLIM; for (let k = 0; k < LUMP.length - 1; k++) { const [x0, y0] = LUMP[k], [x1, y1] = LUMP[k + 1]; if (u <= x1) return (y0 + (y1 - y0) * (u - x0) / (x1 - x0)) * SLIM; } return 1; };
-  const sh = 3;                                       // chăn dịch xa đầu thêm 9px (mặt không còn bị che)
-  for (let x = 94 + sh; x < 176; x++) {               // chăn len ôm theo dáng người nằm
-    const u = x - sh, lump = lumpAt(u);
-    const top = Math.round(98 - lump - ((u >= 98 && u < 124) ? b : 0));
-    R(c, x, top, 1, 106 - top, ((x >> 2) % 2) ? "#3b2f6b" : "#42367a");
-    R(c, x, top, 1, 1, "#6a58b0");
-  }
-  R(c, 94 + sh, 97, 82 - sh, 1, "#52459a"); R(c, 94 + sh, 101, 82 - sh, 1, "#52459a"); R(c, 94 + sh, 104, 82 - sh, 1, "#c9a24a"); R(c, 94 + sh, 105, 82 - sh, 1, "#241a45");
-  R(c, 94 + sh, 88 - b, 8, 6, "#5a4c9a");              // (giữ nguyên hình dạng người cũ làm lớp dưới)
-  // ---- LỚP CHĂN BÔNG phủ lên hình dạng người: dùng đúng đường nổi cũ (vai-ngực / chân / bàn chân) nhưng làm mượt và dày thêm 2px ----
-  const oldTop = (u: number) => 98 - lumpAt(u) - ((u >= 98 && u < 124) ? b : 0);
-  const smooth = (u: number) => { let s = 0; for (let k = -2; k <= 2; k++) s += oldTop(u + k); return s / 5; };
-  for (let x = 97; x < 176; x++) {
-    const u = x - sh, t = Math.round(smooth(u)) - 1, col = ((x >> 3) % 2) ? "#6a5aae" : "#7464bb";
-    R(c, x, t, 1, 111 - t, col);
-    for (let y = t + 4; y < 104; y += 6) if (x % 3 === 0) R(c, x, y, 1, 1, "#584a96");        // đường chần ô
-    R(c, x, t, 1, 1, "#a594e6"); R(c, x, t + 1, 1, 1, "#8a79d0");                            // viền sáng mép trên
-    if (Math.abs(t - Math.round(smooth(u - 1)) + 1) >= 1) R(c, x, t + 2, 1, 2, "#584a96");   // bóng ở chỗ chăn đổi độ cao theo dáng người
-    R(c, x, 105, 1, 6, ((x * 5) % 13 < 2) ? "#3e3174" : "#55469a");                         // chăn rủ xuống mép giường, có nếp
-    R(c, x, 104, 1, 1, "#c9a24a"); R(c, x, 111, 1, 1, "#241a45");
-  }
-  const ct = Math.round(smooth(100)) - 1 + 3;                                                // mép chăn gấp cạnh ngực (tay đã thu vào trong chăn)
-  R(c, 97, ct, 6, 111 - ct, "#d8cff2"); R(c, 98, ct - 1, 4, 1, "#d8cff2"); R(c, 97, ct, 1, 111 - ct, "#f4eeff"); R(c, 102, ct, 1, 111 - ct, "#b9afd6"); R(c, 97, 110, 6, 1, "#9a8fc0");
-}
-
-function drawBedLamp(c: Ctx, on: boolean): void {
-  c.save(); c.translate(259, 28);
-  R(c, 29, 90, 12, 6, "#7a5a2a"); R(c, 29, 90, 12, 1, "#a98a3a"); R(c, 34, 78, 2, 12, "#7a5a2a");
-  const body = on ? "#e9c46a" : "#5a4a78";
-  R(c, 31, 70, 8, 1, body); R(c, 30, 71, 10, 1, body); R(c, 29, 72, 12, 1, body); R(c, 28, 73, 14, 5, body);
-  R(c, 28, 78, 14, 1, on ? "#a98a3a" : "#3a2f58");
-  if (on) { R(c, 31, 71, 4, 2, "#f7d070"); R(c, 32, 79, 6, 1, "#fff1b0"); }
+  c.save();
+  c.translate(376, 0);
+  c.scale(-1, 1);
+  drawBedSleeper0(c, f);
+  c.restore();
+  c.save();
+  c.translate(288, 89);
+  c.rotate(Math.PI / 2);
+  drawSleepHead(c, -11, -9, f);
   c.restore();
 }
 
-const clockFace = once(() => {   // đồng hồ gỗ tròn 25×25, viền sáng ở trên-trái, tối ở dưới-phải
+function drawBedSleeper0(c: Ctx, f: number): void {
+  const b = (f % 36) < 18 ? 0 : 1; // nhịp thở
+  // Đệm & gối tông kem-oải hương mềm
+  R(c, 74, 100, 102, 12, "#c8c2de");
+  R(c, 74, 100, 102, 1, "#e6e0f5");
+  R(c, 74, 111, 102, 1, "#9a94b8");
+  // Gối mềm có bắt sáng trên & bóng lõm đáy
+  R(c, 76, 90, 28, 10, "#e8e2f5");
+  R(c, 76, 90, 28, 2, "#fff4d6");
+  R(c, 76, 98, 28, 2, "#b0a8cc");
+  R(c, 76, 92, 1, 6, "#cfc8e6");
+  R(c, 103, 92, 1, 6, "#b0a8cc");
+
+  const LUMP = [
+    [94, 4], [98, 9], [103, 10.5], [109, 11.5], [116, 10.5], [122, 8.5],
+    [128, 8], [134, 8], [138.8, 7.5], [143.6, 7.5], [147.2, 7], [150.8, 7],
+    [153.2, 5.5], [155.0, 6.5], [156.8, 6], [157.4, 3],
+  ];
+  const SLIM = 0.92;
+  const lumpAt = (u: number) => {
+    if (u <= LUMP[0][0]) return LUMP[0][1] * SLIM;
+    for (let k = 0; k < LUMP.length - 1; k++) {
+      const [x0, y0] = LUMP[k], [x1, y1] = LUMP[k + 1];
+      if (u <= x1) return (y0 + ((y1 - y0) * (u - x0)) / (x1 - x0)) * SLIM;
+    }
+    return 1;
+  };
+  const sh = 3;
+  // Lớp lót dưới chăn
+  for (let x = 94 + sh; x < 176; x++) {
+    const u = x - sh, lump = lumpAt(u);
+    const top = Math.round(98 - lump - (u >= 98 && u < 124 ? b : 0));
+    R(c, x, top, 1, 106 - top, (x >> 2) % 2 ? "#362b63" : "#3e3270");
+    R(c, x, top, 1, 1, "#6353a3");
+  }
+  R(c, 94 + sh, 97, 82 - sh, 1, "#4e418c");
+  R(c, 94 + sh, 101, 82 - sh, 1, "#4e418c");
+  R(c, 94 + sh, 104, 82 - sh, 1, "#d9a452");
+  R(c, 94 + sh, 105, 82 - sh, 1, "#1f1738");
+  R(c, 94 + sh, 88 - b, 8, 6, "#54468f");
+
+  // Lớp chăn bông chần ô mượt phủ lên dáng người
+  const oldTop = (u: number) => 98 - lumpAt(u) - (u >= 98 && u < 124 ? b : 0);
+  const smooth = (u: number) => {
+    let s = 0;
+    for (let k = -2; k <= 2; k++) s += oldTop(u + k);
+    return s / 5;
+  };
+  for (let x = 97; x < 176; x++) {
+    const u = x - sh;
+    const t = Math.round(smooth(u)) - 1;
+    const col = (x >> 3) % 2 ? "#5f529c" : "#6a5ca8";
+    R(c, x, t, 1, 111 - t, col);
+    for (let y = t + 4; y < 104; y += 6) if (x % 3 === 0) R(c, x, y, 1, 1, "#4a3f80");
+    R(c, x, t, 1, 1, "#9c8fd6");
+    R(c, x, t + 1, 1, 1, "#7e71bf");
+    if (Math.abs(t - Math.round(smooth(u - 1)) + 1) >= 1) R(c, x, t + 2, 1, 2, "#4a3f80");
+    // Phần chăn rủ xuống mép giường có nếp gấp & đường chỉ vàng đồng
+    R(c, x, 105, 1, 6, (x * 5) % 13 < 2 ? "#362b63" : "#4c4085");
+    R(c, x, 104, 1, 1, "#d9a452");
+    R(c, x, 111, 1, 1, "#1f1738");
+  }
+  // Mép chăn gấp sáng cạnh ngực
+  const ct = Math.round(smooth(100)) - 1 + 3;
+  R(c, 97, ct, 6, 111 - ct, "#dcd5f0");
+  R(c, 98, ct - 1, 4, 1, "#fff4d6");
+  R(c, 97, ct, 1, 111 - ct, "#fff4d6");
+  R(c, 102, ct, 1, 111 - ct, "#b0a8cc");
+  R(c, 97, 110, 6, 1, "#8e85b0");
+}
+
+function drawBedLamp(c: Ctx, on: boolean): void {
+  c.save();
+  c.translate(259, 28);
+  // Đế & thân đèn đồng ấm (bắt sáng trên-trái)
+  R(c, 29, 95, 12, 1, "#231718");
+  R(c, 29, 90, 12, 5, "#6b4031");
+  R(c, 29, 90, 12, 1, "#c4895d");
+  R(c, 30, 91, 4, 3, "#966144");
+  R(c, 34, 78, 2, 12, "#966144");
+  R(c, 34, 78, 1, 12, "#d9a452");
+  // Chao đèn
+  const body = on ? "#e8b85a" : "#48446b";
+  const litSide = on ? "#f2d58a" : "#7c7a9e";
+  const darkRim = on ? "#966144" : "#272442";
+  R(c, 31, 70, 8, 1, body);
+  R(c, 30, 71, 10, 1, body);
+  R(c, 29, 72, 12, 1, body);
+  R(c, 28, 73, 14, 5, body);
+  R(c, 31, 70, 4, 1, litSide);
+  R(c, 30, 71, 4, 2, litSide);
+  R(c, 28, 73, 3, 5, litSide);
+  R(c, 28, 78, 14, 1, darkRim);
+  if (on) {
+    R(c, 31, 71, 4, 2, "#fff4d6");
+    R(c, 32, 79, 6, 1, "#fff4d6");
+    R(c, 30, 79, 2, 1, "#f2d58a");
+    R(c, 38, 79, 2, 1, "#f2d58a");
+  }
+  c.restore();
+}
+
+const clockFace = once(() => {   // đồng hồ gỗ tròn 25×25 bản cũ (viền sáng trên-trái, đổ bóng dưới-phải)
   const N = 25, C = 12, [cv, k] = canvas(N + 1, N + 1);
-  const dots = new Set(["12,6", "12,18", "6,12", "18,12", "8,8", "16,8", "8,16", "16,16"]), px: [number, number, string][] = [];
+  const dots = new Set(["12,6", "12,18", "6,12", "18,12", "8,8", "16,8", "8,16", "16,16"]);
+  const px: [number, number, string][] = [];
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const dx = x - C, dy = y - C, d = Math.hypot(dx, dy); if (d > 12.4) continue;
     const lit = d ? (-dx - dy) / (d * 1.414) : 0;
