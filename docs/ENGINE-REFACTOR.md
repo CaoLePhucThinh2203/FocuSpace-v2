@@ -52,32 +52,39 @@ Tên, kích thước, phòng, nhóm của đồ vật **chỉ khai báo ở `sha
 
 ## 4. Dữ liệu hình đồ vật (hợp đồng để thay hình từ nguồn ngoài)
 
+Kiểu chốt ở Bước 2: `frontend/src/engine/data/types.ts`. Ví dụ thật: `frontend/src/engine/data/items/candle.ts` (rút gọn):
+
 ```ts
-// frontend/src/engine/data/items/candle.ts
 import type { ItemArt } from "../types";
 
 export const candle: ItemArt = {
-  type: "candle",                       // trùng mã trong shared/src/catalog.ts
-  anchor: { x: 3, y: 12 },              // điểm neo ở đáy, đơn vị pixel logic
-  shadow: { rx: 3, ry: 1, opacity: 0.35 },
-  light: { states: ["on"], offset: { x: 3, y: 1 }, radius: 20, color: "#ffb347", intensity: 0.85, flicker: { speed: 0.08, amplitude: 0.12 } },
-  palette: { ".": null, w: "#f4ebd9", s: "#d5c3a6", o: "#8c765a", f: "#fff3b0", g: "#ff9f1c" },
-  states: {
-    off: { fps: 0, frames: [[ /* mỗi phần tử là 1 hàng, mỗi ký tự là 1 pixel theo palette */ ]] },
-    on: { fps: 6, frames: [[ /* frame 1 */ ], [ /* frame 2 */ ]] },
-  },
-  // Thay cho `frames` khi hình phụ thuộc thời gian / ngẫu nhiên (nhiễu Tivi, lửa, mưa):
-  // draw?: (ctx, t, state) => void
+  "type": "candle",                     // trùng `code` trong shared/src/catalog.ts
+  "palette": { ".": null, "a": "#ffb04a", "b": "#ff7a3a", "c": "#ffd36b", "d": "#2a1a14", "e": "#fff6e0", "f": "#efe3c8", "g": "#d8cdb4" },
+  "states": {                           // trạng thái đầu tiên là mặc định
+    "lit": {
+      "ticks": 2,                       // số nhịp engine (100 ms) mỗi khung; 0 = đứng yên
+      "frames": [
+        ["..ab..", "..cc..", "..cc..", "..d...", ".eeee.", ".ffff.", /* … đủ 12 hàng */],
+        ["......", "..aa..", "..cc..", "..d...", ".eeee.", ".ffff.", /* … */],
+      ]
+    }
+  }
 };
 ```
 
+- `variants`: bảng màu thay thế, chỉ ghi ký tự đổi màu. Mèo dùng `"1"`, `"2"` cho màu lông Xám tro, Kem (`cat.ts`).
+- Chọn trạng thái là việc của engine: nến, sách chỉ có trạng thái mặc định; mèo chọn bằng hàm thuần `areas/items-audio/engine/catPose.ts` (`sleep`, `sleepZzz`, `wakeHalf`, `wakeOpen`, `wakeMeow`).
+- `core/pixelRenderer.ts` giải mã mỗi khung một lần thành canvas phụ (cache `type:biến thể:trạng thái:khung`), mỗi nhịp chỉ `drawImage`; `validateArt` kiểm tra kích thước, ký tự, màu.
+- Chưa có trong kiểu (thêm khi cần): `light` nguồn sáng (Bước 3, ánh sáng nến hiện vẫn ở `candleLight`), `anchor`, `shadow`, và `draw(ctx, t, state)` cho hình ngẫu nhiên như nhiễu Tivi (Bước 4).
+
 **Quy ước khi đưa hình từ chatbot / công cụ khác vào**
 
-1. Kích thước theo lưới logic 320×180, **1 ký tự = 1 pixel logic**; giữ đúng kích thước trong `catalog.ts` (hoặc đổi cả `catalog.ts` + seeder + vùng bấm trong cùng nhánh).
-2. Chỉ dùng màu trong `palette` của file; `.` là trong suốt.
-3. Đặt `anchor` ở đáy giữa của vật; đồ có ánh sáng khai báo `light` thay vì vẽ quầng sáng vào frame.
-4. Hình phụ thuộc thời gian thì viết hàm `draw(ctx, t, state)` thuần, không đụng DOM / Web Audio.
-5. Mở `/dev/sprites` (Bước 1) để xem mọi trạng thái trước khi merge; cập nhật ảnh mẫu (Bước 0) trong cùng nhánh, ghi PRD là đổi hình.
+1. Kích thước theo lưới logic 320×180, **1 ký tự = 1 pixel logic**; giữ đúng kích thước trong `catalog.ts` (hoặc đổi cả `catalog.ts` + seeder + vùng bấm trong cùng nhánh). `items.test.ts` báo lỗi nếu lệch.
+2. Chỉ dùng ký tự có trong `palette`; `.` là trong suốt; màu dạng `#rrggbb` (hoặc `#rrggbbaa`).
+3. Giữ nguyên tên trạng thái (mèo: 5 dáng ở trên, mỗi dáng 2 khung thở); muốn thêm trạng thái thì sửa cả hàm chọn trạng thái.
+4. Mở `/dev/sprites` (Bước 1) để xem mọi trạng thái trước khi merge; cập nhật ảnh mẫu (`engine-items.spec.ts` và `engine-golden.spec.ts`, `--update-snapshots`) trong cùng nhánh, ghi PRD là đổi hình.
+
+**Chuyển một đồ vật cũ sang dữ liệu** (`e2e/capture-items.spec.ts`): khai báo cách chụp trong `RECIPES` (trạng thái, `ticks`, nhịp `f` và dữ liệu vẽ từng khung, biến thể), chạy `$env:CAPTURE="tv,radio"; npx playwright test e2e/capture-items.spec.ts --project=desktop`. Công cụ vẽ bằng hàm cũ qua hook `paintItem`, gọi `tools/capture.ts` để lập bảng màu và các hàng ký tự, viết `engine/data/items/<mã>.ts`. Sau đó thêm vào `data/items/index.ts`, xoá hàm vẽ cũ, chạy ảnh mẫu.
 
 ## 5. Thứ tự vẽ mỗi khung hình
 
@@ -97,7 +104,7 @@ Mỗi bước: nhánh riêng → ảnh mẫu Bước 0 khớp 100% (trừ bướ
 |---|---|---|
 | **0. Mốc so sánh** ✅ | Hook kiểm thử vẽ tất định (`renderFrames`, dừng vòng lặp); `Math.random` gieo hạt, giờ cố định; E2E `engine-golden.spec.ts` chụp ảnh mẫu các phòng / trạng thái; `engine-perf.spec.ts` đo thời gian `tick()` (CPU chậm 4×) | Chạy 2 lần ảnh giống hệt; số đo ghi vào mục 7 |
 | **1. Trang `/dev/sprites`** ✅ | Chỉ bật khi `import.meta.env.DEV`: lưới đồ vật, đổi state, zoom 1×/2×/4×/8×, 5 nền, xuất PNG; vẽ bằng hook `itemTypes`/`paintItem` qua `/room` trong iframe ẩn (ánh sáng thử để Bước 3) | Xem được 17 đồ vật ở mọi trạng thái |
-| 2. `pixelRenderer` + `tools/capture` | Chuyển 3 đồ vật mẫu (nến, mèo, chồng sách) sang dữ liệu bằng công cụ chụp từ hàm vẽ cũ | Ảnh mẫu khớp; chốt kiểu `ItemArt` |
+| **2. `pixelRenderer` + `tools/capture`** ✅ | Chuyển 3 đồ vật mẫu (nến, mèo, chồng sách) sang dữ liệu bằng công cụ chụp từ hàm vẽ cũ | Ảnh mẫu khớp; chốt kiểu `ItemArt` |
 | 3. `layerCache` + `lighting` | Tách cache lớp tĩnh và ánh sáng đang có; nguồn sáng đọc từ dữ liệu đồ vật | Ảnh mẫu khớp; thời gian `tick()` không tăng |
 | 4. Rút dần | `audio` → `interaction` → 14 đồ vật còn lại → dữ liệu 3 phòng → `particles` | `legacy/roomEngine.js` bị xoá; hook `__focuspace` giữ nguyên |
 
@@ -109,14 +116,16 @@ Thời gian một lần `tick()` (vẽ lớp hoạt hoạ, ánh sáng, đồ v�
 |---|---|---|---|
 | Bước 0, 05/12/2026 | tb 9,3 ms · p95 11 ms · max 15–17 ms | tb 3,5 ms · p95 5 ms · max 6–7 ms | tb 0,4 ms · p95 1 ms |
 
-Vòng lặp vẽ mỗi 100 ms, nên cả 3 phòng còn dư nhiều. Phòng học tốn nhất; Bước 3 so lại bảng này.
+| Bước 2, 05/12/2026 (đo cùng lúc với code trước Bước 2) | sau: tb 10,5–13 ms · trước: tb 10,6–18 ms | sau: tb 6,1–6,4 ms · trước: tb 6,1–6,8 ms | sau: tb 0,7 ms · trước: tb 0,8–0,9 ms |
+
+Vòng lặp vẽ mỗi 100 ms, nên cả 3 phòng còn dư nhiều. Phòng học tốn nhất; Bước 3 so lại bảng này. Số đo dao động theo tải của máy (lần đo Bước 2 máy bận hơn lúc đo Bước 0), nên chỉ so hai bản đo trong cùng một lúc: Bước 2 không làm chậm đi.
 
 ## 7a. Ảnh mẫu
 
 `e2e/engine-golden.spec.ts`, 17 ảnh ở project `desktop` (1280×800), so khớp từng pixel (`threshold: 0`, `maxDiffPixels: 0`): Phòng học mặc định, 4 thời tiết, phòng tối (rèm đóng, tắt đèn, tắt lò); Phòng ngủ 3 thời tiết, phòng tối, mèo màu lông 1 và 2; Sân vườn 5 khung cảnh. Vẽ tất định nhờ `e2e/engineHarness.ts`: giờ cố định 05/12/2026 21:30, `Math.random` gieo hạt 42 (gieo lại trước khi vẽ), vòng lặp dừng từ lúc tải (`window.__focuspacePauseLoop`), hook `renderFrames(60)` vẽ từ khung hình 0. Chạy 6 lần liên tiếp đều khớp.
 
 - Ảnh mẫu đặt tên theo hệ điều hành (`-win32.png`): chỉ dùng trên máy Windows; CI chưa chạy E2E.
-- Chưa phủ đồ vật đặt thêm ngoài đồ mặc định; Bước 2 thêm ảnh mẫu cho đồ vật được chuyển.
+- `e2e/engine-items.spec.ts` (Bước 2): mỗi đồ vật đã chuyển một ảnh gồm mọi khung hình ở 1× — nến 8 nhịp, chồng sách, mèo 3 màu lông × (ngủ bật tiếng 60 nhịp, ngủ tắt tiếng 60 nhịp, được bấm 37 nhịp). Chụp bằng hàm vẽ cũ trước khi chuyển; đồ vật chuyển ở Bước 4 thêm vào `SHEETS` trước khi xoá hàm cũ.
 - Chủ ý đổi hình thì cập nhật bằng `--update-snapshots` trong cùng nhánh.
 
 ## 8. Lịch sử
@@ -126,3 +135,4 @@ Vòng lặp vẽ mỗi 100 ms, nên cả 3 phòng còn dư nhiều. Phòng học
 | 05/12/2026 | Bản đầu. |
 | 05/12/2026 | Xong Bước 0: hook `renderFrames`, `resumeLoop`, cờ `__focuspacePauseLoop`; 17 ảnh mẫu; số đo mục 7. |
 | 05/12/2026 | Xong Bước 1: trang `/dev/sprites` (không có trong bản build), hook `itemTypes`, `paintItem`; E2E `dev-sprites.spec.ts`. |
+| 05/12/2026 | Xong Bước 2: kiểu `ItemArt` (`ticks`, `variants`; `light`/`anchor`/`shadow`/`draw` để bước sau), `core/pixelRenderer.ts`, `tools/capture.ts`, `e2e/capture-items.spec.ts`; nến, chồng sách, mèo chuyển sang `engine/data/items/`, dáng mèo tách thành `catPose.ts`; ảnh mẫu `engine-items.spec.ts`. |
