@@ -19,6 +19,8 @@ export interface FocuspaceHook {
   outHeadEm: { cur: { s: { buffer: AudioBuffer | null }; g: { gain: { value: number } } } | null };
   lofiCache: { lofi: (AudioBuffer | null)[]; sleep: (AudioBuffer | null)[] };
   setCatPurrSpeed(on: number, off?: number): void;
+  renderFrames(n?: number, fromStart?: boolean): number;
+  resumeLoop(): void;
   catPurrState(): { purring: boolean; gain: number; bursts: number }[];
 }
 export type HookWindow = Window & { __focuspace: FocuspaceHook };

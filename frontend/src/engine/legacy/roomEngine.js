@@ -2677,9 +2677,9 @@ function tick() {
   }
   itemsById.forEach(drawItemSprite);
 }
-let lastT = 0;
+let lastT = 0, loopPaused = !!window.__focuspacePauseLoop;   // chỉ kiểm thử bật, để vẽ tất định từ lúc tải (docs/ENGINE-REFACTOR.md, Bước 0)
 function loop(t) {
-  if (!document.hidden && t - lastT >= 100) { lastT = t; tick(); }
+  if (!loopPaused && !document.hidden && t - lastT >= 100) { lastT = t; tick(); }
   requestAnimationFrame(loop);
 }
 
@@ -3458,6 +3458,9 @@ requestAnimationFrame(loop);
 window.__focuspace = { tel, spatial, state, D_MAX, W_HALF, LISTENERS, itemsById, windowEm, bedWindowEm, sceneEm, outHeadEm, setScene, sceneBuf, roomOut, fade, sleep, ROOM, switchRoom,
   sleepRemaining: s => { sleep.running = true; sleep.endAt = Date.now() + s * 1000; }, pomo, get pomoCfg() { return pomoCfg; }, pomoSetRhythm, pomoSetCustom, pomoSkip, pomoReset, fireEm, lofiCache,
   setCatPurrSpeed: (on, off = on) => { catPurrSpeed.on = on; catPurrSpeed.off = off; },
+  // Vẽ tất định cho ảnh mẫu, đo hiệu năng: dừng vòng lặp rồi gọi tick() n lần (docs/ENGINE-REFACTOR.md, Bước 0)
+  renderFrames: (n = 1, fromStart = true) => { loopPaused = true; if (fromStart) frame = 0; for (let i = 0; i < n; i++) tick(); return frame; },
+  resumeLoop: () => { loopPaused = false; },
   catPurrState: () => [...itemsById.values()].filter(o => o.data.type === "cat" && o.em)
     .map(o => ({ purring: !!o.em.purring, gain: o.em.input ? o.em.input.gain.value : 0, bursts: o.em.bursts || 0 })) };
 }
