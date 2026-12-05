@@ -32,10 +32,11 @@ frontend/src/engine/
 │   ├── roomEngine.ts        # điều phối: vòng lặp, setupRoom/teardownRoom, hook kiểm thử (≈150–200 dòng)
 │   ├── layerCache.ts        # canvas phụ cho lớp tĩnh, đánh dấu dirty khi đổi phòng / thời tiết / cảnh / rèm
 │   ├── pixelRenderer.ts     # dữ liệu pixel → ImageBitmap, cache theo `itemId:state:frame`
+│   ├── pixel.ts             # hàm vẽ pixel dùng chung: R, disc, pline, tri, rng (Bước 4b)
 │   └── canvas.ts            # tạo canvas phụ (OffscreenCanvas, fallback <canvas>), luôn tắt imageSmoothing
 ├── data/
 │   ├── palettes.ts          # bảng màu theo phòng / thời tiết
-│   ├── rooms/               # study.ts, bed.ts, out.ts (cấu trúc phòng, vùng bấm cố định)
+│   ├── rooms/               # study.ts, bed.ts, out.ts, curtains.ts: hàm vẽ phòng (code, không phải lưới pixel — mục 4b)
 │   └── items/               # 1 file / đồ vật: hình (palette, frames | draw, light, shadow)
 ├── systems/
 │   ├── lighting.ts          # lớp ánh sáng 160×90 + glow; nguồn sáng khai báo trong dữ liệu đồ vật
@@ -106,6 +107,24 @@ export const candle: ItemArt = {
 
 **Chuyển một đồ vật cũ sang dữ liệu** (`e2e/capture-items.spec.ts`): khai báo cách chụp trong `RECIPES` (trạng thái, `ticks`, nhịp `f` và dữ liệu vẽ từng khung, biến thể), chạy `$env:CAPTURE="tv,radio"; npx playwright test e2e/capture-items.spec.ts --project=desktop`. Công cụ vẽ bằng hàm cũ qua hook `paintItem`, gọi `tools/capture.ts` để lập bảng màu và các hàng ký tự, viết `engine/data/items/<mã>.ts`. Sau đó thêm vào `data/items/index.ts`, xoá hàm vẽ cũ, chạy ảnh mẫu.
 
+## 4b. Hình phòng (hợp đồng để thay hình phòng)
+
+Hình phòng là **module TypeScript gồm các hàm vẽ** (không chụp thành lưới ký tự như đồ vật): phòng có gradient, blur, ánh sáng theo rèm / thời tiết, và hình mới cho phòng sẽ được đưa vào dưới dạng code. Mỗi hàm nhận context canvas và một đối tượng tham số rõ ràng, **không đọc biến toàn cục của engine**; engine (`legacy/roomEngine.js`) gom trạng thái rồi gọi.
+
+| File | Hàm | Tham số | Engine gọi khi |
+|---|---|---|---|
+| `data/rooms/study.ts` | `drawStudyStatic(c, { fireSide, rug })` | phía lò sưởi `"left"`/`"right"`, chỉ số thảm (`STUDY_RUGS`) | vẽ lại lớp tĩnh (đổi phòng, đổi thảm, dời lò) |
+| | `drawStudyDesk(c)` | — | một lần, qua `LayerCache` |
+| | `drawStudyLight(c, env)` | `weather, lampOn, fireOn, fireSide, curtAmt, lamp {x,y} \| null, flash, flick, spots {hole, glow}` | mỗi nhịp, lên lớp ánh sáng 160×90 |
+| `data/rooms/bed.ts` | `drawBedStatic(c, { rug })` | chỉ số thảm (`RUGS`) | vẽ lại lớp tĩnh |
+| | `drawBedLight(c, env)` | `weather, lampOn, curtAmt, frame, spots {hole, glow}, cats [{x, y, canvas}]` | mỗi nhịp |
+| `data/rooms/curtains.ts` | `CURTAIN_GEO`, `curtainWidth`, `glassGap` (hàm thuần, có test) | hình học rèm hai phòng | vẽ rèm và tính khe kính cho ánh sáng |
+| `data/rooms/out.ts` (Bước 4b-2) | Sân vườn | | |
+
+`spots` là nguồn sáng của đồ vật đã tính sẵn (`systems/lighting.ts`, từ `ItemArt.light`); `flick` là độ chập chờn chung của nhịp đó (engine lấy `Math.random` đúng chỗ cũ để ảnh mẫu không đổi). Rèm, mưa / tuyết ngoài cửa sổ, lửa lò sưởi vẫn ở engine (lớp hoạt hoạ, tách ở Bước 4e).
+
+**Đưa hình phòng mới vào:** viết lại thân các hàm trên, giữ nguyên tên hàm và tham số; giữ kích thước 320×180 (ánh sáng 160×90), vị trí khung cửa sổ (`BW`, `CURTAIN_GEO`), bàn, lò sưởi (`FY`, `fireDx`) — các vị trí này dùng cho vùng bấm và lớp hoạt hoạ; muốn đổi thì sửa cả nơi dùng trong cùng nhánh. Cập nhật ảnh mẫu `engine-golden.spec.ts` và ghi PRD là đổi hình (Bước 5).
+
 ## 5. Thứ tự vẽ mỗi khung hình
 
 1. **Lớp tĩnh** (cache): tường, sàn, khung cửa sổ, nội thất cố định. Vẽ lại chỉ khi dirty.
@@ -127,11 +146,12 @@ Mỗi bước: nhánh riêng → ảnh mẫu Bước 0 khớp 100% (trừ bướ
 | **2. `pixelRenderer` + `tools/capture`** ✅ | Chuyển 3 đồ vật mẫu (nến, mèo, chồng sách) sang dữ liệu bằng công cụ chụp từ hàm vẽ cũ | Ảnh mẫu khớp; chốt kiểu `ItemArt` |
 | **3. `layerCache` + `lighting`** ✅ | Tách cache lớp tĩnh và ánh sáng đang có; nguồn sáng đọc từ dữ liệu đồ vật | Ảnh mẫu khớp; thời gian `tick()` không tăng |
 | **4a. 14 đồ vật còn lại** ✅ | Chụp thành dữ liệu; tách phần vẽ theo giờ / ngẫu nhiên thành `ITEM_FX`; xoá `SPRITES`, `DECOR_DRAW`, `ARTS` | Ảnh mẫu 17 đồ vật + 19 phòng khớp; `tick()` không chậm đi |
-| 4b. Dữ liệu 3 phòng | Lớp tĩnh, nội thất cố định, ánh sáng riêng của phòng (`drawLight`, `drawLightBed`, `drawLightOut`; đèn bàn, lò sưởi, đèn ngủ khai báo nguồn sáng) ra `data/rooms/`, `systems/lighting.ts` | Ảnh mẫu khớp |
+| **4b-1. Phòng học, Phòng ngủ** ✅ | Lớp tĩnh, bàn học, ánh sáng riêng của phòng ra module code `data/rooms/{study,bed,curtains}.ts` (mục 4b); hàm vẽ pixel ra `core/pixel.ts` | Ảnh mẫu khớp; `tick()` không chậm đi |
+| 4b-2. Sân vườn | Bầu trời, khung cảnh, mặt đất, `drawLightOut` ra `data/rooms/out.ts` theo cùng hợp đồng | Ảnh mẫu khớp |
 | 4c. `audio` | Web Audio, bộ đệm âm thanh tổng hợp ra `systems/audio.ts` | Test âm thanh (UC.03) xanh |
 | 4d. `interaction` | Kéo thả, vùng bấm, khay, popover ra `systems/interaction.ts` | Test UC.02–UC.06 xanh |
 | 4e. `particles`, xoá legacy | Mưa, tuyết, lá, khói, bụi ra `systems/particles.ts`; `ITEM_FX` ra `systems/`; xoá `legacy/roomEngine.js` | Hook `__focuspace` giữ nguyên; toàn bộ test xanh |
-| **5. Nâng cấp hình** | Thay hình đồ vật (sau đó là phòng) bằng hình mới từ chatbot / công cụ khác theo mục 4: sửa `data/items/<mã>.ts`, xem ở `/dev/sprites`, cập nhật ảnh mẫu, ghi PRD là đổi hình. Đồ vật làm được ngay từ sau 4a; hình phòng cần xong 4b | Người dùng duyệt hình; test xanh |
+| **5. Nâng cấp hình** | Thay hình đồ vật (sau đó là phòng) bằng hình mới từ chatbot / công cụ khác theo mục 4: sửa `data/items/<mã>.ts`, xem ở `/dev/sprites`, cập nhật ảnh mẫu, ghi PRD là đổi hình. Đồ vật làm được ngay từ sau 4a; hình Phòng học, Phòng ngủ từ sau 4b-1 (sửa hàm theo mục 4b), Sân vườn sau 4b-2 | Người dùng duyệt hình; test xanh |
 
 ## 7. Số đo hiệu năng
 
@@ -148,6 +168,8 @@ Vòng lặp vẽ mỗi 100 ms, nên cả 3 phòng còn dư nhiều. Phòng học
 | Bước 3, 05/12/2026 (đo cùng lúc với code trước Bước 3) | sau: tb 1,1–2,5 ms · trước: tb 17,5–18,1 ms | sau: tb 3,0–4,6 ms · trước: tb 5,8–6,2 ms | sau: tb 0,7–1,0 ms · trước: tb 0,7–0,9 ms |
 
 | Bước 4a, 05/12/2026 (đo cùng lúc với code Bước 3) | sau: tb 0,28–0,29 ms · trước: tb 0,63–0,64 ms | sau: tb 1,9–2,0 ms · trước: tb 1,9–2,3 ms | sau: tb 0,44 ms · trước: tb 0,43–0,51 ms |
+
+| Bước 4b-1, 05/12/2026 (đo cùng lúc với code Bước 4a) | sau: tb 0,29 ms · trước: tb 0,29 ms | sau: tb 1,95 ms · trước: tb 1,96 ms | sau: tb 0,42 ms · trước: tb 0,6 ms |
 
 Bước 3 nhanh hơn rõ vì quạt sáng cửa sổ Phòng học (7 lớp gradient + `blur`) và ánh trăng Phòng ngủ (2 canvas có `blur`) trước đây vẽ lại mỗi nhịp, nay chỉ vẽ lại khi rèm hoặc trời đổi (`core/layerCache.ts`).
 
@@ -169,3 +191,4 @@ Bước 3 nhanh hơn rõ vì quạt sáng cửa sổ Phòng học (7 lớp gradi
 | 05/12/2026 | Xong Bước 2: kiểu `ItemArt` (`ticks`, `variants`; `light`/`anchor`/`shadow`/`draw` để bước sau), `core/pixelRenderer.ts`, `tools/capture.ts`, `e2e/capture-items.spec.ts`; nến, chồng sách, mèo chuyển sang `engine/data/items/`, dáng mèo tách thành `catPose.ts`; ảnh mẫu `engine-items.spec.ts`. |
 | 05/12/2026 | Xong Bước 3: `core/layerCache.ts` (bàn học, quạt sáng cửa sổ, ánh trăng — vẽ lại khi khoá đổi), `systems/lighting.ts` (nguồn sáng đồ vật từ `ItemArt.light`, thay `candleLight`); 2 ảnh mẫu nến + rèm nửa; Phòng học vẽ nhanh hơn khoảng 7–15 lần. |
 | 05/12/2026 | Bước 4 chia thành 4a–4e; thêm Bước 5 (nâng cấp hình). Xong Bước 4a: 14 đồ vật còn lại thành dữ liệu (`engine/data/items/`), phần vẽ theo giờ / ngẫu nhiên ở `ITEM_FX`; bảng trạng thái từng đồ vật ở mục 4; ảnh mẫu đủ 17 đồ vật. |
+| 05/12/2026 | Bước 4b chia thành 4b-1 (Phòng học, Phòng ngủ) và 4b-2 (Sân vườn). Xong 4b-1: hình phòng là module code `data/rooms/{study,bed,curtains}.ts` với hợp đồng hàm ở mục 4b (để đưa hình phòng mới dạng code vào), `core/pixel.ts`; unit test `curtains.test.ts`; ảnh mẫu khớp, hiệu năng như cũ. |
