@@ -96,7 +96,7 @@ Mỗi bước: nhánh riêng → ảnh mẫu Bước 0 khớp 100% (trừ bướ
 | Bước | Việc | Xong khi |
 |---|---|---|
 | **0. Mốc so sánh** ✅ | Hook kiểm thử vẽ tất định (`renderFrames`, dừng vòng lặp); `Math.random` gieo hạt, giờ cố định; E2E `engine-golden.spec.ts` chụp ảnh mẫu các phòng / trạng thái; `engine-perf.spec.ts` đo thời gian `tick()` (CPU chậm 4×) | Chạy 2 lần ảnh giống hệt; số đo ghi vào mục 7 |
-| 1. Trang `/dev/sprites` | Chỉ bật khi `import.meta.env.DEV`: lưới đồ vật, đổi state, zoom 1×/2×/4×, nền tối + ánh sáng thử, xuất PNG | Xem được 17 đồ vật ở mọi trạng thái |
+| **1. Trang `/dev/sprites`** ✅ | Chỉ bật khi `import.meta.env.DEV`: lưới đồ vật, đổi state, zoom 1×/2×/4×/8×, 5 nền, xuất PNG; vẽ bằng hook `itemTypes`/`paintItem` qua `/room` trong iframe ẩn (ánh sáng thử để Bước 3) | Xem được 17 đồ vật ở mọi trạng thái |
 | 2. `pixelRenderer` + `tools/capture` | Chuyển 3 đồ vật mẫu (nến, mèo, chồng sách) sang dữ liệu bằng công cụ chụp từ hàm vẽ cũ | Ảnh mẫu khớp; chốt kiểu `ItemArt` |
 | 3. `layerCache` + `lighting` | Tách cache lớp tĩnh và ánh sáng đang có; nguồn sáng đọc từ dữ liệu đồ vật | Ảnh mẫu khớp; thời gian `tick()` không tăng |
 | 4. Rút dần | `audio` → `interaction` → 14 đồ vật còn lại → dữ liệu 3 phòng → `particles` | `legacy/roomEngine.js` bị xoá; hook `__focuspace` giữ nguyên |
@@ -125,3 +125,4 @@ Vòng lặp vẽ mỗi 100 ms, nên cả 3 phòng còn dư nhiều. Phòng học
 |---|---|
 | 05/12/2026 | Bản đầu. |
 | 05/12/2026 | Xong Bước 0: hook `renderFrames`, `resumeLoop`, cờ `__focuspacePauseLoop`; 17 ảnh mẫu; số đo mục 7. |
+| 05/12/2026 | Xong Bước 1: trang `/dev/sprites` (không có trong bản build), hook `itemTypes`, `paintItem`; E2E `dev-sprites.spec.ts`. |
