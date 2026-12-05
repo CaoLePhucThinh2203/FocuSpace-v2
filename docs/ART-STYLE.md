@@ -100,6 +100,21 @@ Bảng 24 màu dành cho đồ vật và nội thất. Các phần dưới đây
 | Xám tro (`"1"`) | `#c9cbd9` | `#8d8ea3` | `#60617a` | `#3f3e59` |
 | Kem (`"2"`) | `#fff4d6` | `#e8d4b0` | `#c4a37c` | `#8f6d52` |
 
+#### Da & Áo len nhân vật (dùng cho `character.ts`, `bedAnim.ts`)
+| Vai trò | Sáng | Chính | Bóng |
+|---|---|---|---|
+| Da | `#f7d6b5` | `#e8b892` | `#c48864` |
+| Áo len xanh cổ vịt | `#4c8a7a` | `#356b60` | `#1e3b38` |
+| Tai nghe (khung + điểm nhấn) | `#7c7a9e` / `#f2d58a` | `#48446b` / `#d9a452` | `#272442` / `#6b4031` |
+
+#### Bầu trời theo thời tiết — Phòng học (`studyAnim.ts`)
+| Thời tiết | Dải trời (trên → dưới) | Điểm nhấn |
+|---|---|---|
+| Quang (`clear`) | `#5c94c8` → `#84b8db` → `#bce0eb` | Mặt trời `#fff4d6` / `#f2d58a`, mây `#fff4d6` + đáy `#c2c6de` |
+| Hoàng hôn (`sunset`) | `#48446b` → `#8a4f7d` → `#d46e78` → `#f2a878` | Mặt trời `#fff4d6` / `#f2d58a`, biển `#7c3e68` / `#a84e78` |
+| Mưa (`rain`) | `#181a30` → `#222542` → `#2e3254` | Đèn nhà `#f2d58a` / `#d9a452` |
+| Giông (`storm`) | `#101020` → `#17182e` → `#22243e` | Chớp `#c2c6de`, tia sét `#fff4d6` |
+
 ---
 
 ## 3. Hướng sáng, viền và đổ bóng
