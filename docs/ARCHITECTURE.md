@@ -89,7 +89,7 @@ Hai khối lớn: **ứng dụng trong trình duyệt** chịu toàn bộ trải
 
 - Backend phân lớp: routes (HTTP, validate) → services (nghiệp vụ) → Prisma (dữ liệu). Phụ thuộc bên ngoài truyền vào qua tham số (ví dụ createApp({ db })) để test được — tinh thần Ports & Adapters.
 
-- Frontend: React chỉ lo UI; **Room Engine** không phụ thuộc React, chạy vòng vẽ 10 FPS và đồ thị Web Audio riêng. Theo PA B (15/11/2026), phần vẽ và âm thanh nằm trong `frontend/src/engine/legacy/roomEngine.js` (chép từ prototype, có các thay đổi PRD v5.5–v5.8); quy tắc nghiệp vụ là hàm thuần TypeScript có unit test trong `areas/<khu-vực>/engine/` và `shared/`, engine import và gọi lại.
+- Frontend: React chỉ lo UI; **Room Engine** không phụ thuộc React, chạy vòng vẽ 10 FPS và đồ thị Web Audio riêng. Engine là các module TypeScript ở `frontend/src/engine/` (`core/` điều phối, `data/` hình đồ vật và phòng, `systems/` âm thanh, hạt, tương tác, `ui/` khay, popover, Pomodoro, hẹn giờ ngủ; bảng module ở `frontend/src/engine/README.md`), tách từ bản chép prototype theo `docs/ENGINE-REFACTOR.md` mà không đổi hình, âm thanh; quy tắc nghiệp vụ là hàm thuần TypeScript có unit test trong `areas/<khu-vực>/engine/` và `shared/`, engine import và gọi lại.
 
 - Frontend nhiều trang: React Router định tuyến phía client, mỗi trang tải lười (code splitting); Tailwind CSS cho mọi giao diện ngoài canvas, cấu hình màu và font lấy từ prototype.
 
@@ -121,10 +121,10 @@ Hai khối lớn: **ứng dụng trong trình duyệt** chịu toàn bộ trải
 
 | **Lớp (Chương 1, Hình 1.26 – 1.28)** | **Module mã nguồn** (`frontend/src/`, `backend/src/`) |
 |---|---|
-| GiaoDienCanPhong | `areas/study/pages/Room.tsx` (header chung, hộp thoại hợp nhất, ô thông báo), `areas/study/engine/markup.ts` + `room.css` (khung Căn phòng); thanh công cụ, khay, popover, Bảng âm lượng, khay Khung cảnh, ô Hẹn giờ ngủ dựng trong `engine/legacy/roomEngine.js` |
-| RoomEngine | `engine/legacy/roomEngine.js` (vẽ ba không gian, vòng lặp, khởi động) + `areas/study/engine/rooms.ts` (bảng chuyển phòng, quy tắc chuyển) |
+| GiaoDienCanPhong | `areas/study/pages/Room.tsx` (header chung, hộp thoại hợp nhất, ô thông báo), `areas/study/engine/markup.ts` + `room.css` (khung Căn phòng); thanh công cụ, khay, popover, Bảng âm lượng, khay Khung cảnh, ô Hẹn giờ ngủ dựng trong `engine/ui/` (`tray.ts`, `popover.ts`, `pomodoro.ts`, `sleep.ts`, `roomNav.ts`) |
+| RoomEngine | `engine/core/roomEngine.ts` (vòng lặp, dựng / dọn phòng, khởi động) + `engine/data/rooms/` (vẽ ba không gian) + `areas/study/engine/rooms.ts` (bảng chuyển phòng, quy tắc chuyển) |
 | QuanLyDoVat | `areas/items-audio/engine/placement.ts` (+ `shared/src/spatial.ts`) |
-| AmThanhKhongGian | `engine/legacy/roomEngine.js` (khối AUDIO ENGINE, ĐỊNH TUYẾN ÂM THANH THEO PHÒNG, âm Phòng ngủ, âm khung cảnh) + `shared/src/spatial.ts` (công thức gain/pan) |
+| AmThanhKhongGian | `engine/systems/audio/` (đồ thị Web Audio, `Emitter`, âm tổng hợp, Lo-fi, định tuyến theo phòng) + `shared/src/spatial.ts` (công thức gain/pan) |
 | BoDemPomodoro / HenGioNgu | `areas/study/engine/pomodoro.ts` / `areas/bedroom/engine/sleepTimer.ts` |
 | BoLuuTruCucBo / DongBoClient | `areas/study/roomSync.ts` + `lib/api.ts` + `shared/src/migrate.ts` |
 | TelemetryQueue | `areas/garden/telemetry.ts` |
@@ -279,3 +279,4 @@ Biểu đồ gồm ba tầng. Tầng giao diện có GiaoDienCanPhong (trang Că
 | v1.5 | 15/11/2026 | PA B: 3.2 và bảng ánh xạ lớp ↔ module ghi đúng phần giữ trong `roomEngine.js` và hàm thuần đã tách (rooms, pomodoro, sleepTimer, placement). |
 | v1.6 | 15/11/2026 | 3.4: font Be Vietnam Pro tự host thay Google Fonts (bỏ yêu cầu CSS chặn hiển thị, Lighthouse H12). |
 | v1.7 | 17/11/2026 | Vẽ lại sơ đồ theo mẫu báo cáo: Hình 2 xuất lại từ Sequence UC.09 mới; Hình 4 là ERD kiểu Chen, thêm Hình 5 Lược đồ quan hệ; Phụ lục A gộp ba biểu đồ lớp thành một (Chương 1 in tách theo tầng: Hình 1.26 – 1.28; ERD, Lược đồ quan hệ đánh lại thành Hình 1.29, 1.30). Ảnh sơ đồ chuyển vào `docs/images/diagrams/`. |
+| v1.8 | 05/12/2026 | FocuSpace v2: Room Engine tách thành module TypeScript (`engine/core`, `data`, `systems`, `ui`), xoá `engine/legacy/roomEngine.js`; 3.2 và bảng ánh xạ lớp ↔ module ghi đường dẫn mới. |
