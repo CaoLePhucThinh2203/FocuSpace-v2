@@ -724,103 +724,35 @@ const deskLayer = new LayerCache(W, H);   // bàn học: vẽ một lần (core/
 
 /* ============================================================
    SPRITES ĐỒ VẬT (vẽ trong canvas riêng w×h của từng đồ vật)
+   Hình 17 đồ vật là dữ liệu ở engine/data/items (docs/ENGINE-REFACTOR.md mục 4), vẽ bằng core/pixelRenderer.ts.
    ============================================================ */
-const SPRITES = {
-  radio(c, it, f) { c.clearRect(0, 0, 20, 12); drawRadio0(c, !!it.on, f); },
-  tv(c, it, f) {
-    c.clearRect(0, 0, 26, 26);
-    R(c, 9, 0, 1, 1, "#9a9a9a"); R(c, 10, 1, 1, 2, "#6a6a6a"); R(c, 11, 3, 1, 2, "#6a6a6a");
-    R(c, 17, 0, 1, 1, "#9a9a9a"); R(c, 16, 1, 1, 2, "#6a6a6a"); R(c, 15, 3, 1, 2, "#6a6a6a"); R(c, 12, 5, 3, 1, "#3a3a3a");
-    R(c, 0, 6, 26, 18, "#6b4226"); R(c, 0, 6, 26, 1, "#8f5f38"); R(c, 0, 23, 26, 1, "#4a2c18");
-    R(c, 2, 8, 17, 14, "#1a120c");
-    if (it.on) {
-      for (let y = 9; y < 21; y++) for (let x = 3; x < 18; x++) {
-        const v = Math.random(); R(c, x, y, 1, 1, v < 0.33 ? "#d7e0da" : v < 0.66 ? "#8a948e" : "#3e4844");
-      }
-      R(c, 3, 9 + (f % 12), 15, 1, "rgba(255,255,255,.35)");
-    } else { R(c, 3, 9, 15, 12, "#1f2a26"); R(c, 4, 10, 2, 1, "#3d4d47"); R(c, 4, 11, 1, 1, "#3d4d47"); }
-    R(c, 21, 9, 3, 3, "#d9b26a"); R(c, 21, 14, 3, 3, "#b08a4a"); R(c, 22, 10, 1, 1, "#6b4a1a");
-    for (let y = 18; y < 22; y += 2) R(c, 20, y, 5, 1, "#4a2c18");
-    R(c, 3, 24, 2, 2, "#3a2216"); R(c, 21, 24, 2, 2, "#3a2216");
+function tri(c, cx, base, h, col) { for (let k = 0; k < h; k++) { const hw = k >> 1; R(c, cx - hw, base - h + k, hw * 2 + 1, 1, col); } }   // tam giác (cây thông) cho tranh
+/* Phần hình của đồ vật đổi theo giờ / ngẫu nhiên / góc quay liên tục — không ghi được thành khung hình cố định,
+   vẽ đè lên khung hình (dữ liệu ở engine/data/items) mỗi nhịp. Hook paintItem({ fx: false }) bỏ qua để chụp phần tĩnh. */
+const ITEM_FX = {
+  tv(c, it, f) {   // nhiễu sóng + vạch quét
+    if (!it.on) return;
+    for (let y = 9; y < 21; y++) for (let x = 3; x < 18; x++) {
+      const v = Math.random(); R(c, x, y, 1, 1, v < 0.33 ? "#d7e0da" : v < 0.66 ? "#8a948e" : "#3e4844");
+    }
+    R(c, 3, 9 + (f % 12), 15, 1, "rgba(255,255,255,.35)");
   },
-  headphone(c, it, f) {
-    c.clearRect(0, 0, 18, 16);
-    R(c, 5, 0, 8, 2, "#2b2b33"); R(c, 3, 1, 2, 2, "#2b2b33"); R(c, 13, 1, 2, 2, "#2b2b33");
-    R(c, 2, 3, 2, 4, "#2b2b33"); R(c, 14, 3, 2, 4, "#2b2b33"); R(c, 5, 0, 8, 1, "#4a4a58");
-    R(c, 0, 6, 5, 10, "#c9742f"); R(c, 13, 6, 5, 10, "#c9742f");
-    R(c, 0, 6, 5, 1, "#e08a3c"); R(c, 13, 6, 5, 1, "#e08a3c");
-    R(c, 0, 14, 5, 2, "#3a2216"); R(c, 13, 14, 5, 2, "#3a2216");
-    R(c, 4, 8, 1, 5, "#7d3a1c"); R(c, 13, 8, 1, 5, "#7d3a1c");
-    const pulse = it.on && (f % 6 < 3);
-    R(c, 2, 9, 1, 3, pulse ? "#ffd36b" : "#8a4a22"); R(c, 15, 9, 1, 3, pulse ? "#ffd36b" : "#8a4a22");
+  clock(c, it, f) {   // thời gian còn lại của Pomodoro, dấu ":" nhấp nháy khi đang chạy
+    const txt = fmt(pomo.remaining).replace(":", (pomo.running && f % 10 >= 5) ? " " : ":");
+    drawText(c, txt, 4, 3, pomo.mode === "focus" ? "#9cf0a4" : "#9fd2f2");
   },
-  clock(c, it, f) { c.clearRect(0, 0, 24, 12); drawShelfClock(c, f); },
-  lamp(c, it, f) {
-    c.clearRect(0, 0, 20, 24);
-    R(c, 3, 21, 14, 3, "#2f3b3a"); R(c, 3, 21, 14, 1, "#4a5a58");
-    R(c, 9, 6, 2, 15, "#2f3b3a");
-    R(c, 3, 0, 14, 2, "#3f6b5f"); R(c, 1, 2, 18, 3, "#3f6b5f"); R(c, 0, 5, 20, 1, "#2f5248"); R(c, 4, 0, 6, 1, "#5f8f80");
-    R(c, 2, 6, 16, 1, state.lampOn ? "#ffe7a8" : "#4a4a40");
+  fan(c, it, f) {   // cánh quạt quay (tắt: cánh đứng yên nằm trong khung hình)
+    if (!it.on) return;
+    const ang = f * 0.45;
+    for (let k = 0; k < 3; k++) { const t = ang + k * 2.094; pline(c, 9, 9, 9 + Math.cos(t) * 6.5, 9 + Math.sin(t) * 6.5, "#d8d8ee"); }
+    disc(c, 9, 9, 1.6, 1.6, "#5a5a78");
   },
-  cup(c, it, f) {
-    c.clearRect(0, 0, 12, 14);
-    const a = f % 16 < 8;
-    R(c, a ? 4 : 5, 0, 1, 2, "rgba(255,255,255,.38)"); R(c, a ? 6 : 5, 3, 1, 2, "rgba(255,255,255,.28)");
-    R(c, 2, 7, 7, 6, "#d8cdb4"); R(c, 2, 7, 7, 1, "#4a2814"); R(c, 3, 7, 5, 1, "#4a2814");
-    R(c, 9, 8, 2, 1, "#d8cdb4"); R(c, 10, 9, 1, 2, "#d8cdb4"); R(c, 9, 11, 2, 1, "#d8cdb4");
-    R(c, 2, 12, 7, 1, "#b9ad92"); R(c, 0, 13, 12, 1, "#b9ad92");
+  vinyl(c, it, f) {   // chấm sáng chạy vòng trên đĩa, rồi vẽ lại cần đĩa đè lên
+    if (!it.on) return;
+    const a = f * 0.35; R(c, Math.round(11 + Math.cos(a) * 7), Math.round(5 + Math.sin(a) * 2.5), 1, 1, "#f7d070");
+    pline(c, 23, 1, 16, 4, "#c9c9d6"); R(c, 22, 0, 3, 2, "#9a9ab8");
   },
 };
-/* Đồ trang trí: vẽ từ gốc (0,0) của chính nó, không clear (dùng được cả trong phòng lẫn trên kệ) */
-function tri(c, cx, base, h, col) { for (let k = 0; k < h; k++) { const hw = k >> 1; R(c, cx - hw, base - h + k, hw * 2 + 1, 1, col); } }
-const ARTS = [   // 10 tranh nhỏ 12×8 do code tự vẽ (không dùng tranh có bản quyền)
-  (c, x, y) => { ["#4a3f8f", "#7a4a96", "#b45a8c", "#e8806a", "#f6b070"].forEach((col, i) => R(c, x, y + i, 12, 1, col)); R(c, x + 4, y + 3, 4, 2, "#ffe9a0"); R(c, x + 5, y + 2, 2, 1, "#ffe9a0"); ["#2f5f9e", "#3f70ac", "#2f5f9e"].forEach((col, i) => R(c, x, y + 5 + i, 12, 1, col)); R(c, x + 5, y + 5, 2, 1, "#f6c58a"); R(c, x + 4, y + 6, 4, 1, "#c98a8a"); },   // hoàng hôn trên biển
-  (c, x, y) => { R(c, x, y, 12, 8, "#8fc6ea"); for (let d = 0; d < 12; d++) { const h = Math.round(Math.max(6 - Math.abs(d - 4), 5 - Math.abs(d - 9) * 1.2)); if (h > 0) { R(c, x + d, y + 8 - h, 1, h, "#6a7aa0"); if (h >= 4) R(c, x + d, y + 8 - h, 1, 2, "#f4f8ff"); } } R(c, x, y + 7, 12, 1, "#4a9a52"); },   // núi tuyết
-  (c, x, y) => { R(c, x, y, 12, 8, "#16163a"); R(c, x + 8, y + 1, 3, 3, "#f7e08a"); R(c, x + 9, y + 1, 2, 2, "#16163a"); [[2, 1], [5, 2], [3, 4], [10, 5], [6, 4]].forEach(([a, b]) => R(c, x + a, y + b, 1, 1, "#fff6d0")); R(c, x, y + 6, 12, 2, "#0a0a24"); R(c, x + 2, y + 5, 5, 1, "#0a0a24"); },   // đêm trăng
-  (c, x, y) => { R(c, x, y, 12, 8, "#a8dcc8"); R(c, x, y + 7, 12, 1, "#3a6a4a"); [[2, 6], [6, 7], [10, 5]].forEach(([cx, h]) => { tri(c, x + cx, y + 7, h, "#1f5a44"); R(c, x + cx, y + 7, 1, 1, "#4a2e1a"); }); },   // rừng thông
-  (c, x, y) => { R(c, x, y, 12, 4, "#9fd4f0"); R(c, x + 7, y + 1, 3, 1, "#ffffff"); R(c, x + 8, y, 2, 1, "#ffffff"); R(c, x, y + 4, 12, 4, "#5aaa4a"); [[2, 5, "#e84a5a"], [6, 4, "#f2d36b"], [9, 6, "#ffffff"], [4, 7, "#c78ae0"], [11, 5, "#e84a5a"]].forEach(([a, b, col]) => R(c, x + a, y + b, 1, 1, col)); },   // đồng hoa
-  (c, x, y) => { R(c, x, y, 12, 8, "#2f78b8"); R(c, x, y, 12, 2, "#4a92d0"); R(c, x + 3, y + 3, 5, 3, "#f08a3c"); R(c, x + 8, y + 3, 1, 3, "#f08a3c"); R(c, x + 9, y + 2, 1, 5, "#f08a3c"); R(c, x + 4, y + 4, 1, 1, "#111111"); R(c, x + 2, y + 1, 1, 1, "#cfe8ff"); R(c, x + 1, y + 2, 1, 1, "#cfe8ff"); R(c, x, y + 7, 12, 1, "#e6d29a"); },   // cá nhỏ
-  (c, x, y) => { R(c, x, y, 12, 8, "#f6d890"); R(c, x + 8, y + 1, 3, 3, "#fff0b0"); R(c, x, y + 5, 12, 3, "#d9a85a"); R(c, x + 3, y + 2, 2, 5, "#4a8a4a"); R(c, x + 1, y + 3, 2, 1, "#4a8a4a"); R(c, x + 1, y + 2, 1, 2, "#4a8a4a"); R(c, x + 5, y + 4, 2, 1, "#4a8a4a"); R(c, x + 6, y + 3, 1, 2, "#4a8a4a"); },   // sa mạc
-  (c, x, y) => { R(c, x, y, 12, 8, "#4a8a5a"); R(c, x + 3, y + 1, 6, 3, "#d8403a"); R(c, x + 2, y + 2, 8, 2, "#d8403a"); R(c, x + 4, y + 2, 1, 1, "#ffffff"); R(c, x + 7, y + 1, 1, 1, "#ffffff"); R(c, x + 6, y + 3, 1, 1, "#ffffff"); R(c, x + 5, y + 4, 2, 3, "#efe3c8"); R(c, x, y + 7, 12, 1, "#2f6a3c"); },   // nấm
-  (c, x, y) => { R(c, x, y, 12, 8, "#5a3f86"); R(c, x, y, 12, 2, "#473372"); R(c, x + 9, y + 1, 2, 2, "#f7e08a"); [[1, 3, 4], [4, 2, 6], [6, 3, 3], [9, 3, 5]].forEach(([a, w, h]) => R(c, x + a, y + 8 - h, w, h, "#241a45")); [[2, 5], [5, 4], [5, 6], [7, 6], [10, 5]].forEach(([a, b]) => R(c, x + a, y + b, 1, 1, "#ffd870")); },   // phố hoàng hôn
-  (c, x, y) => { R(c, x, y, 12, 8, "#f0e2c0"); R(c, x + 3, y + 2, 6, 5, "#e08a3c"); R(c, x + 3, y + 1, 1, 1, "#e08a3c"); R(c, x + 8, y + 1, 1, 1, "#e08a3c"); R(c, x + 4, y + 4, 1, 1, "#222222"); R(c, x + 7, y + 4, 1, 1, "#222222"); R(c, x + 5, y + 5, 2, 1, "#e89a8a"); R(c, x + 1, y + 5, 2, 1, "#b8a37a"); R(c, x + 9, y + 5, 2, 1, "#b8a37a"); },   // mèo cam
-];
-const DECOR_DRAW = {
-  catbed(c) {   // giường mèo: đệm tròn có thành viền
-    R(c, 1, 4, 28, 6, "#a8553c"); R(c, 3, 3, 24, 1, "#c9694a"); R(c, 2, 9, 26, 1, "#7a3a28"); R(c, 0, 5, 2, 4, "#c9694a"); R(c, 28, 5, 2, 4, "#8a4430");
-    R(c, 4, 4, 22, 3, "#e8c9a0"); R(c, 4, 4, 22, 1, "#f6e3c8"); for (let x = 5; x < 26; x += 4) R(c, x, 8, 2, 1, "#d98872");
-  },
-  bigplant(c) {   // chậu cây lớn (trước đây là vật cố định ở góc phải phòng học)
-    c.save(); c.translate(-296, -125);
-    disc(c, 308, 172, 12, 2.5, "rgba(0,0,0,.25)");
-    [[308,144,8,11,"#2f6a4a"],[302,140,6,9,"#3f8a5a"],[314,139,6,9,"#3f8a5a"],[308,133,5,8,"#5aa670"],[300,148,5,6,"#3f8a5a"],[316,148,5,6,"#2f6a4a"]].forEach(([x,y,rx,ry,col])=>disc(c,x,y,rx,ry,col));
-    R(c, 307, 146, 2, 12, "#2a5a3a");
-    R(c, 299, 156, 18, 3, "#b06c46"); R(c, 301, 159, 14, 13, "#9a5a3a"); R(c, 301, 159, 3, 13, "#b06c46"); R(c, 312, 159, 3, 13, "#7a4228");
-    c.restore();
-  },
-  plant(c) {
-    R(c, 2, 10, 8, 6, "#b0603a"); R(c, 2, 10, 8, 1, "#c4714a"); R(c, 3, 15, 6, 1, "#8a4a2a");
-    R(c, 5, 5, 2, 5, "#4f8a48"); R(c, 1, 6, 4, 2, "#5f9a5a"); R(c, 7, 6, 4, 2, "#5f9a5a");
-    R(c, 2, 3, 3, 3, "#5f9a5a"); R(c, 7, 3, 3, 3, "#5f9a5a"); R(c, 4, 0, 4, 4, "#6fae68"); R(c, 5, 1, 1, 2, "#8fd49a");
-  },
-  cactus(c) {
-    R(c, 1, 9, 8, 5, "#b0603a"); R(c, 1, 9, 8, 1, "#c4714a");
-    R(c, 3, 1, 4, 8, "#5f9a5a"); R(c, 1, 4, 2, 1, "#5f9a5a"); R(c, 1, 3, 1, 2, "#5f9a5a"); R(c, 7, 5, 2, 1, "#5f9a5a"); R(c, 8, 4, 1, 2, "#5f9a5a");
-    R(c, 4, 2, 1, 6, "#7fbf78"); R(c, 4, 0, 2, 1, "#e8968a");
-  },
-  frame(c, f, it) {   // khung gỗ viền nâu + một tranh pixel ngẫu nhiên (mỗi khung giữ tranh của nó)
-    R(c, 0, 0, 14, 10, "#5c3a23"); R(c, 0, 0, 14, 1, "#8a5a35"); R(c, 0, 0, 1, 10, "#7a4e2c"); R(c, 13, 1, 1, 9, "#3e2616"); R(c, 1, 9, 13, 1, "#3e2616");
-    ARTS[((it && it.art) | 0) % ART_N](c, 1, 1);
-    R(c, 3, 10, 2, 2, "#5c3a23"); R(c, 9, 10, 2, 2, "#5c3a23");
-  },
-};   // books, candle: dữ liệu hình ở engine/data/items/ (ITEM_ART)
-function drawShelfClock(c, f) {
-  R(c, 0, 1, 24, 10, "#b5532f"); R(c, 0, 1, 24, 1, "#d77a52"); R(c, 0, 10, 24, 1, "#7d351d");
-  R(c, 2, 2, 20, 7, "#3a170c"); R(c, 3, 3, 18, 5, "#16241b");
-  const txt = fmt(pomo.remaining).replace(":", (pomo.running && f % 10 >= 5) ? " " : ":");
-  drawText(c, txt, 4, 3, pomo.mode === "focus" ? "#9cf0a4" : "#9fd2f2");
-  R(c, 2, 11, 3, 1, "#4a2c18"); R(c, 19, 11, 3, 1, "#4a2c18");
-}
 const catWake = new Map();   // mèo đang thức: id → nhịp bắt đầu (không lưu vào localStorage)
 function wakeCat(o) {   // bấm mèo: mở mắt, nhìn người dùng, kêu "meo", rồi ngủ tiếp
   if (catWake.has(o.data.id)) return;
@@ -859,6 +791,10 @@ function catPurrStart(em) {
 function catPurrStop(em) { if (!em) return; clearTimeout(em.pt); em.pt = 0; em.purring = false; }
 /* Trạng thái + biến thể hình của đồ vật đã chuyển sang dữ liệu (engine/data/items/) */
 function artPose(type, it, f) {
+  const st = ITEM_ART[type].states;
+  if (type === "lamp") return { state: state.lampOn ? "on" : "off", variant: "" };   // đèn bàn theo đèn của phòng
+  if (type === "frame") return { state: "art" + ((it.art | 0) % ART_N), variant: "" };   // mỗi khung giữ tranh của nó
+  if (st.on && st.off) return { state: it.on ? "on" : "off", variant: "" };
   if (type !== "cat") return { state: "", variant: "" };   // trạng thái mặc định
   let w = catWake.has(it.id) ? f - catWake.get(it.id) : -1;   // số nhịp (10 FPS) kể từ lúc được bấm
   if (w > CAT_WAKE_END) { catWake.delete(it.id); w = -1; }
@@ -866,10 +802,9 @@ function artPose(type, it, f) {
 }
 /* Vẽ một đồ vật lên canvas riêng w×h của nó (xoá nền trước) */
 function paintSprite(c, type, it, f) {
-  const art = ITEM_ART[type];
-  if (art) { const p = artPose(type, it, f); c.clearRect(0, 0, TYPES[type].w, TYPES[type].h); drawArt(c, art, p.state, f, p.variant); }
-  else if (SPRITES[type]) SPRITES[type](c, it, f);
-  else { c.clearRect(0, 0, TYPES[type].w, TYPES[type].h); DECOR_DRAW[type](c, f, it); }
+  const p = artPose(type, it, f);
+  c.clearRect(0, 0, TYPES[type].w, TYPES[type].h); drawArt(c, ITEM_ART[type], p.state, f, p.variant);
+  if (ITEM_FX[type] && it.fx !== false) ITEM_FX[type](c, it, f);
 }
 function drawItemSprite(o) { paintSprite(o.ctx, o.data.type, o.data, frame); }
 function paintType(cv, type, on) {
@@ -1178,13 +1113,6 @@ function drawBedAnim(c, f) {
   drawBedLamp(c);
   drawWallClock(c, f);
 }
-function drawRadio0(c, on, f) {
-  R(c, 0, 1, 20, 10, "#8a5a35"); R(c, 0, 1, 20, 1, "#a8744a"); R(c, 0, 10, 20, 1, "#5c3a23");
-  R(c, 2, 3, 9, 6, "#2a1a10"); for (let x = 3; x < 11; x += 2) R(c, x, 3, 1, 6, on && (f % 4 < 2) ? "#7a5a3a" : "#5a3a22");
-  R(c, 13, 3, 5, 3, "#16241b"); R(c, 14 + (on ? (f >> 2) % 3 : 1), 3, 1, 3, on ? "#ffd36b" : "#6a6a50");
-  R(c, 13, 7, 2, 2, "#c9a24a"); R(c, 16, 7, 2, 2, "#c9a24a"); R(c, 15, 0, 1, 1, "#c9c9d6");
-  if (on) R(c, 18, 2, 1, 1, "#ff6a4a");
-}
 function drawWallClock(c, f) { drawWallClock0(c, f); }
 const CLOCK_CV = (() => {   // đồng hồ gỗ tròn 25×25, viền sáng ở trên-trái, tối ở dưới-phải
   const N = 25, C = 12, cv = document.createElement("canvas"); cv.width = N + 1; cv.height = N + 1; const k = cv.getContext("2d");
@@ -1286,44 +1214,6 @@ function drawLightBed(f) {
 }
 
 /* ---------- Sprite đồ vật phòng ngủ ---------- */
-SPRITES.diffuser = (c, it, f) => {
-  c.clearRect(0, 0, 14, 16);
-  R(c, 2, 9, 10, 7, "#d9d0ef"); R(c, 2, 9, 10, 1, "#f2eeff"); R(c, 2, 15, 10, 1, "#a79bd0");
-  R(c, 3, 7, 8, 2, "#8a7ab8"); R(c, 6, 5, 2, 2, "#6a5a98");
-  R(c, 6, 12, 2, 1, it.on ? "#5be3ff" : "#3a4a60");
-  if (it.on) for (let i = 0; i < 3; i++) {
-    const k = (f + i * 2) % 6;
-    R(c, 5 + ((f + i) % 3), Math.max(0, 4 - k), 2, 1, `rgba(210,235,255,${0.6 - k * 0.08})`);
-    if (k < 3) R(c, 4 + i * 2, Math.max(0, 3 - k), 1, 1, "rgba(210,235,255,.4)");
-  }
-};
-SPRITES.vinyl = (c, it, f) => {
-  c.clearRect(0, 0, 26, 16);
-  R(c, 0, 7, 26, 9, "#5a3a2a"); R(c, 0, 7, 26, 1, "#7a5238"); R(c, 0, 15, 26, 1, "#3a2418");
-  R(c, 2, 10, 6, 1, "#3a2418"); R(c, 20, 10, 3, 3, "#c9a24a"); R(c, 21, 10, 1, 1, "#f7d070");
-  disc(c, 11, 5, 10, 3.6, "#120a1e"); disc(c, 11, 5, 7, 2.6, "#1e1530"); disc(c, 11, 5, 3, 1.4, "#c94a4a");
-  if (it.on) { const a = f * 0.35; R(c, Math.round(11 + Math.cos(a) * 7), Math.round(5 + Math.sin(a) * 2.5), 1, 1, "#f7d070"); }
-  pline(c, 23, 1, 16, 4, "#c9c9d6"); R(c, 22, 0, 3, 2, "#9a9ab8");
-};
-SPRITES.musicbox = (c, it, f) => {
-  c.clearRect(0, 0, 14, 16);
-  R(c, 1, 2, 12, 6, "#7a4e2c"); R(c, 2, 3, 10, 4, "#3a2216");
-  R(c, 0, 8, 14, 8, "#8a5a35"); R(c, 0, 8, 14, 1, "#a8744a"); R(c, 0, 15, 14, 1, "#5c3a23");
-  R(c, 3, 9, 8, 1, "#c9c9d6");
-  if (it.on) {
-    R(c, 12, 11, 2, 1, "#c9c9d6"); R(c, 13, f % 8 < 4 ? 10 : 12, 1, 1, "#e9e9f6");
-    const nx = (f * 2) % 12; R(c, nx, 1, 1, 1, "#f7d070"); R(c, (nx + 6) % 12 + 1, 0, 1, 1, "#cfe3ff");
-  } else R(c, 12, 11, 2, 1, "#8a8aa0");
-};
-SPRITES.fan = (c, it, f) => {
-  c.clearRect(0, 0, 18, 22);
-  for (let a = 0; a < 6.28; a += 0.25) R(c, Math.round(9 + Math.cos(a) * 8), Math.round(9 + Math.sin(a) * 8), 1, 1, "#9a9ab8");
-  const ang = it.on ? f * 0.45 : 0.6;
-  for (let k = 0; k < 3; k++) { const t = ang + k * 2.094; pline(c, 9, 9, 9 + Math.cos(t) * 6.5, 9 + Math.sin(t) * 6.5, "#d8d8ee"); }
-  disc(c, 9, 9, 1.6, 1.6, "#5a5a78");
-  R(c, 8, 17, 2, 3, "#6a6a88"); R(c, 4, 20, 10, 2, "#4a4a68"); R(c, 4, 20, 10, 1, "#6a6a88");
-};
-
 /* ---------- Âm thanh tổng hợp cho phòng ngủ ---------- */
 function cricketsFill(d, len, c) {
   const r = rng(61 + c);
@@ -3444,7 +3334,7 @@ window.__focuspace = { tel, spatial, state, D_MAX, W_HALF, LISTENERS, itemsById,
   renderFrames: (n = 1, fromStart = true) => { loopPaused = true; if (fromStart) frame = 0; for (let i = 0; i < n; i++) tick(); return frame; },
   resumeLoop: () => { loopPaused = false; },
   // Trang /dev/sprites (chỉ bản dev) vẽ từng đồ vật bằng đúng hàm vẽ của engine (docs/ENGINE-REFACTOR.md, Bước 1)
-  itemTypes: () => Object.keys(TYPES).map(k => ({ type: k, name: TYPES[k].name, group: TYPES[k].group, w: TYPES[k].w, h: TYPES[k].h, sound: !!TYPES[k].sound, animated: !!SPRITES[k] || Object.values(ITEM_ART[k]?.states ?? {}).some(s => s.ticks > 0), data: !!ITEM_ART[k] })),
+  itemTypes: () => Object.keys(TYPES).map(k => ({ type: k, name: TYPES[k].name, group: TYPES[k].group, w: TYPES[k].w, h: TYPES[k].h, sound: !!TYPES[k].sound, animated: !!ITEM_FX[k] || Object.values(ITEM_ART[k].states).some(s => s.ticks > 0), data: !!ITEM_ART[k] })),
   paintItem: (cv, type, data = {}, f = 0) => {
     const t = TYPES[type]; if (!t) return;
     if (cv.width !== t.w) cv.width = t.w;
