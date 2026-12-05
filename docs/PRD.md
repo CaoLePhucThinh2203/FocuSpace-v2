@@ -8,7 +8,7 @@ Căn phòng Semi-Sandbox · Phòng học · Phòng ngủ · Sân vườn
 |---|---|
 | **Chủ sở hữu (Product Owner / PM)** | Cao Lê Phúc Thịnh (theo PRD Semi-Sandbox gốc) |
 | **Đội ngũ tham gia** | Tuấn Hưng (đồ vật, âm thanh) · Đình Nhiên (Sân vườn) · Tuấn Lộc (Phòng ngủ) · Phúc Thịnh (Phòng học, quản lý repo, các trang còn lại) · chi tiết docs/PLAN.md mục 2 |
-| **Phiên bản / trạng thái** | v6.0 (FocuSpace v2: Giới thiệu & Liên hệ ghi người phát triển v2, 05/12/2026) · v5.21 (nhãn chữ cho nút thanh công cụ trên thiết bị cảm ứng, AC-01.6, 28/11/2026) · v5.19 (tiếng rù rù làm lại: chậm, trầm, có tiếng "br", không nhiễu, 17/11/2026) · v5.18 (mèo rù rù theo lượt: 10–15 giây sau mỗi 3–5 phút, 17/11/2026) · v5.17 (Giới thiệu & Liên hệ, Trang chủ gọn lại, 17/11/2026) · v5.16 (văn phong lần 2: câu ngắn, tự nhiên hơn, 17/11/2026) · v5.15 (tải trước đủ 4 độ đậm font, chữ 500/600 không còn rơi về font máy, 17/11/2026) · v5.14 (đổi bài nhạc: báo đang chuẩn bị, chuyển 1,5 giây, giữ bài vừa nghe, 16/11/2026) · v5.13 (rù rù 1/5, máy xông bỏ tiếng xì, Thành phố bỏ tiếng nói chuyện, 16/11/2026) · v5.12 (tiếng mèo, máy xông còn 1/10, theo số đo thật, 16/11/2026) · v5.11 (văn phong giao diện đơn giản, 15/11/2026) · v5.10 (chữ chú thích Căn phòng 12 px, 15/11/2026) · v5.9 (font tự host, 15/11/2026) · v5.8 (thống nhất 25 đồ, 15/11/2026) · v5.7 (Pomodoro theo vòng 15/11/2026) · v5.6 (rút gọn 15/11/2026) · v5.0 phê duyệt 07/11/2026 · v5.1 – v5.4 duyệt ở buổi họp kế hoạch 13/11/2026 · v5.5 (sửa giao diện, âm thanh 15/11) chờ duyệt |
+| **Phiên bản / trạng thái** | v6.2 (màu vẽ đè của đồ vật, lửa lò sưởi, lông mèo Xám tro theo ART-STYLE, 05/12/2026) · v6.1 (Xưởng vẽ: người dùng tự vẽ đầu nhân vật, 05/12/2026) · v6.0 (FocuSpace v2: Giới thiệu & Liên hệ ghi người phát triển v2, 05/12/2026) · v5.21 (nhãn chữ cho nút thanh công cụ trên thiết bị cảm ứng, AC-01.6, 28/11/2026) · v5.19 (tiếng rù rù làm lại: chậm, trầm, có tiếng "br", không nhiễu, 17/11/2026) · v5.18 (mèo rù rù theo lượt: 10–15 giây sau mỗi 3–5 phút, 17/11/2026) · v5.17 (Giới thiệu & Liên hệ, Trang chủ gọn lại, 17/11/2026) · v5.16 (văn phong lần 2: câu ngắn, tự nhiên hơn, 17/11/2026) · v5.15 (tải trước đủ 4 độ đậm font, chữ 500/600 không còn rơi về font máy, 17/11/2026) · v5.14 (đổi bài nhạc: báo đang chuẩn bị, chuyển 1,5 giây, giữ bài vừa nghe, 16/11/2026) · v5.13 (rù rù 1/5, máy xông bỏ tiếng xì, Thành phố bỏ tiếng nói chuyện, 16/11/2026) · v5.12 (tiếng mèo, máy xông còn 1/10, theo số đo thật, 16/11/2026) · v5.11 (văn phong giao diện đơn giản, 15/11/2026) · v5.10 (chữ chú thích Căn phòng 12 px, 15/11/2026) · v5.9 (font tự host, 15/11/2026) · v5.8 (thống nhất 25 đồ, 15/11/2026) · v5.7 (Pomodoro theo vòng 15/11/2026) · v5.6 (rút gọn 15/11/2026) · v5.0 phê duyệt 07/11/2026 · v5.1 – v5.4 duyệt ở buổi họp kế hoạch 13/11/2026 · v5.5 (sửa giao diện, âm thanh 15/11) chờ duyệt |
 | **Tài liệu liên quan** | Tài liệu Kiến trúc giải pháp · API Docs · docs/DATABASE.md · docs/PLAN.md · Final Project Brief CSB25022 · FocuSpace_Diagrams.drawio · Chương 1 Phân tích hệ thống (FocuSpace_Chuong2_PhanTich.docx) |
 
 > **Quy tắc nguồn:** Khi hai nguồn mâu thuẫn, nguồn mới hơn thắng: tài liệu này \> prototype FocuSpace-Semi-Sandbox.html \> PRD .docx cũ. Mọi hành vi giao diện mô tả theo prototype FocuSpace-Semi-Sandbox.html. Yêu cầu của đề bài đồ án môn Web (CSB25022) đứng trên mọi nguồn.
@@ -138,6 +138,7 @@ FocuSpace là đồ án cuối kỳ làm theo nhóm của môn Web Design and De
 | US-15 | Với tư cách là người dùng đã đăng nhập, tôi muốn xem số phút tập trung và số Pomodoro hoàn thành theo ngày, để theo dõi tiến bộ. | FR-STAT-01→06 | UC.10 |
 | US-16 | Với tư cách là người dùng, tôi muốn có trang Giới thiệu & Liên hệ, để biết nhóm phát triển và cách gửi góp ý. | FR-PAGE-05 | UC.12 |
 | US-17 | Với tư cách là thành viên, tôi muốn đổi tên hiển thị, đăng xuất hoặc xóa tài khoản cùng dữ liệu, để tự quản lý thông tin của mình. | FR-ACC-07, 08 | UC.11 |
+| US-18 | Với tư cách là người dùng, tôi muốn tự vẽ nhân vật của mình và đưa vào căn phòng, để căn phòng mang dấu ấn riêng. | FR-PAGE-09 | UC.12 |
 
 ## 3.3 Mô hình use case
 
@@ -160,7 +161,7 @@ Hệ thống có hai tác nhân. **Khách** là người dùng chưa đăng nh�
 | UC.09 | Đồng bộ phòng giữa các thiết bị | Thành viên | US-06, US-11 | FR-SAVE-01, 02, FR-ACC-03→05; BR-06, BR-10 | High |
 | UC.10 | Xem Thống kê học tập | Thành viên | US-15 | FR-STAT-01→06; BR-11 | High |
 | UC.11 | Quản lý tài khoản | Thành viên | US-17 | FR-ACC-07, 08; BR-11, BR-13 | Medium |
-| UC.12 | Xem Trang chủ và Giới thiệu & Liên hệ | Khách, Thành viên | US-13, US-16 | FR-PAGE-01→08, FR-OBS-01→04 | High |
+| UC.12 | Xem Trang chủ và Giới thiệu & Liên hệ | Khách, Thành viên | US-13, US-16 | FR-PAGE-01→09, FR-OBS-01→04 | High |
 
 Mã FR theo bảng mã yêu cầu chức năng ở cuối mục 5.1 (85 mã, 15 nhóm). Đặc tả chi tiết, biểu đồ Activity và Sequence của từng use case: xem *Chương 1 – Phân tích hệ thống*.
 
@@ -201,7 +202,7 @@ Mức ưu tiên: **P0** bắt buộc trong bản nộp, **P1** nên có, **P2** 
 
 - Bố cục ba hàng: thanh đầu trang · thanh công cụ · sân khấu phòng 16:9 phóng nguyên tỷ lệ 320×180; không có dòng mẹo hay chân trang.
 
-- Thanh đầu trang: header dùng chung với các trang khác (logo, 5 liên kết trang trên một hàng từ 768 px, nút ☰ dưới 768 px), Pomodoro mini (Phòng học, Sân vườn; bấm số giờ mở bảng Nhịp học), Hẹn giờ ngủ cùng kiểu Pomodoro mini: bấm số giờ mở bảng Tắt / 15 / 30 / 60 phút, chọn xong bấm Bắt đầu / Tạm dừng (Phòng ngủ, thay chỗ Pomodoro mini). Không còn chip âm thanh và chip lưu (v5.5).
+- Thanh đầu trang: header dùng chung với các trang khác (logo, 6 liên kết trang trên một hàng từ 768 px (v6.1), nút ☰ dưới 768 px), Pomodoro mini (Phòng học, Sân vườn; bấm số giờ mở bảng Nhịp học), Hẹn giờ ngủ cùng kiểu Pomodoro mini: bấm số giờ mở bảng Tắt / 15 / 30 / 60 phút, chọn xong bấm Bắt đầu / Tạm dừng (Phòng ngủ, thay chỗ Pomodoro mini). Không còn chip âm thanh và chip lưu (v5.5).
 
 - Thanh công cụ: Đồ vật phát âm thanh, Đồ vật trang trí, Bảng âm lượng, Khung cảnh. Sân vườn chỉ có Bảng âm lượng và Khung cảnh; trong nhà ẩn Khung cảnh. Cạnh thanh công cụ có hai dòng: “Phòng: <tên phòng>” và “Đang có: N nguồn âm thanh”, không có biểu tượng (v5.17: tên phòng chuyển từ thanh đầu trang xuống đây); dòng số nguồn âm cập nhật mỗi 0,7 giây. Trên thiết bị không có chuột (điện thoại, kể cả khi trang tự xoay ngang; tablet), mỗi nút có nhãn chữ 12 px ngay dưới biểu tượng: “Âm thanh”, “Trang trí”, “Âm lượng”, “Khung cảnh”; máy có chuột giữ như prototype, tên nút hiện bằng tooltip khi rê chuột hoặc Tab (v5.21, theo góp ý nhận được #11, #17).
 
@@ -521,9 +522,9 @@ Mức ưu tiên: **P0** bắt buộc trong bản nộp, **P1** nên có, **P2** 
 
 **Logic hoạt động**
 
-- 6 trang, mỗi trang có URL và tiêu đề trình duyệt riêng: Trang chủ (/), Căn phòng (/room), Thư viện (/library), Thống kê (/stats), Tài khoản (/account), Giới thiệu & Liên hệ (/about).
+- 7 trang, mỗi trang có URL và tiêu đề trình duyệt riêng: Trang chủ (/), Căn phòng (/room), Thư viện (/library), Thống kê (/stats), Tài khoản (/account), Giới thiệu & Liên hệ (/about), Xưởng vẽ (/studio, v6.1).
 
-- Header dùng chung cho mọi trang, kể cả Căn phòng (v5.5): logo (ô vuông amber + chữ FocuSpace) về Trang chủ; 5 liên kết Căn phòng, Thư viện, Thống kê, Tài khoản, Giới thiệu & Liên hệ nằm một hàng từ 768 px, trang hiện tại gạch chân màu amber; dưới 768 px thu thành nút ☰ mở danh sách dọc. Header các trang thường dính ở đầu khi cuộn.
+- Header dùng chung cho mọi trang, kể cả Căn phòng (v5.5): logo (ô vuông amber + chữ FocuSpace) về Trang chủ; 6 liên kết Căn phòng, Thư viện, Thống kê, Tài khoản, Giới thiệu & Liên hệ, Xưởng vẽ (v6.1) nằm một hàng từ 768 px, trang hiện tại gạch chân màu amber; dưới 768 px thu thành nút ☰ mở danh sách dọc. Header các trang thường dính ở đầu khi cuộn.
 
 - Toàn site dùng một font Be Vietnam Pro (v5.5).
 
@@ -532,6 +533,8 @@ Mức ưu tiên: **P0** bắt buộc trong bản nộp, **P1** nên có, **P2** 
 - Trang chủ: tên và câu giới thiệu sản phẩm, hình xem trước ba không gian vẽ bằng code, nút “Vào phòng”, mục “Tính năng chính” gồm ba điểm nổi bật (Phòng dựng sẵn, Âm thanh theo vị trí, Pomodoro và hẹn giờ ngủ), nút “Xem thư viện”. (v5.5: bỏ ô “Pixel art · Lo-fi · Semi-Sandbox” và hai nút “Bắt đầu học ngay”, “Tìm hiểu thêm” ở cuối trang.)
 
 - Giới thiệu & Liên hệ: mục tiêu dự án, cách dùng nhanh, người phát triển v2 (Cao Lê Phúc Thịnh, phát triển một mình) và bảng thành viên phiên bản đầu (đồ án Nhóm 2) kèm phần đã làm, không ghi email từng thành viên; liên hệ qua email của người phát triển và liên kết repo GitHub (https://github.com/CaoLePhucThinh2203/FocuSpace-v2); mục Quyền riêng tư nói rõ GA4 và Sentry không nhận dữ liệu cá nhân (Q-14).
+
+- Xưởng vẽ (v6.1, khác prototype: prototype không có trang này, đầu nhân vật vẽ bằng code): người dùng vẽ lại đầu nhân vật trong Căn phòng (tóc và mặt, 22×20 pixel, không gồm tai nghe) theo từng pixel. Có 3 hình: mắt mở và chớp mắt (Phòng học, Sân vườn), ngủ (Phòng ngủ, xoay 90°); mỗi hình tối đa 8 khung, tối đa 16 màu. Công cụ: bút, tẩy, hút màu, hoàn tác, thêm màu, lớp mờ khung trước, xem trước 1× và 4× có hoạt hoạ. Bản đang vẽ tự lưu trong trình duyệt. Nút "Dùng cho phòng của tôi" lưu vào LocalStorage khoá `focuspace.character.v1` (không đồng bộ tài khoản, không qua API); mở Căn phòng là thấy nhân vật mới; tai nghe, áo, tay vẫn vẽ bằng code đè lên. "Về nhân vật mặc định" đưa về đầu cũ. "Xuất file .ts" tải về `nhan-vat-focuspace.ts`; "Nhập file .ts" đọc lại file đó: trang chỉ đọc dữ liệu JSON trong file, không chạy code; file sai định dạng, sai kích thước, thiếu hình hoặc quá 16 màu bị từ chối kèm lý do. Đầu mặc định chuyển nguyên từ hình vẽ bằng code cũ thành dữ liệu pixel (`engine/data/characters/head.ts`), nhìn trong phòng không đổi.
 
 - Chân trang ở mọi trang trừ Căn phòng: tên dự án, môn học (CSB25022, VNUK), “Học kỳ 1, năm học 2026–2027”, liên kết GitHub.
 
@@ -654,7 +657,7 @@ Mỗi gạch đầu dòng ở Tính năng A–M ứng với một hoặc vài m�
 | Mã | Yêu cầu | Ưu tiên | Use case | AC |
 |---|---|---|---|---|
 | FR-UI-01 | Bố cục ba hàng: thanh đầu trang · thanh công cụ · sân khấu 16:9 phóng nguyên tỷ lệ 320×180 | P0 | UC.01 | AC-NF.3 |
-| FR-UI-02 | Thanh đầu trang: header dùng chung (logo, 5 liên kết trang), tên phòng, Pomodoro mini (Phòng học, Sân vườn) hoặc Hẹn giờ ngủ chỉ có lựa chọn (Phòng ngủ); không còn chip âm thanh, chip lưu | P0 | UC.01 | AC-12.4, AC-05.8 |
+| FR-UI-02 | Thanh đầu trang: header dùng chung (logo, 6 liên kết trang), tên phòng, Pomodoro mini (Phòng học, Sân vườn) hoặc Hẹn giờ ngủ chỉ có lựa chọn (Phòng ngủ); không còn chip âm thanh, chip lưu | P0 | UC.01 | AC-12.4, AC-05.8 |
 | FR-UI-03 | Thanh công cụ theo không gian (Đồ vật phát âm, Trang trí, Bảng âm lượng, Khung cảnh) và chip số nguồn âm cập nhật 0,7 giây; trên thiết bị cảm ứng mỗi nút có nhãn chữ dưới biểu tượng | P0 | UC.01 | AC-01.6 |
 | FR-UI-04 | Popover và khay: mở một cái mỗi lần; Escape hoặc bấm ra ngoài thì đóng, trạng thái không đổi | P0 | UC.01, UC.02 | AC-02.2 |
 | FR-UI-05 | Tone màu theo phòng: Phòng học nâu gỗ, Phòng ngủ tím than, Sân vườn xanh rêu | P0 | UC.01 | AC-01.1 |
@@ -715,14 +718,15 @@ Mỗi gạch đầu dòng ở Tính năng A–M ứng với một hoặc vài m�
 | FR-TEL-01 | Ghi phiên sử dụng: bắt đầu/kết thúc, thời gian tới thao tác đầu, số tương tác, không gian đã ghé, hẹn giờ ngủ chạy hết hay không | P1 | UC.05, UC.06 | — |
 | FR-TEL-02 | Ghi phiên Pomodoro: chế độ, thời lượng, kết quả `completed` / `reset` / `abandoned` | P1 | UC.05 | AC-05.3, AC-05.4 |
 | FR-TEL-03 | Ghi lỗi AudioContext; gửi theo lô mỗi 60 giây hoặc khi ẩn tab, id ẩn danh cho khách, server bỏ trùng theo id | P1 | UC.03, UC.05, UC.06 | — |
-| FR-PAGE-01 | 6 trang có URL và tiêu đề riêng (/, /room, /library, /stats, /account, /about); định tuyến phía client, mở thẳng URL vẫn đúng trang | P0 | UC.12 | AC-12.1 |
-| FR-PAGE-02 | Header chung mọi trang (kể cả Căn phòng): logo, 5 liên kết một hàng từ 768 px, trạng thái đăng nhập, đánh dấu trang hiện tại; < 768 px thu thành nút ☰ | P0 | UC.12 | AC-12.4 |
+| FR-PAGE-01 | 7 trang có URL và tiêu đề riêng (/, /room, /library, /stats, /account, /about, /studio); định tuyến phía client, mở thẳng URL vẫn đúng trang | P0 | UC.12 | AC-12.1 |
+| FR-PAGE-02 | Header chung mọi trang (kể cả Căn phòng): logo, 6 liên kết một hàng từ 768 px, trạng thái đăng nhập, đánh dấu trang hiện tại; < 768 px thu thành nút ☰ | P0 | UC.12 | AC-12.4 |
 | FR-PAGE-03 | Căn phòng giữ bố cục prototype, dùng header chung; điện thoại dựng dọc tự xoay ngang | P0 | UC.01, UC.12 | AC-01.5 |
 | FR-PAGE-04 | Trang chủ: giới thiệu, hình xem trước ba không gian vẽ bằng code, nút “Vào phòng”, ba điểm nổi bật, liên kết Thư viện | P0 | UC.12 | AC-12.1 |
 | FR-PAGE-05 | Giới thiệu & Liên hệ: mục tiêu, cách dùng nhanh, người phát triển v2, thành viên phiên bản đầu và phần đã làm, email liên hệ, link GitHub, mục Quyền riêng tư | P0 | UC.12 | AC-12.2 |
 | FR-PAGE-06 | Chân trang (trừ Căn phòng): tên dự án, môn học, năm học, link GitHub | P0 | UC.12 | — |
 | FR-PAGE-07 | URL không tồn tại: trang “Không tìm thấy” kèm liên kết về Trang chủ | P0 | UC.12 | AC-12.3 |
 | FR-PAGE-08 | Rời Căn phòng: âm tắt dần 0,3 giây, phòng đã tự lưu, Pomodoro vẫn đếm trong cùng tab | P0 | UC.12, UC.05 | — |
+| FR-PAGE-09 | Xưởng vẽ (/studio, nằm sau Giới thiệu & Liên hệ trên menu): vẽ đầu nhân vật 22×20 theo pixel (mắt mở, chớp mắt, ngủ), dùng cho Căn phòng qua LocalStorage, xuất / nhập file .ts chỉ đọc như dữ liệu | P1 | UC.12 | AC-12.7, AC-12.8 |
 | FR-LIB-01 | Thư viện lấy dữ liệu từ CSDL qua GET /catalog/items, GET /catalog/scenes (bảng do seeder nạp) | P0 | UC.07 | AC-07.1, AC-07.3 |
 | FR-LIB-02 | Hai thẻ “Đồ vật” (17 loại) và “Khung cảnh” (5 cảnh) | P0 | UC.07 | AC-07.1, AC-07.3 |
 | FR-LIB-03 | Thẻ đồ vật: hình pixel vẽ bằng code, tên, mô tả âm, kích thước, phòng dùng được, nhóm | P0 | UC.07 | AC-07.1 |
@@ -838,7 +842,9 @@ Mỗi tiêu chí viết theo dạng **Cho trước – Khi – Thì**, kiểm đ
 | AC-12.3 | UC.12 | — | Mở URL không tồn tại | Hiện trang "Không tìm thấy" kèm liên kết về Trang chủ |
 | AC-12.5 | UC.12 | — | Mở / | Không còn ô "Pixel art · Lo-fi · Semi-Sandbox"; tiêu đề "Tính năng chính" (v5.16; trước đó "Mô tả & Tính năng"); không còn nút "Bắt đầu học ngay", "Tìm hiểu thêm" |
 | AC-12.6 | UC.12 | — | Mở /, /about, /library, /room | Mọi chữ hiện thật bằng font Be Vietnam Pro ở cả 4 độ đậm 400, 500, 600, 700 (kiểm tra font trình duyệt dùng để vẽ chữ, không chỉ khai báo CSS); không gọi Google Fonts |
-| AC-12.4 | UC.12 | Màn hình 375 px / ≥ 768 px | Mở bất kỳ trang nào | Dưới 768 px header thu thành nút ☰; từ 768 px 5 liên kết nằm một hàng; không có thanh cuộn ngang |
+| AC-12.4 | UC.12 | Màn hình 375 px / ≥ 768 px | Mở bất kỳ trang nào | Dưới 768 px header thu thành nút ☰; từ 768 px 6 liên kết nằm một hàng; không có thanh cuộn ngang |
+| AC-12.7 | UC.12 | Ở /studio, chưa có nhân vật riêng | Tô lại một ô rồi bấm "Dùng cho phòng của tôi", mở /room | Căn phòng vẽ đầu mới; bấm "Về nhân vật mặc định" rồi dùng lại thì phòng như cũ và khoá LocalStorage bị xoá |
+| AC-12.8 | UC.12 | Ở /studio | Xuất file .ts, nhập lại file đó; nhập một file không phải nhân vật | File nhập lại cho đúng hình đã xuất; file lạ bị từ chối kèm lý do, không chạy code trong file |
 | AC-NF.1 | — | Bản build production | Chạy Lighthouse mobile cho 6 trang | Performance, Accessibility, Best Practices, SEO đều ≥ 90 (6.1) |
 | AC-NF.2 | — | Có `VITE_GA_ID`, `VITE_SENTRY_DSN`, `SENTRY_DSN` | Duyệt các trang, gây một lỗi thử | GA4 Realtime thấy lượt xem theo route; Sentry nhận lỗi frontend và backend; không có email, tên hiển thị trong dữ liệu gửi đi (BR-13) |
 | AC-NF.3 | — | Màn hình 375, 768, 1280 px | Mở 6 trang | Bố cục đúng wireframe, không vỡ, không cuộn ngang (6.3) |
@@ -975,3 +981,5 @@ Mọi câu hỏi mở đã chốt (Q-03, Q-04, Q-07 trước 07/11; còn lại �
 | v5.20 | 17/11/2026 | Mục 5.3 và bảng đáp ứng đề bài: wireframe 6 trang vẽ bằng draw.io (`docs/wireframes/FocuSpace_Wireframes.drawio`), bỏ nhắc tới Figma. Không đổi yêu cầu chức năng. |
 | v5.21 | 28/11/2026 | Thanh công cụ Căn phòng (mục 5, FR-UI-03): trên thiết bị không có chuột (`@media (hover: none)`), mỗi nút có nhãn chữ 12 px dưới biểu tượng (“Âm thanh”, “Trang trí”, “Âm lượng”, “Khung cảnh”), cùng màu chữ chính; thêm AC-01.6. Theo góp ý nhận được #11 (Nhóm 3), #17 (Nhóm 4) và bản chấm thử lần 2 (#181). Khác prototype: prototype ẩn chú thích nút trên màn hẹp; máy có chuột giữ như prototype. |
 | v6.0 | 05/12/2026 | FocuSpace v2 (phát triển tiếp sau đồ án, một người): Giới thiệu & Liên hệ (FR-PAGE-05, mục 5, Q-15) ghi người phát triển v2, bảng thành viên phiên bản đầu không còn email, liên hệ caolephucthinh2203@gmail.com, repo FocuSpace-v2; chân trang ghi "FocuSpace v2 · Phát triển tiếp từ đồ án Nhóm 2". |
+| v6.1 | 05/12/2026 | Thêm trang Xưởng vẽ (/studio, FR-PAGE-09, US-18, AC-12.7, AC-12.8): người dùng tự vẽ đầu nhân vật, dùng cho Căn phòng qua LocalStorage `focuspace.character.v1`, xuất / nhập file .ts. Menu 6 liên kết (FR-UI-02, FR-PAGE-01, 02, AC-12.4). Đầu nhân vật nay vẽ từ dữ liệu pixel (`engine/data/characters/head.ts`) thay cho code, hình mặc định giữ nguyên. Khác prototype: prototype không có trang này. Không đổi CSDL, API. Biểu đồ trong `docs/analysis/` chưa cập nhật trang mới. |
+| v6.2 | 05/12/2026 | Đồng bộ màu theo `docs/ART-STYLE.md` (khác prototype, không đổi FR, AC): phần code vẽ đè của Tivi (nhiễu sóng, vạch quét), Đồng hồ (chữ số Pomodoro: xanh lá `#8cc26e` khi tập trung, xanh ngọc `#66d9e8` khi nghỉ), Quạt (cánh, trục), Đĩa than (chấm sáng, cần đĩa); lửa lò sưởi Phòng học dùng dải Lửa như nến; màu lông Xám tro của mèo theo bảng (vằn tối hơn thân). |

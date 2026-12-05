@@ -2,7 +2,7 @@ import type { ArtState, ItemArt, Palette } from "../data/types";
 
 /**
  * Vẽ đồ vật từ dữ liệu pixel (docs/ENGINE-REFACTOR.md, Bước 2). Mỗi khung hình giải mã một lần thành canvas phụ,
- * cache theo `type:biến thể:trạng thái:khung`; mỗi lần vẽ chỉ còn drawImage.
+ * cache theo từng dữ liệu hình rồi `biến thể:trạng thái:khung` (đầu nhân vật tự vẽ cùng type "head" nhưng khác dữ liệu); mỗi lần vẽ chỉ còn drawImage.
  */
 
 /** Khung hình đang hiện ở nhịp `tick` (engine 10 nhịp/giây). */
@@ -64,17 +64,19 @@ export function validateArt(art: ItemArt, size?: { width: number; height: number
   return err;
 }
 
-const cache = new Map<string, HTMLCanvasElement>();
+const cache = new WeakMap<ItemArt, Map<string, HTMLCanvasElement>>();
 
 function frameCanvas(art: ItemArt, state: string, i: number, variant: string): HTMLCanvasElement {
-  const key = `${art.type}:${variant}:${state}:${i}`;
-  let cv = cache.get(key);
+  let byArt = cache.get(art);
+  if (!byArt) cache.set(art, (byArt = new Map()));
+  const key = `${variant}:${state}:${i}`;
+  let cv = byArt.get(key);
   if (!cv) {
     const img = decodeFrame(art.states[state].frames[i], { ...art.palette, ...art.variants?.[variant] });
     cv = document.createElement("canvas");
     cv.width = img.width; cv.height = img.height;
     cv.getContext("2d")!.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
-    cache.set(key, cv);
+    byArt.set(key, cv);
   }
   return cv;
 }

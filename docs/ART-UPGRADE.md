@@ -21,7 +21,7 @@ Kế hoạch thay hình đồ vật và ba phòng bằng hình đẹp hơn do ch
 | 5.3 | Đồ phát âm thanh: `tv`, `radio`, `diffuser`, `musicbox`, `fan`, `vinyl`, `clock` | như trên (+ `ITEM_FX` ở `systems/sprites.ts` nếu đổi vùng màn hình / cánh quạt / đĩa) | `ItemArt` | Giữ vùng mà `ITEM_FX` vẽ đè (mục 4) hoặc sửa `ITEM_FX` cùng nhánh |
 | 5.4 | `candle` (lửa 2 khung + `light`), `cat` (5 dáng × 2 khung, 3 màu lông) | như trên | `ItemArt` có `variants`, `light` | Mèo nhiều khung nhất, làm cuối nhóm đồ vật |
 | 5.5 | Phòng học — lớp tĩnh | `data/rooms/study.ts`: `drawStudyStatic`, `drawStudyDesk`, `STUDY_RUGS` | Code TS (mục 3b) | Tường, sàn, khung cửa sổ, tranh, giá, lò sưởi, ghế, bàn, 4 thảm |
-| 5.6 | Phòng học — hoạt hoạ + ánh sáng | `studyAnim.ts` (cửa sổ 4 thời tiết, lửa), `character.ts` (nhân vật, sách), `curtains.ts` (`drawCurtains`), `study.ts` `drawStudyLight` | Code TS | Nhân vật dùng chung Sân vườn |
+| 5.6 | Phòng học — hoạt hoạ + ánh sáng | `studyAnim.ts` (cửa sổ 4 thời tiết, lửa), `character.ts` (thân, tay, tai nghe, sách; đầu là dữ liệu pixel `data/characters/head.ts`, người dùng tự vẽ lại ở Xưởng vẽ `/studio`, PRD v6.1), `curtains.ts` (`drawCurtains`), `study.ts` `drawStudyLight` | Code TS | Nhân vật dùng chung Sân vườn |
 | 5.7 | Phòng ngủ | `bed.ts` (`drawBedStatic`, `RUGS`, `drawBedLight`), `bedAnim.ts` | Code TS | |
 | 5.8 | Sân vườn, từng khung cảnh | `out.ts` (`drawOutStatic`, `drawOutForeground`, `drawOutLight`, `drawApples`), `outAnim.ts` | Code TS | 5 cảnh: city, forest, beach, glacier, hill — mỗi cảnh một nhánh nhỏ được |
 | 5.9 | Hạt (nếu muốn) | `systems/particles.ts` | Code TS | Giữ `createParticles()` tạo mảng một lần |
@@ -109,7 +109,7 @@ Lớp hoạt hoạ vẽ đè lên lớp tĩnh mỗi 100 ms; lớp ánh sáng là
    - `npx tsc --noEmit -p frontend/tsconfig.json` — sai kiểu / thiếu tham số.
    - `npm test --workspaces --if-present` — `items.test.ts` (`validateArt`) báo sai kích thước, ký tự lạ, màu sai.
 4. Xem hình: `npm run dev` → `/dev/sprites` (đồ vật: mọi trạng thái, zoom 1×–8×, 5 nền) hoặc `/room` (phòng; đổi thời tiết, rèm, đèn, khung cảnh để xem đủ).
-5. Chưa ưng: gửi lại chatbot kèm ảnh chụp `/dev/sprites` và ý sửa; lặp bước 2–4.
+5. Chưa ưng: gửi lại chatbot kèm ảnh chụp `/dev/sprites` và ý sửa; lặp bước 2–4. Hoặc tự sửa từng pixel ở `/dev/pixel` (chỉ bản dev; dùng chung trình vẽ `areas/study/components/PixelEditor.tsx` với trang Xưởng vẽ `/studio`): chọn đồ vật / trạng thái / khung / biến thể, tô bằng bảng màu của đồ, đổi hoặc thêm màu, xem trước 1× và 4× chạy theo `ticks`, rồi bấm "Copy ItemArt TS" và dán đè vào `data/items/<mã>.ts`. Bản nháp lưu trong trình duyệt (LocalStorage `focuspace.dev.pixel`); phần `ITEM_FX` không hiện ở trang này.
 6. Ưng rồi: cập nhật ảnh mẫu và chạy toàn bộ test:
    - `npx playwright test e2e/engine-golden.spec.ts e2e/engine-items.spec.ts --project=desktop --update-snapshots` (trong `frontend/`), xem lại các ảnh `.png` đổi trong `git diff --stat`.
    - `npx playwright test --workers=2` (149 test).

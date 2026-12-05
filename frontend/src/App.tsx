@@ -10,9 +10,12 @@ const Room = lazy(() => import("./areas/study/pages/Room"));
 const Library = lazy(() => import("./areas/study/pages/Library"));
 const Account = lazy(() => import("./areas/study/pages/Account"));
 const About = lazy(() => import("./areas/study/pages/About"));
+const Studio = lazy(() => import("./areas/study/pages/Studio"));
 const NotFound = lazy(() => import("./areas/study/pages/NotFound"));
 // Trang dev xem đồ vật (docs/ENGINE-REFACTOR.md, Bước 1): bản build bỏ hẳn vì import.meta.env.DEV = false.
 const DevSprites = import.meta.env.DEV ? lazy(() => import("./dev/SpritesPage")) : null;
+// Trang dev vẽ đồ vật từng pixel (docs/ART-UPGRADE.md), cũng chỉ có ở bản dev.
+const DevPixel = import.meta.env.DEV ? lazy(() => import("./dev/PixelEditorPage")) : null;
 
 export default function App() {
   const init = useAuth((s) => s.init);
@@ -30,7 +33,9 @@ export default function App() {
             ))}
             <Route path="/account" element={<Account />} />
             <Route path="/about" element={<About />} />
+            <Route path="/studio" element={<Studio />} />
             {DevSprites && <Route path="/dev/sprites" element={<DevSprites />} />}
+            {DevPixel && <Route path="/dev/pixel" element={<DevPixel />} />}
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

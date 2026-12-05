@@ -2,64 +2,65 @@
 import type { ItemArt } from "../types";
 
 export const candle: ItemArt = {
-  "type": "candle",
-  "palette": {
+  type: "candle",
+  palette: {
     ".": null,
-    "a": "#ffb04a",
-    "b": "#ff7a3a",
-    "c": "#ffd36b",
-    "d": "#2a1a14",
-    "e": "#fff6e0",
-    "f": "#efe3c8",
-    "g": "#d8cdb4"
+    "a": "#d45b3b",
+    "b": "#e88743",
+    "c": "#f5b856",
+    "d": "#fff4d6",
+    "e": "#422823",
+    "f": "#f2d58a",
+    "g": "#e8d8be",
+    "h": "#b8a48c",
   },
-  "states": {
-    "lit": {
-      "ticks": 2,
-      "frames": [
+  states: {
+    lit: {
+      ticks: 2,
+      frames: [
         [
           "..ab..",
-          "..cc..",
-          "..cc..",
-          "..d...",
-          ".eeee.",
-          ".ffff.",
-          ".gfff.",
-          ".gfff.",
-          ".ffff.",
-          ".ffff.",
-          ".ffff.",
-          ".ffff."
+          "..dc..",
+          "..dc..",
+          "..e...",
+          ".dfgh.",
+          ".dfgh.",
+          ".dggh.",
+          ".dggh.",
+          ".dggh.",
+          ".dggh.",
+          ".dggh.",
+          ".ghhh.",
         ],
         [
           "......",
-          "..aa..",
-          "..cc..",
-          "..d...",
-          ".eeee.",
-          ".ffff.",
-          ".gfff.",
-          ".gfff.",
-          ".ffff.",
-          ".ffff.",
-          ".ffff.",
-          ".ffff."
-        ]
-      ]
-    }
+          "..ab..",
+          "..cd..",
+          "..e...",
+          ".dfgh.",
+          ".dggh.",
+          ".dggh.",
+          ".dggh.",
+          ".dggh.",
+          ".dggh.",
+          ".dggh.",
+          ".ghhh.",
+        ],
+      ],
+    },
   },
-  "light": {
-    "x": 3,
-    "y": 1,
-    "hole": {
-      "r": 14,
-      "a": 0.85
+  light: {
+    x: 3,
+    y: 1,
+    hole: {
+      r: 14,
+      a: 0.85,
     },
-    "glow": {
-      "r": 11,
-      "rgb": "255,170,80",
-      "a": 0.24
+    glow: {
+      r: 11,
+      rgb: "255,170,80",
+      a: 0.24,
     },
-    "flicker": true
-  }
+    flicker: true,
+  },
 };

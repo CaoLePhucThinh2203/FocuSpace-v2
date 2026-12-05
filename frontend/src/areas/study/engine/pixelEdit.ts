@@ -1,0 +1,46 @@
+/**
+ * Hàm thuần cho trình vẽ pixel (PixelEditor: /dev/pixel cho đồ vật, /studio cho nhân vật): sửa ô, thêm màu, đếm màu, xuất / đọc file TS của ItemArt.
+ * Định dạng file giống công cụ chụp (engine/tools/capture.ts `artSource`) để dán đè vào engine/data/items/<mã>.ts.
+ */
+import type { ItemArt, Palette } from "../../../engine/data/types";
+import { CHARS, artSource } from "../../../engine/tools/capture";
+
+/** Đổi ô (x, y) thành ký tự `ch`; ngoài khung thì trả lại đúng mảng cũ. */
+export function setPixel(rows: string[], x: number, y: number, ch: string): string[] {
+  if (y < 0 || y >= rows.length || x < 0 || x >= rows[y].length || rows[y][x] === ch) return rows;
+  const out = rows.slice();
+  out[y] = rows[y].slice(0, x) + ch + rows[y].slice(x + 1);
+  return out;
+}
+
+/** Ký tự đầu tiên trong CHARS chưa có trong bảng màu. */
+export function nextFreeChar(palette: Palette): string {
+  const ch = [...CHARS].find((c) => !(c in palette));
+  if (!ch) throw new Error("Hết ký tự cho bảng màu");
+  return ch;
+}
+
+/** Thêm màu vào bảng gốc với ký tự mới; trả về dữ liệu mới và ký tự đó. */
+export function addColor(art: ItemArt, color: string): { art: ItemArt; ch: string } {
+  const ch = nextFreeChar(art.palette);
+  return { art: { ...art, palette: { ...art.palette, [ch]: color } }, ch };
+}
+
+/** Số màu khác nhau thật sự xuất hiện trong mọi khung, theo bảng màu của biến thể ("" = gốc). */
+export function colorsUsed(art: ItemArt, variant: string): number {
+  const pal = { ...art.palette, ...art.variants?.[variant] }, used = new Set<string>();
+  for (const st of Object.values(art.states)) for (const rows of st.frames) for (const row of rows)
+    for (const ch of row) { const col = pal[ch]; if (col) used.add(col.toLowerCase()); }
+  return used.size;
+}
+
+/** Nội dung file engine/data/items/<mã>.ts. */
+export function toSource(art: ItemArt): string {
+  return artSource(art, `Hình "${art.type}" vẽ bằng trang /dev/pixel. Sửa hình: sửa các hàng ký tự (1 ký tự = 1 pixel) hoặc bảng màu.`);
+}
+
+/** Đọc lại dữ liệu từ nội dung do toSource tạo. */
+export function parseArtSource(src: string): ItemArt {
+  const mark = ": ItemArt = ", i = src.indexOf(mark), j = src.lastIndexOf(";");
+  return JSON.parse(src.slice(i + mark.length, j)) as ItemArt;
+}

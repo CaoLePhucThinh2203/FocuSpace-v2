@@ -2,34 +2,35 @@
 import type { ItemArt } from "../types";
 
 export const catbed: ItemArt = {
-  "type": "catbed",
-  "palette": {
+  type: "catbed",
+  palette: {
     ".": null,
-    "a": "#c9694a",
-    "b": "#a8553c",
-    "c": "#f6e3c8",
-    "d": "#e8c9a0",
-    "e": "#8a4430",
-    "f": "#d98872",
-    "g": "#7a3a28"
+    "a": "#e68c7c",
+    "b": "#b85d43",
+    "c": "#8f3f32",
+    "d": "#5c2624",
+    "e": "#fff4d6",
+    "f": "#e8d8be",
+    "g": "#b8a48c",
+    "h": "#422823",
   },
-  "states": {
-    "default": {
-      "ticks": 0,
-      "frames": [
+  states: {
+    default: {
+      ticks: 0,
+      frames: [
         [
           "..............................",
           "..............................",
           "..............................",
-          "...aaaaaaaaaaaaaaaaaaaaaaaa...",
-          ".bbbccccccccccccccccccccccbbb.",
-          "aabbddddddddddddddddddddddbbee",
-          "aabbddddddddddddddddddddddbbee",
-          "aabbbbbbbbbbbbbbbbbbbbbbbbbbee",
-          "aabbbffbbffbbffbbffbbffbbffbee",
-          ".bggggggggggggggggggggggggggb."
-        ]
-      ]
-    }
-  }
+          "...aaaaaaaabbbbbbbbbbbccccc...",
+          ".aabbggggggggggggggggggggccdd.",
+          "aabbgfffffeeeeeeeeeefffffgccdd",
+          "abbbgffffffffffffffffffffgccdd",
+          "abbaaabbbbbbbbbbbbbbbbbbccccdd",
+          ".bbbabbbbbbccbbbbbbccbbbcccdd.",
+          "..dhhhhhhhhhhhhhhhhhhhhhhhhd..",
+        ],
+      ],
+    },
+  },
 };

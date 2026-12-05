@@ -1,161 +1,78 @@
 /** Hình "diffuser" chụp từ hàm vẽ cũ bằng e2e/capture-items.spec.ts. Sửa hình: sửa các hàng ký tự (1 ký tự = 1 pixel) hoặc bảng màu. */
 import type { ItemArt } from "../types";
 
+const BODY_ON = [
+  ".....deef.....",
+  "....ddeeff....",
+  "...ddeeeeff...",
+  "..dddeeeefff..",
+  "..ddeeeeefff..",
+  "..deeeeeefff..",
+  "..efffffffff..",
+  "..gghhhiiijj..",
+  "..ghhilmiijj..",
+  "..hiiiiijjjk..",
+  "...jjjjjjkk...",
+];
+
+const BODY_OFF = [
+  ".....deef.....",
+  "....ddeeff....",
+  "...ddeeeeff...",
+  "..dddeeeefff..",
+  "..ddeeeeefff..",
+  "..deeeeeefff..",
+  "..efffffffff..",
+  "..gghhhiiijj..",
+  "..ghhijjiijj..",
+  "..hiiiiijjjk..",
+  "...jjjjjjkk...",
+];
+
+const MIST_FRAMES = [
+  [".......bb.....", "......a.......", "......aa......", "....b.........", ".....aa......."],
+  [".....cc.......", ".......bb.....", "....b.........", "......aa......", ".............."],
+  [".....bb.......", "....b.........", ".......aa.....", "........b.....", "......aa......"],
+  ["......cc......", ".....bb.......", "........b.....", ".......aa.....", ".............."],
+  ["......bb......", "........b.....", ".....aa.......", "......b.......", ".......aa....."],
+  [".......cc.....", "......bb......", "......b.......", ".....aa.......", ".............."],
+];
+
 export const diffuser: ItemArt = {
-  "type": "diffuser",
-  "palette": {
+  type: "diffuser",
+  palette: {
     ".": null,
-    "a": "#d0e9ff47",
-    "b": "#d2ebff66",
-    "c": "#d1ebff70",
-    "d": "#d2ebff99",
-    "e": "#6a5a98",
-    "f": "#8a7ab8",
-    "g": "#f2eeff",
-    "h": "#d9d0ef",
-    "i": "#5be3ff",
-    "j": "#a79bd0",
-    "k": "#d2ebff33",
-    "l": "#d3ecff5c",
-    "m": "#d3ecff85",
-    "n": "#3a4a60"
+    "a": "#fff4d68c",
+    "b": "#fff4d655",
+    "c": "#fff4d62e",
+    "d": "#fff4d6",
+    "e": "#e8d8be",
+    "f": "#b8a48c",
+    "g": "#c4895d",
+    "h": "#966144",
+    "i": "#6b4031",
+    "j": "#422823",
+    "k": "#231718",
+    "l": "#f2d58a",
+    "m": "#d9a452",
   },
-  "states": {
-    "on": {
-      "ticks": 1,
-      "frames": [
-        [
-          ".......aa.....",
-          "......b.......",
-          "......cc......",
-          "....b.........",
-          ".....dd.......",
-          "......ee......",
-          "......ee......",
-          "...ffffffff...",
-          "...ffffffff...",
-          "..gggggggggg..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhiihhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..jjjjjjjjjj.."
-        ],
-        [
-          ".....kk.......",
-          ".......ll.....",
-          "....b.........",
-          "......mm......",
-          "..............",
-          "......ee......",
-          "......ee......",
-          "...ffffffff...",
-          "...ffffffff...",
-          "..gggggggggg..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhiihhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..jjjjjjjjjj.."
-        ],
-        [
-          ".....aa.......",
-          "....b.........",
-          ".......cc.....",
-          "........b.....",
-          "......dd......",
-          "......ee......",
-          "......ee......",
-          "...ffffffff...",
-          "...ffffffff...",
-          "..gggggggggg..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhiihhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..jjjjjjjjjj.."
-        ],
-        [
-          "......kk......",
-          ".....ll.......",
-          "........b.....",
-          ".......mm.....",
-          "..............",
-          "......ee......",
-          "......ee......",
-          "...ffffffff...",
-          "...ffffffff...",
-          "..gggggggggg..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhiihhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..jjjjjjjjjj.."
-        ],
-        [
-          "......aa......",
-          "........b.....",
-          ".....cc.......",
-          "......b.......",
-          ".......dd.....",
-          "......ee......",
-          "......ee......",
-          "...ffffffff...",
-          "...ffffffff...",
-          "..gggggggggg..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhiihhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..jjjjjjjjjj.."
-        ],
-        [
-          ".......kk.....",
-          "......ll......",
-          "......b.......",
-          ".....mm.......",
-          "..............",
-          "......ee......",
-          "......ee......",
-          "...ffffffff...",
-          "...ffffffff...",
-          "..gggggggggg..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhiihhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..jjjjjjjjjj.."
-        ]
-      ]
+  states: {
+    on: {
+      ticks: 1,
+      frames: MIST_FRAMES.map((mist) => [...mist, ...BODY_ON]),
     },
-    "off": {
-      "ticks": 0,
-      "frames": [
+    off: {
+      ticks: 0,
+      frames: [
         [
           "..............",
           "..............",
           "..............",
           "..............",
           "..............",
-          "......ee......",
-          "......ee......",
-          "...ffffffff...",
-          "...ffffffff...",
-          "..gggggggggg..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhnnhhhh..",
-          "..hhhhhhhhhh..",
-          "..hhhhhhhhhh..",
-          "..jjjjjjjjjj.."
-        ]
-      ]
-    }
-  }
+          ...BODY_OFF,
+        ],
+      ],
+    },
+  },
 };

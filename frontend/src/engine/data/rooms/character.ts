@@ -1,21 +1,27 @@
 /**
  * Nhân vật đọc sách đeo tai nghe (dùng chung Phòng học và Sân vườn): đầu, nốt nhạc, sách mở lật trang.
- * Chép nguyên từ engine cũ (roomEngine.js, đã xoá ở Bước 4e) (Bước 4e). Thay hình nhân vật (Bước 5) = viết lại các hàm này, giữ tham số.
+ * Chép nguyên từ engine cũ (roomEngine.js, đã xoá ở Bước 4e) (Bước 4e). Đầu vẽ từ dữ liệu pixel (data/characters/head.ts hoặc đầu người dùng tự vẽ, FR-PAGE-09); thân, tay, tai nghe, sách vẫn vẽ bằng code.
  */
 import { R, type Ctx } from "../../core/pixel";
+import { drawArt } from "../../core/pixelRenderer";
+import { DEFAULT_HEAD } from "../characters/head";
+import type { ItemArt } from "../types";
 
-/** Đầu + tóc + tai nghe + mắt nhìn xuống sách; hy = y đỉnh khuôn mặt, blink = nhịp chớp mắt */
-export function drawHead(c: Ctx, hy: number, blink: boolean): void {
-  R(c, 152, hy, 16, 15, "#f0c39b"); R(c, 151, hy + 2, 18, 11, "#f0c39b");
-  R(c, 151, hy - 3, 18, 6, "#3a2418"); R(c, 150, hy, 2, 10, "#3a2418"); R(c, 168, hy, 2, 10, "#3a2418");
-  [152, 153, 155, 156, 157, 160, 161, 163, 165, 166].forEach((x, i) => R(c, x, hy + 3, 1, i % 3 ? 2 : 1, "#3a2418"));
+/** Đầu nhân vật đang dùng: đầu mặc định hoặc đầu người dùng tự vẽ ở Xưởng vẽ (FR-PAGE-09), engine đặt lúc khởi động. */
+let head: ItemArt = DEFAULT_HEAD;
+export function setHeadArt(art: ItemArt): void { head = art; }
+
+/** Đầu (hình pixel 22×20 đặt ở x 149, y hy − 3) + tai nghe vẽ bằng code đè lên; hy = y đỉnh khuôn mặt, blink = nhịp chớp mắt */
+export function drawHead(c: Ctx, hy: number, blink: boolean, tick = 0): void {
+  drawArt(c, head, blink ? "blink" : "open", tick, "", 149, hy - 3);
   // tai nghe
   R(c, 151, hy - 5, 18, 2, "#2b2b33"); R(c, 151, hy - 5, 18, 1, "#f3a84b"); R(c, 149, hy - 3, 3, 6, "#2b2b33"); R(c, 168, hy - 3, 3, 6, "#2b2b33");
   R(c, 146, hy + 3, 5, 10, "#2b2b33"); R(c, 169, hy + 3, 5, 10, "#2b2b33"); R(c, 146, hy + 5, 2, 6, "#f3a84b"); R(c, 172, hy + 5, 2, 6, "#f3a84b"); R(c, 151, hy + 5, 1, 6, "#8a5a3a"); R(c, 168, hy + 5, 1, 6, "#8a5a3a"); R(c, 147, hy + 3, 3, 1, "#5a5a66"); R(c, 170, hy + 3, 3, 1, "#5a5a66");
-  // mắt nhìn xuống sách (chớp mắt)
-  if (blink) { R(c, 155, hy + 8, 3, 1, "#2a1a14"); R(c, 162, hy + 8, 3, 1, "#2a1a14"); }
-  else { R(c, 155, hy + 7, 3, 2, "#2a1a14"); R(c, 162, hy + 7, 3, 2, "#2a1a14"); R(c, 156, hy + 7, 1, 1, "#7a5a4a"); R(c, 163, hy + 7, 1, 1, "#7a5a4a"); }
-  R(c, 153, hy + 10, 2, 1, "#e8968a"); R(c, 165, hy + 10, 2, 1, "#e8968a"); R(c, 159, hy + 11, 2, 1, "#b0705a");
+}
+
+/** Đầu ngủ (không tai nghe, mắt nhắm) cho Phòng ngủ; góc trên trái tại (x, y). */
+export function drawSleepHead(c: Ctx, x: number, y: number, tick = 0): void {
+  drawArt(c, head, "sleep", tick, "", x, y);
 }
 
 /** Nốt nhạc bay lên khi tai nghe đang phát (ox, oy: dịch vị trí đầu nhân vật) */
@@ -62,5 +68,5 @@ export function drawCharacter(c: Ctx, f: number, blink: boolean): void {
   R(c, 145, 101 + b, 4, 13 - b, "#47706a"); R(c, 171, 101 + b, 4, 13 - b, "#47706a");
   // cổ + đầu
   R(c, 157, 94 + b, 6, 3, "#e3b48a");
-  drawHead(c, 80 + b, blink);
+  drawHead(c, 80 + b, blink, f);
 }

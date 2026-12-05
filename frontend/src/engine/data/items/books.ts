@@ -2,34 +2,39 @@
 import type { ItemArt } from "../types";
 
 export const books: ItemArt = {
-  "type": "books",
-  "palette": {
+  type: "books",
+  palette: {
     ".": null,
-    "a": "#e0c070",
-    "b": "#c9a24a",
-    "c": "#b05a5a",
-    "d": "#8c3b3b",
-    "e": "#5a82b0",
-    "f": "#3b5f8c",
-    "g": "#efe3c8"
+    "a": "#f2d58a",
+    "b": "#d9a452",
+    "c": "#966144",
+    "d": "#e68c7c",
+    "e": "#c74a4a",
+    "f": "#7a292f",
+    "g": "#6aa0c7",
+    "h": "#4a7da8",
+    "i": "#274166",
+    "j": "#e8d8be",
+    "k": "#b8a48c",
+    "l": "#422823",
   },
-  "states": {
-    "default": {
-      "ticks": 0,
-      "frames": [
+  states: {
+    default: {
+      ticks: 0,
+      frames: [
         [
-          "..aaaaaaaaa...",
-          "..bbbbbbbbb...",
-          "..bbbbbbbbb...",
-          ".cccccccccccc.",
-          ".dddddddddddd.",
-          ".dddddddddddd.",
-          "eeeeeeeeeeeeee",
-          "fffffffffffffg",
-          "fffffffffffffg",
-          "ffffffffffffff"
-        ]
-      ]
-    }
-  }
+          "..aaaaabbbbc..",
+          "..bbajjjjjjbc.",
+          "..cccbbbbbbcc.",
+          ".ddeeffffffed.",
+          ".ejjjjjjfaafe.",
+          ".efkkkkkfffff.",
+          "ggghhhiiiiihhg",
+          "hhaahjjjjjjjhi",
+          "hiiihkkkkkkkhi",
+          "liiiiiiiiiiiil",
+        ],
+      ],
+    },
+  },
 };

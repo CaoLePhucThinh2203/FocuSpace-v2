@@ -9,7 +9,7 @@ export interface ShotState { ticks: number; frames: Shot[] }
 /** Biến thể → trạng thái → khung hình. Biến thể đầu tiên là bảng màu gốc. */
 export type Shots = Record<string, Record<string, ShotState>>;
 
-const CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+export const CHARS ="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const hex2 = (n: number) => n.toString(16).padStart(2, "0");
 
 function colorAt(s: Shot, i: number): string | null {

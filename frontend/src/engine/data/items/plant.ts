@@ -2,40 +2,41 @@
 import type { ItemArt } from "../types";
 
 export const plant: ItemArt = {
-  "type": "plant",
-  "palette": {
+  type: "plant",
+  palette: {
     ".": null,
-    "a": "#6fae68",
-    "b": "#8fd49a",
-    "c": "#5f9a5a",
-    "d": "#4f8a48",
-    "e": "#c4714a",
-    "f": "#b0603a",
-    "g": "#8a4a2a"
+    "a": "#8cc26e",
+    "b": "#52945c",
+    "c": "#2f634d",
+    "d": "#1e3b38",
+    "e": "#c4895d",
+    "f": "#b85d43",
+    "g": "#7d382a",
+    "h": "#422823",
   },
-  "states": {
-    "default": {
-      "ticks": 0,
-      "frames": [
+  states: {
+    default: {
+      ticks: 0,
+      frames: [
         [
-          "....aaaa....",
-          "....abaa....",
-          "....abaa....",
-          "..ccaaaacc..",
-          "..ccc..ccc..",
-          "..cccddccc..",
-          ".ccccddcccc.",
-          ".ccccddcccc.",
-          ".....dd.....",
-          ".....dd.....",
-          "..eeeeeeee..",
-          "..ffffffff..",
-          "..ffffffff..",
-          "..ffffffff..",
-          "..ffffffff..",
-          "..fggggggf.."
-        ]
-      ]
-    }
-  }
+          "....aaa.....",
+          "...aabba....",
+          "..aabbbbc...",
+          ".aa.bccb.aa.",
+          ".abb.cd.abb.",
+          "..bbcddbcbc.",
+          ".abbbccbbcc.",
+          "..cccdcccc..",
+          ".....cd.....",
+          "....chhc....",
+          ".eeefffffgg.",
+          ".effffffffg.",
+          "..ghhhhhhg..",
+          "..effggggg..",
+          "...ffgggg...",
+          "...ghhhhg...",
+        ],
+      ],
+    },
+  },
 };

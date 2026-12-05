@@ -98,7 +98,7 @@ function drawBeachReader(c: Ctx, f: number, e: OutAnimEnv) {   // ghế sọc th
   R(c, 147, 127, 26, 13, "#2f7ab0"); R(c, 147, 138, 26, 1, "#f6f0f2"); R(c, 159, 127, 2, 13, "#256290");   // quần đùi (đùi hướng về phía người xem)
   R(c, 149, 110 + b, 22, 19 - b, "#e8825a"); R(c, 147, 112 + b, 26, 17 - b, "#e8825a"); R(c, 147, 112 + b, 2, 17 - b, "#c96a46"); R(c, 171, 112 + b, 2, 17 - b, "#c96a46"); R(c, 156, 110 + b, 8, 2, "#f6e3c8");
   R(c, 157, 108 + b, 6, 3, "#e3b48a");
-  drawHead(c, 94 + b, e.blink);
+  drawHead(c, 94 + b, e.blink, f);
   R(c, 145, 114 + b, 4, 8 - b, "#d9714c"); R(c, 171, 114 + b, 4, 8 - b, "#d9714c");
   drawBookOpen(c, 148, 121, e.flipFrame);
   R(c, 146, 121, 5, 3, "#f0c39b"); R(c, 169, 121, 5, 3, "#f0c39b");
@@ -119,7 +119,7 @@ function drawSwing(c: Ctx, f: number, e: OutAnimEnv) {
   R(c, 147, 127, 26, 7, "#3f5a7a");
   R(c, 149, 110 + b, 22, 19 - b, "#4f7a74"); R(c, 147, 112 + b, 26, 17 - b, "#4f7a74"); R(c, 147, 112 + b, 2, 17 - b, "#40655f"); R(c, 171, 112 + b, 2, 17 - b, "#40655f"); R(c, 156, 110 + b, 8, 2, "#e8dcc4");
   R(c, 157, 108 + b, 6, 3, "#e3b48a");
-  drawHead(c, 94 + b, e.blink);
+  drawHead(c, 94 + b, e.blink, f);
   R(c, 145, 114 + b, 4, 8 - b, "#47706a"); R(c, 171, 114 + b, 4, 8 - b, "#47706a");
   drawBookOpen(c, 148, 121, e.flipFrame);
   R(c, 146, 121, 5, 3, "#f0c39b"); R(c, 169, 121, 5, 3, "#f0c39b");

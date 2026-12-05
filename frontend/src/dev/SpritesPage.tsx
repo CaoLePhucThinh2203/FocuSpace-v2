@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTitle } from "../lib/useTitle";
+import { BACKGROUNDS } from "../areas/study/components/backgrounds";
 
 /**
  * /dev/sprites — chỉ có ở bản dev (import.meta.env.DEV). Xem 17 đồ vật ở mọi trạng thái, phóng to, xuất PNG
@@ -14,13 +15,6 @@ interface EngineHook {
 
 const GROUPS: [string, string][] = [["sound", "Phát âm thanh"], ["decor", "Trang trí"], ["desk", "Trên bàn"]];
 const ZOOMS = [1, 2, 4, 8];
-const BACKGROUNDS: [string, string][] = [
-  ["Ô caro (trong suốt)", "repeating-conic-gradient(#3a3330 0 25%, #2a2420 0 50%) 0 0 / 16px 16px"],
-  ["Phòng học", "#3a2418"],
-  ["Phòng ngủ", "#1f1838"],
-  ["Sân vườn", "#3f7a3a"],
-  ["Sáng", "#e8e0d0"],
-];
 const COATS = ["Cam", "Xám tro", "Kem"];
 const ART_N = 10;
 
@@ -96,6 +90,7 @@ export default function SpritesPage() {
           17 đồ vật vẽ bằng hàm vẽ hiện tại của engine. Dùng để so hình trước và sau khi tách engine hoặc khi đưa hình mới vào
           (docs/ENGINE-REFACTOR.md). Ánh sáng thử thêm ở Bước 3.
         </p>
+        <p className="mt-1 text-sm"><a className="underline hover:text-amber" href="/dev/pixel">Vẽ / sửa hình đồ vật ở /dev/pixel</a></p>
       </header>
 
       <section aria-label="Tuỳ chọn" className="card grid gap-3 p-4 text-sm">
