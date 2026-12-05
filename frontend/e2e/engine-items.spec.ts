@@ -9,9 +9,24 @@ import type { HookWindow } from "./focuspaceHook";
 type Case = { data?: Record<string, unknown>; f: number };
 const range = (n: number, from = 0) => Array.from({ length: n }, (_, i) => from + i);
 
+const onOff = (n: number): Case[][] => [range(n).map((f) => ({ data: { on: true }, f })), [{ data: { on: false }, f: 0 }]];
+const still: Case[][] = [[{ f: 0 }]];
+
 const SHEETS: Record<string, Case[][]> = {
   candle: [range(8).map((f) => ({ f }))],
-  books: [[{ f: 0 }]],
+  books: still,
+  // Bước 4a: 14 đồ vật còn lại
+  tv: onOff(24),          // nhiễu sóng ngẫu nhiên (Math.random gieo hạt) + vạch quét
+  radio: onOff(24),
+  diffuser: onOff(12),
+  musicbox: onOff(48),
+  fan: onOff(60),         // cánh quạt quay theo góc liên tục
+  vinyl: onOff(60),       // chấm sáng chạy vòng trên đĩa
+  lamp: onOff(1),         // bật / tắt theo đèn của phòng
+  cup: [range(32).map((f) => ({ f }))],
+  clock: [range(20).map((f) => ({ f }))],   // chữ số Pomodoro
+  frame: [range(10).map((art) => ({ data: { art }, f: 0 }))],
+  plant: still, cactus: still, catbed: still, bigplant: still,
   cat: [0, 1, 2].flatMap((coat) => [
     range(60).map((f) => ({ data: { coat, on: true }, f })),                  // ngủ, có "z z"
     range(60).map((f) => ({ data: { coat, on: false }, f })),                 // ngủ, tắt tiếng
@@ -26,7 +41,9 @@ test.describe("Ảnh mẫu đồ vật (ENGINE-REFACTOR Bước 2)", () => {
     test(type, async ({ page }) => {
       await openRoom(page);
       const url = await page.evaluate(([type, rows]) => {
-        const f = (window as unknown as HookWindow).__focuspace;
+        const w = window as unknown as HookWindow & { __seedRandom: (n: number) => void };
+        w.__seedRandom(42);   // nhiễu Tivi dùng Math.random: gieo lại để mỗi lần chạy giống nhau
+        const f = w.__focuspace;
         const t = f.itemTypes().find((x) => x.type === type)!;
         const cols = Math.max(...rows.map((r) => r.length));
         const sheet = document.createElement("canvas");
