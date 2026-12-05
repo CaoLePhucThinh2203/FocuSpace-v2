@@ -3469,10 +3469,11 @@ window.__focuspace = { tel, spatial, state, D_MAX, W_HALF, LISTENERS, itemsById,
     if (cv.height !== t.h) cv.height = t.h;
     const c = cv.getContext("2d"), lamp0 = state.lampOn;
     if (type === "lamp") state.lampOn = data.on !== false;   // đèn bàn đọc trạng thái phòng, trả lại ngay sau khi vẽ
+    if (data.wake != null) catWake.set("dev", f - data.wake);   // mèo: số nhịp kể từ lúc được bấm
     try {
       if (SPRITES[type]) SPRITES[type](c, { id: "dev", on: true, ...data }, f);
       else { c.clearRect(0, 0, t.w, t.h); DECOR_DRAW[type](c, f, data); }
-    } finally { state.lampOn = lamp0; }
+    } finally { state.lampOn = lamp0; catWake.delete("dev"); }
   },
   catPurrState: () => [...itemsById.values()].filter(o => o.data.type === "cat" && o.em)
     .map(o => ({ purring: !!o.em.purring, gain: o.em.input ? o.em.input.gain.value : 0, bursts: o.em.bursts || 0 })) };
