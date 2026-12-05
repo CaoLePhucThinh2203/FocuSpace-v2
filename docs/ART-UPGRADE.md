@@ -109,7 +109,7 @@ Lớp hoạt hoạ vẽ đè lên lớp tĩnh mỗi 100 ms; lớp ánh sáng là
    - `npx tsc --noEmit -p frontend/tsconfig.json` — sai kiểu / thiếu tham số.
    - `npm test --workspaces --if-present` — `items.test.ts` (`validateArt`) báo sai kích thước, ký tự lạ, màu sai.
 4. Xem hình: `npm run dev` → `/dev/sprites` (đồ vật: mọi trạng thái, zoom 1×–8×, 5 nền) hoặc `/room` (phòng; đổi thời tiết, rèm, đèn, khung cảnh để xem đủ).
-5. Chưa ưng: gửi lại chatbot kèm ảnh chụp `/dev/sprites` và ý sửa; lặp bước 2–4.
+5. Chưa ưng: gửi lại chatbot kèm ảnh chụp `/dev/sprites` và ý sửa; lặp bước 2–4. Hoặc tự sửa từng pixel ở `/dev/pixel` (chỉ bản dev): chọn đồ vật / trạng thái / khung / biến thể, tô bằng bảng màu của đồ, đổi hoặc thêm màu, xem trước 1× và 4× chạy theo `ticks`, rồi bấm "Copy ItemArt TS" và dán đè vào `data/items/<mã>.ts`. Bản nháp lưu trong trình duyệt (LocalStorage `focuspace.dev.pixel`); phần `ITEM_FX` không hiện ở trang này.
 6. Ưng rồi: cập nhật ảnh mẫu và chạy toàn bộ test:
    - `npx playwright test e2e/engine-golden.spec.ts e2e/engine-items.spec.ts --project=desktop --update-snapshots` (trong `frontend/`), xem lại các ảnh `.png` đổi trong `git diff --stat`.
    - `npx playwright test --workers=2` (149 test).
