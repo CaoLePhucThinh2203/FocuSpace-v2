@@ -3461,6 +3461,19 @@ window.__focuspace = { tel, spatial, state, D_MAX, W_HALF, LISTENERS, itemsById,
   // Vẽ tất định cho ảnh mẫu, đo hiệu năng: dừng vòng lặp rồi gọi tick() n lần (docs/ENGINE-REFACTOR.md, Bước 0)
   renderFrames: (n = 1, fromStart = true) => { loopPaused = true; if (fromStart) frame = 0; for (let i = 0; i < n; i++) tick(); return frame; },
   resumeLoop: () => { loopPaused = false; },
+  // Trang /dev/sprites (chỉ bản dev) vẽ từng đồ vật bằng đúng hàm vẽ của engine (docs/ENGINE-REFACTOR.md, Bước 1)
+  itemTypes: () => Object.keys(TYPES).map(k => ({ type: k, name: TYPES[k].name, group: TYPES[k].group, w: TYPES[k].w, h: TYPES[k].h, sound: !!TYPES[k].sound, animated: !!SPRITES[k] || k === "candle" })),
+  paintItem: (cv, type, data = {}, f = 0) => {
+    const t = TYPES[type]; if (!t) return;
+    if (cv.width !== t.w) cv.width = t.w;
+    if (cv.height !== t.h) cv.height = t.h;
+    const c = cv.getContext("2d"), lamp0 = state.lampOn;
+    if (type === "lamp") state.lampOn = data.on !== false;   // đèn bàn đọc trạng thái phòng, trả lại ngay sau khi vẽ
+    try {
+      if (SPRITES[type]) SPRITES[type](c, { id: "dev", on: true, ...data }, f);
+      else { c.clearRect(0, 0, t.w, t.h); DECOR_DRAW[type](c, f, data); }
+    } finally { state.lampOn = lamp0; }
+  },
   catPurrState: () => [...itemsById.values()].filter(o => o.data.type === "cat" && o.em)
     .map(o => ({ purring: !!o.em.purring, gain: o.em.input ? o.em.input.gain.value : 0, bursts: o.em.bursts || 0 })) };
 }

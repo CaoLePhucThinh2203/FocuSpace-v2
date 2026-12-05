@@ -1,6 +1,7 @@
 /** Kiểu của hook kiểm thử window.__focuspace mà engine Căn phòng gắn vào (chỉ dùng trong test E2E). */
 export interface SpatialInfo { d: number; gain: number; pan: number; bg?: boolean }
 export type RoomId = "study" | "bed" | "out";
+export interface DevItemType { type: string; name: string; group: string; w: number; h: number; sound: boolean; animated: boolean }
 export interface FocuspaceHook {
   ROOM: { cur: RoomId; busy: boolean };
   tel: { flush(keepalive?: boolean): Promise<void> };
@@ -21,6 +22,8 @@ export interface FocuspaceHook {
   setCatPurrSpeed(on: number, off?: number): void;
   renderFrames(n?: number, fromStart?: boolean): number;
   resumeLoop(): void;
+  itemTypes(): DevItemType[];
+  paintItem(cv: HTMLCanvasElement, type: string, data?: Record<string, unknown>, frame?: number): void;
   catPurrState(): { purring: boolean; gain: number; bursts: number }[];
 }
 export type HookWindow = Window & { __focuspace: FocuspaceHook };
