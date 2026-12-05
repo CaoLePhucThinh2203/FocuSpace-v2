@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTitle } from "../lib/useTitle";
-import { BACKGROUNDS } from "./backgrounds";
+import { BACKGROUNDS } from "../areas/study/components/backgrounds";
 
 /**
  * /dev/sprites — chỉ có ở bản dev (import.meta.env.DEV). Xem 17 đồ vật ở mọi trạng thái, phóng to, xuất PNG

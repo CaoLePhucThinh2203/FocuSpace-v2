@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ItemArt } from "../engine/data/types";
-import { ITEM_ART } from "../engine/data/items";
+import type { ItemArt } from "../../../engine/data/types";
+import { ITEM_ART } from "../../../engine/data/items";
 import { addColor, colorsUsed, nextFreeChar, parseArtSource, setPixel, toSource } from "./pixelEdit";
 
 const tiny: ItemArt = {

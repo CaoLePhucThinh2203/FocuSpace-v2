@@ -1,9 +1,9 @@
 /**
- * Hàm thuần cho trình vẽ pixel /dev/pixel (chỉ bản dev): sửa ô, thêm màu, đếm màu, xuất / đọc file TS của ItemArt.
+ * Hàm thuần cho trình vẽ pixel (PixelEditor: /dev/pixel cho đồ vật, /studio cho nhân vật): sửa ô, thêm màu, đếm màu, xuất / đọc file TS của ItemArt.
  * Định dạng file giống công cụ chụp (engine/tools/capture.ts `artSource`) để dán đè vào engine/data/items/<mã>.ts.
  */
-import type { ItemArt, Palette } from "../engine/data/types";
-import { CHARS, artSource } from "../engine/tools/capture";
+import type { ItemArt, Palette } from "../../../engine/data/types";
+import { CHARS, artSource } from "../../../engine/tools/capture";
 
 /** Đổi ô (x, y) thành ký tự `ch`; ngoài khung thì trả lại đúng mảng cũ. */
 export function setPixel(rows: string[], x: number, y: number, ch: string): string[] {
