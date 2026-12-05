@@ -129,6 +129,7 @@ Hai khối lớn: **ứng dụng trong trình duyệt** chịu toàn bộ trải
 | BoLuuTruCucBo / DongBoClient | `areas/study/roomSync.ts` + `lib/api.ts` + `shared/src/migrate.ts` |
 | TelemetryQueue | `areas/garden/telemetry.ts` |
 | TrangChu, TrangThuVien, TrangTaiKhoan, TrangGioiThieu | `areas/study/pages/` (Home, Library, Account, About, NotFound) |
+| Xưởng vẽ (v6.1, chưa có lớp trong biểu đồ) | `areas/study/pages/Studio.tsx`, trình vẽ dùng chung `areas/study/components/PixelEditor.tsx`, hàm thuần `areas/study/engine/character.ts`, `pixelEdit.ts` |
 | TrangThongKe | `areas/bedroom/pages/Stats.tsx` |
 | AuthService, StatsService | `backend/src/areas/bedroom/` (authService, statsService, routes) |
 | RoomStateService | `backend/src/areas/study/roomStateService.ts` |
@@ -186,6 +187,7 @@ AudioContext được tạo ở trạng thái tạm dừng và chỉ bật sau c
 | Số liệu KPI                      | Bảng quan hệ usage_sessions, pomodoro_sessions, client_errors                  | Cần truy vấn tổng hợp (trung bình, tỷ lệ, retention)                                                      |
 | Pomodoro / Hẹn giờ ngủ đang chạy | Chỉ trong bộ nhớ trình duyệt                                                   | Không giữ qua lần tải lại (FR-SAVE-04)                                                                    |
 | Danh mục đồ vật, khung cảnh | Bảng item_types, scenes; nạp bằng seeder từ shared/catalog | Trang Thư viện truy vấn và lọc theo phòng, nhóm; cùng một nguồn với engine (DRY) |
+| Nhân vật tự vẽ (Xưởng vẽ, FR-PAGE-09) | Chỉ LocalStorage (focuspace.character.v1, bản đang vẽ: focuspace.studio.draft); mang sang máy khác bằng file .ts | Dữ liệu nhỏ, chỉ dùng trên máy đó; không đổi CSDL, API (v6.1) |
 
 ### Thay đổi cấu trúc dữ liệu
 

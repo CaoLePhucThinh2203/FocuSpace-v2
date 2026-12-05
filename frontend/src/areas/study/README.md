@@ -10,6 +10,7 @@
 - `engine/markup.ts`, `engine/room.css` — khung HTML/CSS của Căn phòng
 - `engine/rooms.ts` — bảng mũi tên/cửa nhà, quy tắc chuyển phòng (T7, có test)
 - `engine/pomodoro.ts` — chu kỳ Pomodoro theo vòng, 4 nhịp học (T7, có test)
+- `pages/Studio.tsx`, `components/PixelEditor.tsx`, `engine/character.ts`, `engine/pixelEdit.ts` — Xưởng vẽ: tự vẽ đầu nhân vật, dùng cho Căn phòng, xuất / nhập file .ts (PRD FR-PAGE-09, có test); trình vẽ dùng chung với trang dev `/dev/pixel`
 
 ## Phần trong engine Căn phòng (`frontend/src/engine/`)
 
