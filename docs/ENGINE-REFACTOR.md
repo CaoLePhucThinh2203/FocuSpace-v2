@@ -119,9 +119,13 @@ Hình phòng là **module TypeScript gồm các hàm vẽ** (không chụp thàn
 | `data/rooms/bed.ts` | `drawBedStatic(c, { rug })` | chỉ số thảm (`RUGS`) | vẽ lại lớp tĩnh |
 | | `drawBedLight(c, env)` | `weather, lampOn, curtAmt, frame, spots {hole, glow}, cats [{x, y, canvas}]` | mỗi nhịp |
 | `data/rooms/curtains.ts` | `CURTAIN_GEO`, `curtainWidth`, `glassGap` (hàm thuần, có test) | hình học rèm hai phòng | vẽ rèm và tính khe kính cho ánh sáng |
-| `data/rooms/out.ts` (Bước 4b-2) | Sân vườn | | |
+| `data/rooms/out.ts` | `drawOutStatic(c, { scene })` | khung cảnh `OutScene`: `"city"`, `"forest"`, `"beach"`, `"glacier"`, `"hill"` | vẽ lại lớp tĩnh (trời, khung cảnh phía sau, mặt đất) khi đổi cảnh; cả ảnh xem trước trong khay Khung cảnh |
+| | `drawOutForeground(c, { scene })` | như trên | vẽ nhà gỗ, cây lớn (hoặc dừa, lâu đài cát, ván lướt) vào `fgCache` khi đổi cảnh |
+| | `drawOutLight(c, { scene, frame })` | khung cảnh, nhịp | mỗi nhịp, lên lớp ánh sáng 160×90 |
+| | `drawApples(c)` | — | mỗi nhịp ở Khu rừng (táo đè lên dây xích đu) |
+| | `HZ`, `CLOUDS`, `CITY`, `CARS`, `cloud`, `ety`, `hillTop` | hằng số và hàm hình học | lớp hoạt hoạ của engine dùng (mây, xe, sóng, ánh hồ) |
 
-`spots` là nguồn sáng của đồ vật đã tính sẵn (`systems/lighting.ts`, từ `ItemArt.light`); `flick` là độ chập chờn chung của nhịp đó (engine lấy `Math.random` đúng chỗ cũ để ảnh mẫu không đổi). Rèm, mưa / tuyết ngoài cửa sổ, lửa lò sưởi vẫn ở engine (lớp hoạt hoạ, tách ở Bước 4e).
+`spots` là nguồn sáng của đồ vật đã tính sẵn (`systems/lighting.ts`, từ `ItemArt.light`); `flick` là độ chập chờn chung của nhịp đó (engine lấy `Math.random` đúng chỗ cũ để ảnh mẫu không đổi). Rèm, mưa / tuyết ngoài cửa sổ, lửa lò sưởi, và ở Sân vườn: mây trôi, xe, sóng, chim, người trên xích đu, lá, tuyết, khói ống khói vẫn ở engine (lớp hoạt hoạ, tách ở Bước 4e).
 
 **Đưa hình phòng mới vào:** viết lại thân các hàm trên, giữ nguyên tên hàm và tham số; giữ kích thước 320×180 (ánh sáng 160×90), vị trí khung cửa sổ (`BW`, `CURTAIN_GEO`), bàn, lò sưởi (`FY`, `fireDx`) — các vị trí này dùng cho vùng bấm và lớp hoạt hoạ; muốn đổi thì sửa cả nơi dùng trong cùng nhánh. Cập nhật ảnh mẫu `engine-golden.spec.ts` và ghi PRD là đổi hình (Bước 5).
 
@@ -147,11 +151,11 @@ Mỗi bước: nhánh riêng → ảnh mẫu Bước 0 khớp 100% (trừ bướ
 | **3. `layerCache` + `lighting`** ✅ | Tách cache lớp tĩnh và ánh sáng đang có; nguồn sáng đọc từ dữ liệu đồ vật | Ảnh mẫu khớp; thời gian `tick()` không tăng |
 | **4a. 14 đồ vật còn lại** ✅ | Chụp thành dữ liệu; tách phần vẽ theo giờ / ngẫu nhiên thành `ITEM_FX`; xoá `SPRITES`, `DECOR_DRAW`, `ARTS` | Ảnh mẫu 17 đồ vật + 19 phòng khớp; `tick()` không chậm đi |
 | **4b-1. Phòng học, Phòng ngủ** ✅ | Lớp tĩnh, bàn học, ánh sáng riêng của phòng ra module code `data/rooms/{study,bed,curtains}.ts` (mục 4b); hàm vẽ pixel ra `core/pixel.ts` | Ảnh mẫu khớp; `tick()` không chậm đi |
-| 4b-2. Sân vườn | Bầu trời, khung cảnh, mặt đất, `drawLightOut` ra `data/rooms/out.ts` theo cùng hợp đồng | Ảnh mẫu khớp |
+| **4b-2. Sân vườn** ✅ | Trời, khung cảnh, mặt đất, nhà gỗ, cây lớn, ánh sáng ra `data/rooms/out.ts` theo cùng hợp đồng; bỏ code chết không được gọi (`pine`, `drawRange`, `hillRock`/`rockBlock`, `drawRiverFront`/`RIVER`, `WF*`, `drawTwigs`) | Ảnh mẫu khớp; ảnh xem trước 5 khung cảnh khớp; `tick()` không chậm đi |
 | 4c. `audio` | Web Audio, bộ đệm âm thanh tổng hợp ra `systems/audio.ts` | Test âm thanh (UC.03) xanh |
 | 4d. `interaction` | Kéo thả, vùng bấm, khay, popover ra `systems/interaction.ts` | Test UC.02–UC.06 xanh |
 | 4e. `particles`, xoá legacy | Mưa, tuyết, lá, khói, bụi ra `systems/particles.ts`; `ITEM_FX` ra `systems/`; xoá `legacy/roomEngine.js` | Hook `__focuspace` giữ nguyên; toàn bộ test xanh |
-| **5. Nâng cấp hình** | Thay hình đồ vật (sau đó là phòng) bằng hình mới từ chatbot / công cụ khác theo mục 4: sửa `data/items/<mã>.ts`, xem ở `/dev/sprites`, cập nhật ảnh mẫu, ghi PRD là đổi hình. Đồ vật làm được ngay từ sau 4a; hình Phòng học, Phòng ngủ từ sau 4b-1 (sửa hàm theo mục 4b), Sân vườn sau 4b-2 | Người dùng duyệt hình; test xanh |
+| **5. Nâng cấp hình** | Thay hình đồ vật (sau đó là phòng) bằng hình mới từ chatbot / công cụ khác theo mục 4: sửa `data/items/<mã>.ts`, xem ở `/dev/sprites`, cập nhật ảnh mẫu, ghi PRD là đổi hình. Đồ vật làm được ngay từ sau 4a; hình 3 phòng từ sau 4b (sửa hàm theo mục 4b) | Người dùng duyệt hình; test xanh |
 
 ## 7. Số đo hiệu năng
 
@@ -170,6 +174,8 @@ Vòng lặp vẽ mỗi 100 ms, nên cả 3 phòng còn dư nhiều. Phòng học
 | Bước 4a, 05/12/2026 (đo cùng lúc với code Bước 3) | sau: tb 0,28–0,29 ms · trước: tb 0,63–0,64 ms | sau: tb 1,9–2,0 ms · trước: tb 1,9–2,3 ms | sau: tb 0,44 ms · trước: tb 0,43–0,51 ms |
 
 | Bước 4b-1, 05/12/2026 (đo cùng lúc với code Bước 4a) | sau: tb 0,29 ms · trước: tb 0,29 ms | sau: tb 1,95 ms · trước: tb 1,96 ms | sau: tb 0,42 ms · trước: tb 0,6 ms |
+
+| Bước 4b-2, 05/12/2026 (đo cùng lúc với code Bước 4b-1) | sau: tb 0,34 ms · trước: tb 0,30 ms | sau: tb 2,27 ms · trước: tb 2,35 ms | sau: tb 0,52 ms · trước: tb 0,48 ms |
 
 Bước 3 nhanh hơn rõ vì quạt sáng cửa sổ Phòng học (7 lớp gradient + `blur`) và ánh trăng Phòng ngủ (2 canvas có `blur`) trước đây vẽ lại mỗi nhịp, nay chỉ vẽ lại khi rèm hoặc trời đổi (`core/layerCache.ts`).
 
@@ -192,3 +198,4 @@ Bước 3 nhanh hơn rõ vì quạt sáng cửa sổ Phòng học (7 lớp gradi
 | 05/12/2026 | Xong Bước 3: `core/layerCache.ts` (bàn học, quạt sáng cửa sổ, ánh trăng — vẽ lại khi khoá đổi), `systems/lighting.ts` (nguồn sáng đồ vật từ `ItemArt.light`, thay `candleLight`); 2 ảnh mẫu nến + rèm nửa; Phòng học vẽ nhanh hơn khoảng 7–15 lần. |
 | 05/12/2026 | Bước 4 chia thành 4a–4e; thêm Bước 5 (nâng cấp hình). Xong Bước 4a: 14 đồ vật còn lại thành dữ liệu (`engine/data/items/`), phần vẽ theo giờ / ngẫu nhiên ở `ITEM_FX`; bảng trạng thái từng đồ vật ở mục 4; ảnh mẫu đủ 17 đồ vật. |
 | 05/12/2026 | Bước 4b chia thành 4b-1 (Phòng học, Phòng ngủ) và 4b-2 (Sân vườn). Xong 4b-1: hình phòng là module code `data/rooms/{study,bed,curtains}.ts` với hợp đồng hàm ở mục 4b (để đưa hình phòng mới dạng code vào), `core/pixel.ts`; unit test `curtains.test.ts`; ảnh mẫu khớp, hiệu năng như cũ. |
+| 05/12/2026 | Xong 4b-2: hình Sân vườn (5 khung cảnh, nhà gỗ, cây lớn, ánh sáng) là module `data/rooms/out.ts`, thêm vào bảng hợp đồng mục 4b; bỏ code chết không được gọi; ảnh mẫu và ảnh xem trước khung cảnh khớp, hiệu năng như cũ. Xong toàn bộ Bước 4b. |
