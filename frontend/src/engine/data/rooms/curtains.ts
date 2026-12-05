@@ -1,7 +1,9 @@
 /**
- * Hình học rèm cửa của hai phòng trong nhà (chép từ legacy/roomEngine.js). Rèm dùng chung cho lớp hoạt hoạ (vẽ rèm)
+ * Rèm cửa của hai phòng trong nhà: hình học và hàm vẽ (chép nguyên từ engine cũ). Rèm dùng chung cho lớp hoạt hoạ (vẽ rèm)
  * và lớp ánh sáng (ánh sáng cửa sổ chỉ lọt qua phần kính còn hở giữa hai tấm rèm).
  */
+import { R, type Ctx } from "../../core/pixel";
+
 export interface CurtainGeo {
   rod: [number, number, number];   // thanh treo: x đầu, x cuối, y
   x0: number; x1: number;          // mép trái tấm trái, mép phải tấm phải
@@ -25,4 +27,23 @@ export function curtainWidth(g: CurtainGeo, closed: number): number {
 export function glassGap(g: CurtainGeo, closed: number, gx: number, gw: number): { gl: number; gr: number; open: number } {
   const pw = curtainWidth(g, closed), gl = Math.max(gx, g.x0 + pw), gr = Math.min(gx + gw, g.x1 - pw);
   return { gl, gr, open: gr - gl };
+}
+
+function curtainPanel(c: Ctx, x: number, w: number, g: CurtainGeo): void {
+  for (let i = 0; i < w; i++) {
+    const k = (i + x) % 6;
+    R(c, x + i, g.top, 1, g.bottom - g.top + (i % 6 < 3 ? 0 : 1), k === 0 ? g.cols[0] : k === 3 ? g.cols[2] : g.cols[1]);
+  }
+  R(c, x, g.top, w, 1, g.cols[3]); R(c, x, g.top + 1, w, 1, g.cols[4]); R(c, x, g.bottom - 1, w, 1, g.cols[3]);
+}
+/** Vẽ thanh treo + hai tấm rèm (lớp hoạt hoạ); closed: 0 mở (gom về hai bên) · 0,5 che một phần · 1 đóng kín */
+export function drawCurtains(c: Ctx, closed: number, room: "study" | "bed"): void {
+  const g = CURTAIN_GEO[room], [r0, r1, ry] = g.rod;
+  R(c, r0, ry, r1 - r0, 2, "#c9a24a"); R(c, r0, ry, r1 - r0, 1, "#e0c070"); R(c, r0 - 2, ry - 1, 3, 4, "#c9a24a"); R(c, r1 - 1, ry - 1, 3, 4, "#c9a24a");
+  const pw = curtainWidth(g, closed);
+  curtainPanel(c, g.x0, pw, g); curtainPanel(c, g.x1 - pw, pw, g);
+  if (closed < 0.4) {
+    R(c, g.x0, g.tie, pw, 2, "#c9a24a"); R(c, g.x0, g.tie, pw, 1, "#e0c070");
+    R(c, g.x1 - pw, g.tie, pw, 2, "#c9a24a"); R(c, g.x1 - pw, g.tie, pw, 1, "#e0c070");
+  }
 }

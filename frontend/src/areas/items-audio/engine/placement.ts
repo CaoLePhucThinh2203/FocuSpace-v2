@@ -1,6 +1,6 @@
 /**
  * H4 — Tuấn Hưng · Quy tắc đặt đồ (UC.04, BR-03→06, FR-ITEM-04, 05, 08).
- * Hàm thuần, không đụng DOM — roomEngine.js (khối KHUNG PHÒNG, phần "Đồ vật di động") gọi lại.
+ * Hàm thuần, không đụng DOM — engine/systems/interaction.ts (đồ vật di động) gọi lại.
  * Hằng số chép nguyên từ engine (ROOMCFG.surfaces/shelves, clampPos); hệ toạ độ logic 320×180.
  */
 import { BED_CODES, MAX_ITEMS_PER_ROOM, ROOM_H, ROOM_W, STUDY_CODES, clamp, type RoomId } from "@focuspace/shared";

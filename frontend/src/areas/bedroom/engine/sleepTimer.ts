@@ -1,6 +1,6 @@
 /**
  * L3 — Tuấn Lộc · Hẹn giờ ngủ (UC.06, BR-02, FR-TIME-03).
- * Hàm thuần, không đụng DOM hay Web Audio — roomEngine.js (khối POMODORO + HẸN GIỜ NGỦ) gọi lại rồi tự áp âm lượng, vẽ ô header.
+ * Hàm thuần, không đụng DOM hay Web Audio — engine/ui/sleep.ts gọi lại rồi tự áp âm lượng, vẽ ô header.
  * Chọn mức xong chờ bấm Bắt đầu; tính theo thời điểm kết thúc nên không trôi khi tab ẩn; 2 phút cuối âm tổng giảm dần về 0.
  */
 export const SLEEP_OPTIONS = [0, 15, 30, 60] as const;   // phút; 0 = Tắt

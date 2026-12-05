@@ -1,5 +1,5 @@
 /**
- * Tiếng tích tắc của đồng hồ Pomodoro (AC-05.6). Hàm thuần, không đụng DOM — engine Căn phòng (roomEngine.js) gọi lại.
+ * Tiếng tích tắc của đồng hồ Pomodoro (AC-05.6). Hàm thuần, không đụng DOM — engine/ui/pomodoro.ts gọi lại.
  */
 
 /** Tiếng tích tắc chỉ kêu khi đồng hồ đang chạy và số giây hiển thị vừa giảm (AC-05.6). */

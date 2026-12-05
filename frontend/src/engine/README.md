@@ -1,0 +1,52 @@
+# Engine Căn phòng
+
+Engine vẽ canvas, âm thanh Web Audio, đồ vật, khay, popover, Pomodoro, hẹn giờ ngủ của trang `/room` (`frontend/src/areas/study/pages/Room.tsx` gọi `startRoomEngine()` trong `core/roomEngine.ts`). Bản đầu là phần `<script>` của `prototype/web/room.html`; Bước 0–4 của `docs/ENGINE-REFACTOR.md` tách thành các module TypeScript dưới đây mà **không đổi hình, âm thanh, hành vi** (ảnh mẫu khớp từng pixel). `prototype/FocuSpace-Semi-Sandbox.html` chỉ dùng để đối chiếu hình, màu.
+
+Engine không import React. Quy tắc nghiệp vụ (BR/AC) là **hàm thuần** có unit test ở `shared/` và `frontend/src/areas/<khu-vực>/engine/`; engine import và gọi lại.
+
+## Cấu trúc
+
+| Thư mục / file | Nội dung | Chủ khu vực |
+|---|---|---|
+| `core/roomEngine.ts` | Điều phối: cấu hình phòng (`ROOMCFG`), vòng lặp 10 FPS (`tick`), dựng / dọn phòng, hook kiểm thử | Thịnh |
+| `core/engine.ts` | Kiểu `Engine`: ngữ cảnh dùng chung, các hệ thống gọi nhau qua đây | Thịnh |
+| `core/config.ts`, `core/state.ts` | Hằng số phòng, danh mục đồ vật của engine, Spatial Audio; đọc / chuyển bản lưu LocalStorage `focuspace.room.v4` | Thịnh |
+| `core/viewport.ts` | Xoay trang trên điện thoại dựng dọc, toạ độ con trỏ, `$`, `fmt` | Thịnh |
+| `core/pixel.ts`, `core/pixelRenderer.ts`, `core/layerCache.ts` | Hàm vẽ pixel; vẽ dữ liệu hình đồ vật; canvas phụ cho lớp tĩnh | Thịnh |
+| `data/items/*.ts` | Hình 17 đồ vật (dữ liệu pixel, mục 4 của ENGINE-REFACTOR) | Hưng |
+| `data/rooms/study.ts`, `studyAnim.ts`, `character.ts` | Phòng học: lớp tĩnh, bàn, ánh sáng; cửa sổ theo thời tiết, lửa lò sưởi; nhân vật đọc sách | Thịnh |
+| `data/rooms/bed.ts`, `bedAnim.ts` | Phòng ngủ: lớp tĩnh, ánh sáng; bầu trời đêm, dây đèn, người ngủ, đèn ngủ, đồng hồ treo tường | Lộc |
+| `data/rooms/out.ts`, `outAnim.ts` | Sân vườn: trời, khung cảnh, nhà, cây, ánh sáng; mây, xe, sóng, chim, xích đu | Nhiên |
+| `data/rooms/curtains.ts` | Rèm hai phòng trong nhà (hình học có test + hàm vẽ) | Thịnh |
+| `systems/particles.ts` | Mưa, giọt nước trên kính, sao, tuyết, lá rơi, khói | Thịnh |
+| `systems/sprites.ts` | Vẽ đồ vật lên canvas riêng; `ITEM_FX` (nhiễu Tivi, số đồng hồ, cánh quạt, đĩa than) | Hưng |
+| `systems/lighting.ts` | Nguồn sáng đồ vật cho lớp ánh sáng | Hưng |
+| `systems/audio/` | `graph.ts` (AudioContext, `Emitter`), `synth.ts` (âm tổng hợp), `lofi.ts` (nhạc Lo-fi), `sounds.ts` (bộ đệm dựng khi cần, nguồn âm cố định, âm đồ vật, mèo rù rù) | Hưng (âm Phòng ngủ: Lộc, âm khung cảnh: Nhiên) |
+| `systems/interaction.ts` | Tỷ lệ hiển thị, vùng bấm cố định, thêm / đặt / xoá / kéo thả đồ, bấm mèo | Hưng |
+| `ui/tray.ts`, `ui/popover.ts` | Thanh công cụ, khay đồ vật, bảng âm lượng, khay Khung cảnh; popover | Hưng |
+| `ui/pomodoro.ts` | Pomodoro theo vòng, bảng Nhịp học | Thịnh |
+| `ui/sleep.ts` | Hẹn giờ ngủ | Lộc |
+| `ui/roomNav.ts` | Chuyển phòng, mũi tên / cửa, đổi khung cảnh | Thịnh |
+| `tools/capture.ts` | Chụp hàm vẽ cũ thành dữ liệu đồ vật (Bước 2) | Thịnh |
+
+## Hàm thuần (quy tắc nghiệp vụ)
+
+| Module | Engine gọi ở | Quy tắc | Người |
+|---|---|---|---|
+| `shared/src/spatial.ts`, `catalog.ts`, `scenes.ts`, `roomState.ts`, `migrate.ts` | cùng công thức / định dạng với `core/config.ts`, `core/state.ts` (server, đồng bộ `/room-state`) | BR-06, BR-07, BR-12 | Hưng, Nhiên, Thịnh, Lộc |
+| `areas/study/engine/pomodoro.ts` | `ui/pomodoro.ts` | BR-01, AC-05.3–05.7 | Thịnh |
+| `areas/study/engine/rooms.ts` | `ui/roomNav.ts` (`NAVS`, `switchRoom`) | FR-NAV-01→03, AC-01.2, AC-05.8 | Thịnh |
+| `areas/bedroom/engine/sleepTimer.ts` | `ui/sleep.ts` | BR-02, FR-TIME-03 | Lộc |
+| `areas/items-audio/engine/placement.ts` | `systems/interaction.ts` (`clampPos`, `addItem`), `ROOMCFG.surfaces/shelves` | BR-03→06, AC-04.2, AC-04.4 | Hưng |
+| `areas/items-audio/engine/catPurr.ts`, `catPose.ts` | `systems/audio/sounds.ts`, `systems/sprites.ts` | PRD v5.18 | Hưng |
+| `lib/time.ts` | `ui/pomodoro.ts` (tiếng tích tắc) | AC-05.6 | Thịnh |
+
+Thêm quy tắc mới: viết hàm thuần trong thư mục khu vực, test trước, rồi gọi từ engine. File chung (`core/`, `systems/`, `ui/`) sửa qua PR gán Thịnh duyệt.
+
+## Đổi hình
+
+Theo `docs/ENGINE-REFACTOR.md` mục 4 (đồ vật), 4b (phòng) và Bước 5: thay thân hàm vẽ / dữ liệu, giữ tên hàm và tham số, cập nhật ảnh mẫu.
+
+## Hook kiểm thử
+
+`core/roomEngine.ts` gắn `window.__focuspace` (state, ROOM, sleep, pomo, switchRoom, renderFrames, paintItem…) để test E2E đọc trạng thái và vẽ tất định; kiểu khai báo ở `frontend/e2e/focuspaceHook.ts`. Engine báo thông điệp ngắn cho người dùng bằng sự kiện `focuspace:notice` (ví dụ "Phòng đã đầy…"), `Room.tsx` hiện ở ô `role="status"`.

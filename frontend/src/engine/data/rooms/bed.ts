@@ -5,7 +5,7 @@ import { type LightSpot, paintSpots } from "../../systems/lighting";
 import { CURTAIN_GEO, glassGap } from "./curtains";
 
 /**
- * Hình Phòng ngủ (docs/ENGINE-REFACTOR.md, Bước 4b): lớp tĩnh và lớp ánh sáng. Chép nguyên từ legacy/roomEngine.js,
+ * Hình Phòng ngủ (docs/ENGINE-REFACTOR.md, Bước 4b): lớp tĩnh và lớp ánh sáng. Chép nguyên từ engine cũ (roomEngine.js, đã xoá ở Bước 4e),
  * chỉ đổi trạng thái phòng thành tham số. Bảng màu: #130E26 · #1F173B · #F7D070.
  */
 export const BW = { gx: 130, gy: 18, gw: 60, gh: 50 };   // kính cửa sổ phòng ngủ

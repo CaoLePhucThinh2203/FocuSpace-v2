@@ -11,9 +11,9 @@
 - `engine/rooms.ts` — bảng mũi tên/cửa nhà, quy tắc chuyển phòng (T7, có test)
 - `engine/pomodoro.ts` — chu kỳ Pomodoro theo vòng, 4 nhịp học (T7, có test)
 
-## Phần trong `frontend/src/engine/legacy/roomEngine.js` (PA B)
+## Phần trong engine Căn phòng (`frontend/src/engine/`)
 
-Vẽ Phòng học (PIXEL HELPERS, LỚP TĨNH, LỚP HOẠT HỌA), cấu hình PHÒNG, giao diện Pomodoro, CHUYỂN PHÒNG, KHỞI ĐỘNG giữ trong engine; quy tắc mới viết thành hàm thuần ở `engine/` kèm test rồi gọi từ engine. Chi tiết: `frontend/src/engine/legacy/README.md`.
+Vẽ Phòng học: `data/rooms/study.ts`, `studyAnim.ts`, `character.ts`, `curtains.ts`; cấu hình phòng, vòng lặp, khởi động: `core/roomEngine.ts`; giao diện Pomodoro: `ui/pomodoro.ts`; chuyển phòng: `ui/roomNav.ts`. Quy tắc mới viết thành hàm thuần ở `engine/` kèm test rồi gọi từ engine. Chi tiết: `frontend/src/engine/README.md`.
 
 ## Backend tương ứng
 

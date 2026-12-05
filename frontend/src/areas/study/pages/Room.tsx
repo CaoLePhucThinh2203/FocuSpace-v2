@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import roomCss from "../engine/room.css?inline";
 import { ROOM_MARKUP } from "../engine/markup";
-import { startRoomEngine } from "../../../engine/legacy/roomEngine";
+import { startRoomEngine } from "../../../engine/core/roomEngine";
 import { Logo, SiteNav } from "../components/SiteNav";
 import { pullBeforeStart, resolveMerge, startAutoPush, type MergeChoice } from "../roomSync";
 import { useTitle } from "../../../lib/useTitle";

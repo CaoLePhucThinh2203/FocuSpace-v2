@@ -1,6 +1,6 @@
 /**
  * Chu kỳ Pomodoro (AC-05.3, AC-05.5, AC-05.7): Focus → nghỉ ngắn, lặp lại; đủ n phiên Focus thì nghỉ dài rồi bắt đầu vòng mới.
- * Hàm thuần, không đụng DOM — engine Căn phòng (roomEngine.js) gọi lại.
+ * Hàm thuần, không đụng DOM — engine/ui/pomodoro.ts gọi lại.
  */
 export type Phase = "focus" | "short" | "long";
 export type RhythmId = "classic" | "deep" | "light" | "custom";

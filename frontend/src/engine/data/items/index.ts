@@ -19,7 +19,7 @@ import { vinyl } from "./vinyl";
 
 /**
  * Hình 17 đồ vật (docs/ENGINE-REFACTOR.md mục 4). Phần đổi theo giờ / ngẫu nhiên (nhiễu Tivi, cánh quạt, chấm sáng
- * đĩa than, chữ số đồng hồ) vẽ bằng code ở ITEM_FX trong legacy/roomEngine.js, đè lên khung hình.
+ * đĩa than, chữ số đồng hồ) vẽ bằng code ở ITEM_FX trong engine/systems/sprites.ts, đè lên khung hình.
  */
 export const ITEM_ART: Record<string, ItemArt> = {
   bigplant, books, cactus, candle, cat, catbed, clock, cup, diffuser, fan, frame, lamp, musicbox, plant, radio, tv, vinyl,

@@ -1,6 +1,6 @@
 /**
  * T7 — Phúc Thịnh · Chuyển ba không gian (UC.01, FR-NAV-01→03).
- * Hàm thuần, không đụng DOM — roomEngine.js (khối CHUYỂN PHÒNG) gọi lại; phần mờ màn hình, cross-fade âm vẫn ở engine.
+ * Hàm thuần, không đụng DOM — engine/ui/roomNav.ts gọi lại; phần mờ màn hình, cross-fade âm vẫn ở engine.
  */
 import type { RoomId } from "@focuspace/shared";
 

@@ -7,9 +7,9 @@
 - `pages/Stats.tsx` — trang Thống kê (L13)
 - `engine/sleepTimer.ts` — Hẹn giờ ngủ Tắt/15/30/60 phút, Bắt đầu/Tạm dừng, giảm dần 2 phút cuối (L3, có test)
 
-## Phần trong `frontend/src/engine/legacy/roomEngine.js` (PA B)
+## Phần trong engine Căn phòng (`frontend/src/engine/`)
 
-PHÒNG NGỦ (vẽ, âm phòng ngủ) và giao diện Hẹn giờ ngủ (ô header, bảng chọn) giữ trong engine; quy tắc mới viết thành hàm thuần ở `engine/` kèm test rồi gọi từ engine. Chi tiết: `frontend/src/engine/legacy/README.md`.
+Hình Phòng ngủ: `data/rooms/bed.ts` (lớp tĩnh, ánh sáng), `data/rooms/bedAnim.ts` (bầu trời đêm, dây đèn, người ngủ, đèn ngủ, đồng hồ treo tường); âm Phòng ngủ: `systems/audio/synth.ts`, `sounds.ts`; giao diện Hẹn giờ ngủ (ô header, bảng chọn): `ui/sleep.ts`. Quy tắc mới viết thành hàm thuần ở `engine/` kèm test rồi gọi từ engine. Chi tiết: `frontend/src/engine/README.md`.
 
 ## Backend tương ứng
 

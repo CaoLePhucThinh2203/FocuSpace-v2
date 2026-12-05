@@ -6,7 +6,7 @@ import { CURTAIN_GEO, glassGap } from "./curtains";
 
 /**
  * Hình Phòng học (docs/ENGINE-REFACTOR.md, Bước 4b): lớp tĩnh, bàn học, lớp ánh sáng. Chép nguyên từ
- * legacy/roomEngine.js, chỉ đổi trạng thái phòng thành tham số. Thay hình phòng (Bước 5) = viết lại các hàm này,
+ * engine cũ (roomEngine.js, đã xoá ở Bước 4e), chỉ đổi trạng thái phòng thành tham số. Thay hình phòng (Bước 5) = viết lại các hàm này,
  * giữ chữ ký và toạ độ các vùng mà engine dùng (khung cửa sổ, lò sưởi, mặt bàn — xem mục 4a của tài liệu).
  */
 export type FireSide = "left" | "right";

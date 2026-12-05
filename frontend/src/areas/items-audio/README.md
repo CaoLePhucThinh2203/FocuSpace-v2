@@ -8,9 +8,9 @@
 - Số đo Lighthouse `/room` trước/sau và nhật ký tối ưu (H12): `docs/lighthouse/README.md`
 - Danh mục 17 đồ vật và công thức âm thanh không gian nằm ở `shared/src/catalog.ts`, `shared/src/spatial.ts` (H3, H5)
 
-## Phần trong `frontend/src/engine/legacy/roomEngine.js` (PA B)
+## Phần trong engine Căn phòng (`frontend/src/engine/`)
 
-AUDIO ENGINE, ĐỊNH TUYẾN ÂM THANH THEO PHÒNG, SPRITES ĐỒ VẬT, thanh công cụ + khay, kéo thả, POPOVER (đồ vật, bảng âm lượng) giữ trong engine; quy tắc mới viết thành hàm thuần ở `engine/` kèm test rồi gọi từ engine. Chi tiết: `frontend/src/engine/legacy/README.md`.
+Âm thanh: `systems/audio/` (đồ thị Web Audio, âm tổng hợp, Lo-fi, định tuyến theo phòng); hình đồ vật: `data/items/`, `systems/sprites.ts`; kéo thả: `systems/interaction.ts`; thanh công cụ + khay, bảng âm lượng: `ui/tray.ts`; popover: `ui/popover.ts`. Quy tắc mới viết thành hàm thuần ở `engine/` kèm test rồi gọi từ engine. Chi tiết: `frontend/src/engine/README.md`.
 
 ## Backend tương ứng
 

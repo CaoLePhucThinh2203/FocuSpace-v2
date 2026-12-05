@@ -1,5 +1,5 @@
 /**
- * Hàm vẽ pixel dùng chung cho engine và hình phòng (chép nguyên từ legacy/roomEngine.js, khối "PIXEL HELPERS").
+ * Hàm vẽ pixel dùng chung cho engine và hình phòng (chép nguyên từ engine cũ (roomEngine.js, đã xoá ở Bước 4e), khối "PIXEL HELPERS").
  * Toạ độ theo pixel logic của phòng 320×180; mọi hình khối đều thẳng hàng với lưới pixel.
  */
 export type Ctx = CanvasRenderingContext2D;

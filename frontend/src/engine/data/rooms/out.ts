@@ -1,5 +1,5 @@
 /**
- * Hình Sân vườn (chép nguyên từ legacy/roomEngine.js, khối "SÂN VƯỜN"; Bước 4b-2). Hợp đồng hàm: docs/ENGINE-REFACTOR.md mục 4b.
+ * Hình Sân vườn (chép nguyên từ engine cũ (roomEngine.js, đã xoá ở Bước 4e), khối "SÂN VƯỜN"; Bước 4b-2). Hợp đồng hàm: docs/ENGINE-REFACTOR.md mục 4b.
  * - drawOutStatic: trời + khung cảnh phía sau + mặt đất (lớp tĩnh, vẽ lại khi đổi cảnh)
  * - drawOutForeground: nhà gỗ + cây lớn + vật tiền cảnh (engine vẽ vào fgCache)
  * - drawOutLight: lớp ánh sáng 160×90 mỗi nhịp
