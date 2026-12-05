@@ -4,6 +4,8 @@ Phòng học ảo phong cách pixel, có nhạc Lo-fi và âm thanh theo vị tr
 
 FocuSpace v2 là bản **phát triển tiếp** từ đồ án cuối kỳ môn Web Design and Development (CSB25022) của Nhóm 2. Bản nộp bài được giữ nguyên ở repo [CaoLePhucThinh2203/FocuSpace](https://github.com/CaoLePhucThinh2203/FocuSpace) (commit `1031506`, 29/11/2026); báo cáo đồ án lưu tại [`docs/bao-cao-do-an.md`](docs/bao-cao-do-an.md).
 
+**Bản chạy thử:** https://focu-space-v2.vercel.app (backend dùng gói miễn phí của Render, lần mở đầu sau một thời gian không dùng có thể chờ khoảng một phút).
+
 | | |
 |:---:|:---:|
 | <img src="docs/images/screenshots/trang-chu.jpg" alt="Trang chủ" width="400"><br>Trang chủ | <img src="docs/images/screenshots/can-phong-hoc.jpg" alt="Phòng học" width="400"><br>Căn phòng – Phòng học |
@@ -72,6 +74,6 @@ FocuSpace bắt đầu là đồ án của **Nhóm 2**, VNUK, học kỳ 1 năm 
 | Trương Đình Nhiên | Sân vườn và 5 khung cảnh; API khung cảnh, telemetry; Google Analytics, Sentry |
 | Đậu Tuấn Lộc | Phòng ngủ, Hẹn giờ ngủ; đăng ký, đăng nhập, thống kê; E2E responsive |
 
-FocuSpace v2 do Cao Lê Phúc Thịnh phát triển tiếp.
+FocuSpace v2 do **Cao Lê Phúc Thịnh** phát triển một mình (từ 05/12/2026). Liên hệ: caolephucthinh2203@gmail.com.
 
 Phông chữ Be Vietnam Pro (SIL Open Font License) được lưu trong `frontend/public/fonts/`.
