@@ -5,6 +5,7 @@ import { test } from "@playwright/test";
 import { openRoom } from "./engineHarness";
 import type { HookWindow } from "./focuspaceHook";
 import { artSource, captureArt, type Shots } from "../src/engine/tools/capture";
+import type { ItemArt } from "../src/engine/data/types";
 
 /**
  * Công cụ chuyển đồ vật sang dữ liệu hình (docs/ENGINE-REFACTOR.md, Bước 2): vẽ từng trạng thái bằng hàm vẽ đang có
@@ -12,10 +13,13 @@ import { artSource, captureArt, type Shots } from "../src/engine/tools/capture";
  * Chỉ chạy khi đặt CAPTURE:  $env:CAPTURE="candle,books"; npx playwright test e2e/capture-items.spec.ts --project=desktop
  * Mỗi đồ vật khai báo các trạng thái cần chụp: số nhịp mỗi khung (ticks) và nhịp f + dữ liệu để vẽ từng khung.
  */
-type Recipe = { variants?: Record<string, Record<string, unknown>>; states: Record<string, { ticks: number; shots: { f: number; data?: Record<string, unknown> }[] }> };
+type Recipe = { extra?: Pick<ItemArt, "light">; variants?: Record<string, Record<string, unknown>>; states: Record<string, { ticks: number; shots: { f: number; data?: Record<string, unknown> }[] }> };
 
 const RECIPES: Record<string, Recipe> = {
-  candle: { states: { lit: { ticks: 2, shots: [{ f: 0 }, { f: 2 }] } } },
+  candle: {
+    states: { lit: { ticks: 2, shots: [{ f: 0 }, { f: 2 }] } },
+    extra: { light: { x: 3, y: 1, hole: { r: 14, a: 0.85 }, glow: { r: 11, rgb: "255,170,80", a: 0.24 }, flicker: true } },   // phần không chụp được: ghép thêm vào file
+  },
   books: { states: { default: { ticks: 0, shots: [{ f: 0 }] } } },
   cat: {   // dáng mèo: areas/items-audio/engine/catPose.ts; mỗi dáng 2 khung thở (12 nhịp/khung); biến thể = màu lông
     variants: { "0": { coat: 0 }, "1": { coat: 1 }, "2": { coat: 2 } },
@@ -46,7 +50,7 @@ test("chụp đồ vật thành dữ liệu hình", async ({ page }) => {
         shots[v][name] = { ticks: st.ticks, frames };
       }
     }
-    const art = captureArt(type, shots);
+    const art: ItemArt = { ...captureArt(type, shots), ...r.extra };
     const file = fileURLToPath(new URL(`../src/engine/data/items/${type}.ts`, import.meta.url));
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file,artSource(art, `Hình "${type}" chụp từ hàm vẽ cũ bằng e2e/capture-items.spec.ts. Sửa hình: sửa các hàng ký tự (1 ký tự = 1 pixel) hoặc bảng màu.`));

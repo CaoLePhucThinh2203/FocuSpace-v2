@@ -47,5 +47,19 @@ export const candle: ItemArt = {
         ]
       ]
     }
+  },
+  "light": {
+    "x": 3,
+    "y": 1,
+    "hole": {
+      "r": 14,
+      "a": 0.85
+    },
+    "glow": {
+      "r": 11,
+      "rgb": "255,170,80",
+      "a": 0.24
+    },
+    "flicker": true
   }
 };

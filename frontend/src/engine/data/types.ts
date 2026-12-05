@@ -13,6 +13,22 @@ export interface ArtState {
   frames: string[][];
 }
 
+/**
+ * Nguồn sáng của đồ vật trên lớp ánh sáng 160×90 (systems/lighting.ts): đục một lỗ tròn trong bóng tối của phòng
+ * rồi phủ một quầng màu. Đồ có ánh sáng khai báo ở đây, không vẽ quầng sáng vào khung hình.
+ */
+export interface ItemLight {
+  /** Tâm nguồn sáng, pixel logic tính từ góc trên trái của đồ vật. */
+  x: number;
+  y: number;
+  /** Lỗ trong bóng tối: bán kính (pixel lớp sáng = 2 pixel logic) và độ đục ở tâm (0–1). */
+  hole: { r: number; a: number };
+  /** Quầng màu: bán kính, màu "r,g,b", độ đậm ở tâm (0–1). */
+  glow: { r: number; rgb: string; a: number };
+  /** Chập chờn: nhân bán kính và độ đậm quầng với hệ số ngẫu nhiên 0,9–1 mỗi nhịp (lửa, nến). */
+  flicker?: boolean;
+}
+
 export interface ItemArt {
   type: string;            // trùng `code` trong shared/src/catalog.ts
   palette: Palette;
@@ -20,4 +36,5 @@ export interface ItemArt {
   variants?: Record<string, Palette>;
   /** Trạng thái đầu tiên là trạng thái mặc định. */
   states: Record<string, ArtState>;
+  light?: ItemLight;
 }
