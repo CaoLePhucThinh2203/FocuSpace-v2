@@ -2,35 +2,38 @@
 import type { ItemArt } from "../types";
 
 export const clock: ItemArt = {
-  "type": "clock",
-  "palette": {
+  type: "clock",
+  palette: {
     ".": null,
-    "a": "#d77a52",
-    "b": "#b5532f",
-    "c": "#3a170c",
-    "d": "#16241b",
-    "e": "#7d351d",
-    "f": "#4a2c18"
+    "a": "#f2d58a",
+    "b": "#d9a452",
+    "c": "#c4895d",
+    "d": "#b85d43",
+    "e": "#966144",
+    "f": "#6b4031",
+    "g": "#422823",
+    "h": "#231718",
+    "i": "#141224",
   },
-  "states": {
-    "default": {
-      "ticks": 0,
-      "frames": [
+  states: {
+    default: {
+      ticks: 0,
+      frames: [
         [
-          "........................",
-          "aaaaaaaaaaaaaaaaaaaaaaaa",
-          "bbccccccccccccccccccccbb",
-          "bbcddddddddddddddddddcbb",
-          "bbcddddddddddddddddddcbb",
-          "bbcddddddddddddddddddcbb",
-          "bbcddddddddddddddddddcbb",
-          "bbcddddddddddddddddddcbb",
-          "bbccccccccccccccccccccbb",
-          "bbbbbbbbbbbbbbbbbbbbbbbb",
-          "eeeeeeeeeeeeeeeeeeeeeeee",
-          "..fff..............fff.."
-        ]
-      ]
-    }
-  }
+          "....abbb........bb......",
+          ".cccccccccccccccccccccc.",
+          "cdhhhhhhhhhhhhhhhhhhhhdf",
+          "dehiiiiiiiiiiiiiiiiiihef",
+          "dehiiiiiiiiiiiiiiiiiihef",
+          "dehiiiiiiiiiiiiiiiiiihef",
+          "dehiiiiiiiiiiiiiiiiiihef",
+          "dehiiiiiiiiiiiiiiiiiihef",
+          "deggggggggggggggggggggef",
+          "deeeeeeeeeeeeeeeeeeeeeef",
+          ".ffffffffffffffffffffff.",
+          "..hhh..............hhh..",
+        ],
+      ],
+    },
+  },
 };

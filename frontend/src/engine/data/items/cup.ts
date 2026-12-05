@@ -2,52 +2,56 @@
 import type { ItemArt } from "../types";
 
 export const cup: ItemArt = {
-  "type": "cup",
-  "palette": {
+  type: "cup",
+  palette: {
     ".": null,
-    "a": "#ffffff61",
-    "b": "#ffffff47",
-    "c": "#4a2814",
-    "d": "#d8cdb4",
-    "e": "#b9ad92"
+    "a": "#fff4d678",
+    "b": "#fff4d644",
+    "c": "#fff4d6",
+    "d": "#e8d8be",
+    "e": "#b8a48c",
+    "f": "#966144",
+    "g": "#6b4031",
+    "h": "#422823",
+    "i": "#857363",
   },
-  "states": {
-    "default": {
-      "ticks": 8,
-      "frames": [
+  states: {
+    default: {
+      ticks: 8,
+      frames: [
         [
+          "....b.......",
           "....a.......",
-          "....a.......",
-          "............",
+          "...a...b....",
+          "....b..a....",
+          "......a.....",
           "......b.....",
-          "......b.....",
-          "............",
-          "............",
-          "..ccccccc...",
-          "..ddddddddd.",
-          "..ddddddd.d.",
-          "..ddddddd.d.",
-          "..ddddddddd.",
-          "..eeeeeee...",
-          "eeeeeeeeeeee"
+          "..cddddde...",
+          "..dhggffd...",
+          "..ccddddeee.",
+          "..dcdddde.d.",
+          "..dcdddeeee.",
+          "...cddde....",
+          "cddeeeeiiie.",
+          ".eeeiiiiii..",
         ],
         [
-          ".....a......",
-          ".....a......",
-          "............",
+          "...b........",
+          "....a..b....",
+          "....a.a.....",
+          "...b..a.....",
           ".....b......",
-          ".....b......",
           "............",
-          "............",
-          "..ccccccc...",
-          "..ddddddddd.",
-          "..ddddddd.d.",
-          "..ddddddd.d.",
-          "..ddddddddd.",
-          "..eeeeeee...",
-          "eeeeeeeeeeee"
-        ]
-      ]
-    }
-  }
+          "..cddddde...",
+          "..dhggffd...",
+          "..ccddddeee.",
+          "..dcdddde.d.",
+          "..dcdddeeee.",
+          "...cddde....",
+          "cddeeeeiiie.",
+          ".eeeiiiiii..",
+        ],
+      ],
+    },
+  },
 };

@@ -2,36 +2,41 @@
 import type { ItemArt } from "../types";
 
 export const cactus: ItemArt = {
-  "type": "cactus",
-  "palette": {
+  type: "cactus",
+  palette: {
     ".": null,
-    "a": "#e8968a",
-    "b": "#5f9a5a",
-    "c": "#7fbf78",
-    "d": "#c4714a",
-    "e": "#b0603a"
+    "a": "#f2b5a8",
+    "b": "#e68c7c",
+    "c": "#8cc26e",
+    "d": "#52945c",
+    "e": "#2f634d",
+    "f": "#1e3b38",
+    "g": "#c4895d",
+    "h": "#b85d43",
+    "i": "#7d382a",
+    "j": "#422823",
   },
-  "states": {
-    "default": {
-      "ticks": 0,
-      "frames": [
+  states: {
+    default: {
+      ticks: 0,
+      frames: [
         [
-          "....aa....",
-          "...bbbb...",
-          "...bcbb...",
-          ".b.bcbb...",
-          ".bbbcbb.b.",
-          "...bcbbbb.",
-          "...bcbb...",
-          "...bcbb...",
-          "...bbbb...",
-          ".dddddddd.",
-          ".eeeeeeee.",
-          ".eeeeeeee.",
-          ".eeeeeeee.",
-          ".eeeeeeee."
-        ]
-      ]
-    }
-  }
+          "....ab....",
+          "...cdde...",
+          "...cdde...",
+          ".c.cdde...",
+          ".dcdde..d.",
+          ".eedde.de.",
+          "...cddeee.",
+          "...cdde...",
+          "...dfef...",
+          ".ggghhhii.",
+          "..ijjjji..",
+          "..ghhhii..",
+          "..ghhiii..",
+          "...ijji...",
+        ],
+      ],
+    },
+  },
 };
