@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTitle } from "../../../lib/useTitle";
 import { DEFAULT_CHARACTER } from "../../../engine/data/characters/defaultCharacter";
-import { CHARACTER_PARTS, PART_NAMES, bedOffset, partGuides, roomGuides, type CharacterPart, type CharacterSet } from "../../../engine/data/characters/layout";
+import { BED_LENGTHS, CHARACTER_PARTS, PART_NAMES, bedLengthOf, bedOffset, partGuides, roomGuides, type BedLength, type CharacterPart, type CharacterSet } from "../../../engine/data/characters/layout";
 import type { ItemArt } from "../../../engine/data/types";
 import { PixelEditor, type PixelEntry, type RoomView } from "../components/PixelEditor";
 import {
@@ -39,6 +39,7 @@ const roomView = (entry: PixelEntry): RoomView | null => entry.key !== "bed" ? n
 export default function Studio() {
   useTitle("Xưởng vẽ — FocuSpace", "Tự vẽ nhân vật của bạn từng pixel rồi dùng cho căn phòng FocuSpace.");
   const [saved, setSaved] = useState<CharacterSet>(() => loadCharacter(localStorage));
+  const [len, setLen] = useState<BedLength>(() => bedLengthOf(saved));   // độ dài thân trên giường đang chọn (PRD v6.8)
   const [msg, setMsg] = useState<{ text: string; room?: boolean } | null>(null);
   const [codeErrors, setCodeErrors] = useState<string[]>([]);
   const [code, setCode] = useState("");
@@ -61,8 +62,8 @@ export default function Studio() {
       <PixelEditor entries={entries} draftKey="focuspace.studio.draft" pickerLabel="Hình nhân vật" stateLabels={STATE_LABELS}
         validate={validate} maxColors={MAX_CHARACTER_COLORS} guides={guides} roomView={roomView}>
         {({ artOf, setArtOf, resetAll }) => {
-          const current = (): CharacterSet => Object.fromEntries(PART_NAMES.map((p) => [p, artOf(p)])) as CharacterSet;
-          const set = current();
+          const parts = Object.fromEntries(PART_NAMES.map((p) => [p, artOf(p)])) as Record<CharacterPart, ItemArt>;
+          const set: CharacterSet = len === "long" ? parts : { ...parts, bedLength: len };   // Dài là mặc định, không ghi
           const errors = validateCharacter(set);
           const changed = JSON.stringify(set) !== JSON.stringify(saved);
           function apply() {
@@ -80,6 +81,7 @@ export default function Studio() {
             if ("errors" in r) { setCodeErrors(r.errors); setMsg(null); return; }
             setCodeErrors([]);
             PART_NAMES.forEach((p) => setArtOf(p, r.character[p]));
+            setLen(bedLengthOf(r.character));
             setCode("");
             setMsg({ text: 'Đã nhập code. Bấm "Dùng cho phòng của tôi" để đưa vào phòng.' });
           }
@@ -89,10 +91,17 @@ export default function Studio() {
                 Căn phòng đang dùng: <b>{isDefaultCharacter(saved) ? "nhân vật mặc định" : "nhân vật của bạn"}</b>
                 {changed && <span className="text-muted"> · bản đang vẽ có thay đổi chưa đưa vào phòng</span>}
               </p>
+              <div role="group" aria-label="Độ dài thân trên giường" className="flex flex-wrap items-center gap-2">
+                <span className="text-muted">Độ dài thân trên giường (Phòng ngủ):</span>
+                {(Object.keys(BED_LENGTHS) as BedLength[]).map((l) => (
+                  <button key={l} type="button" aria-pressed={l === len} onClick={() => setLen(l)}
+                    className={`${btn} ${l === len ? "border-amber bg-amber text-[#2a1606]" : ""}`}>{BED_LENGTHS[l].label}</button>
+                ))}
+              </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" className={`${btn} border-amber`} disabled={errors.length > 0 || !changed} onClick={apply}>Dùng cho phòng của tôi</button>
-                <button type="button" className={btn} disabled={!changed} onClick={() => { resetAll(); setMsg(null); }}>Bỏ thay đổi</button>
-                <button type="button" className={btn} onClick={() => { PART_NAMES.forEach((p) => setArtOf(p, DEFAULT_CHARACTER[p])); setMsg({ text: "Đã về nhân vật mặc định trong bản đang vẽ (cả 3 hình)." }); }}>Về nhân vật mặc định</button>
+                <button type="button" className={btn} disabled={!changed} onClick={() => { resetAll(); setLen(bedLengthOf(saved)); setMsg(null); }}>Bỏ thay đổi</button>
+                <button type="button" className={btn} onClick={() => { PART_NAMES.forEach((p) => setArtOf(p, DEFAULT_CHARACTER[p])); setLen("long"); setMsg({ text: "Đã về nhân vật mặc định trong bản đang vẽ (cả 3 hình)." }); }}>Về nhân vật mặc định</button>
                 <button type="button" className={btn} disabled={errors.length > 0} onClick={() => void copyCode()}>Chép code</button>
               </div>
               <label className="grid gap-1">
@@ -105,7 +114,7 @@ export default function Studio() {
               {[...codeErrors, ...errors].length > 0 && (
                 <ul role="alert" className="list-disc pl-5 text-danger">{[...codeErrors, ...errors].map((e) => <li key={e}>{e}</li>)}</ul>
               )}
-              <p className="text-muted">Code nhân vật chứa dữ liệu cả 3 hình, dùng để cất giữ hoặc mang nhân vật sang máy khác; trang chỉ đọc dữ liệu, không chạy code dán vào.</p>
+              <p className="text-muted">Code nhân vật chứa dữ liệu cả 3 hình và độ dài thân trên giường, dùng để cất giữ hoặc mang nhân vật sang máy khác; trang chỉ đọc dữ liệu, không chạy code dán vào.</p>
             </section>
           );
         }}
