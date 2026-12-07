@@ -19,6 +19,7 @@ Engine không import React. Quy tắc nghiệp vụ (BR/AC) là **hàm thuần**
 | `data/rooms/bed.ts`, `bedAnim.ts` | Phòng ngủ: lớp tĩnh, ánh sáng; bầu trời đêm, dây đèn, người ngủ, đèn ngủ, đồng hồ treo tường | Lộc |
 | `data/rooms/out.ts`, `outAnim.ts` | Sân vườn: trời, khung cảnh, nhà, cây, ánh sáng; mây, xe, sóng, chim, xích đu | Nhiên |
 | `data/rooms/curtains.ts` | Rèm hai phòng trong nhà (hình học có test + hàm vẽ) | Thịnh |
+| `data/rooms/bedBody.ts` | Dáng người nằm dưới chăn ở Phòng ngủ theo độ dài thân Ngắn / Trung / Dài chọn ở Xưởng vẽ (hàm thuần có test, PRD v6.8) | Thịnh |
 | `systems/particles.ts` | Mưa, giọt nước trên kính, sao, tuyết, lá rơi, khói | Thịnh |
 | `systems/sprites.ts` | Vẽ đồ vật lên canvas riêng; `ITEM_FX` (nhiễu Tivi, số đồng hồ, cánh quạt, đĩa than) | Hưng |
 | `systems/lighting.ts` | Nguồn sáng đồ vật cho lớp ánh sáng | Hưng |

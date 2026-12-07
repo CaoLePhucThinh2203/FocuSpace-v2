@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CHARACTER } from "../../../engine/data/characters/defaultCharacter";
-import { CHARACTER_PARTS, PART_NAMES, partGuides, roomToGrid, type CharacterSet } from "../../../engine/data/characters/layout";
+import { CHARACTER_PARTS, PART_NAMES, bedLengthOf, partGuides, roomToGrid, type CharacterPart, type CharacterSet } from "../../../engine/data/characters/layout";
 import type { ItemArt } from "../../../engine/data/types";
 import { toSource } from "./pixelEdit";
 import {
@@ -19,7 +19,7 @@ function memStore(init: Record<string, string> = {}) {
 }
 
 /** Bộ nhân vật mặc định với ô (0, 0) khung đầu của hình `part` đổi thành ký tự `ch`. */
-function edited(part: keyof CharacterSet = "study", ch = "a"): CharacterSet {
+function edited(part: CharacterPart = "study", ch = "a"): CharacterSet {
   const art = DEFAULT_CHARACTER[part], name = Object.keys(art.states)[0], st = art.states[name];
   const rows = st.frames[0].slice();
   rows[0] = ch + rows[0].slice(1);
@@ -148,5 +148,27 @@ describe("Mốc phòng trên lưới vẽ (Xưởng vẽ)", () => {
     expect(roomToGrid("bed", 280, 76)[1]).toBeGreaterThan(roomToGrid("bed", 290, 76)[1]);   // càng xa đầu giường càng xuống dưới lưới
     // Mép chăn (x 278) là một hàng ngang ở nửa dưới lưới
     expect(partGuides("bed").find((g) => g.label === "Mép chăn")).toEqual({ label: "Mép chăn", x: 0, y: 20, w: 26, h: 1 });
+  });
+});
+
+describe("Độ dài thân trên giường (AC-12.10, PRD v6.8)", () => {
+  it("mặc định và nhân vật lưu trước v6.8 (không có bedLength) là Dài", () => {
+    expect(bedLengthOf(DEFAULT_CHARACTER)).toBe("long");
+    expect(bedLengthOf(loadCharacter(memStore({ [CHARACTER_KEY]: JSON.stringify(edited("bed")) })))).toBe("long");
+  });
+
+  it("chép / dán và lưu / đọc giữ đúng độ dài; Dài không ghi vào dữ liệu", () => {
+    const short = { ...DEFAULT_CHARACTER, bedLength: "short" } as CharacterSet;
+    expect(parseCharacterCode(characterSource(short))).toEqual({ character: short });
+    const s = memStore();
+    saveCharacter(s, { ...DEFAULT_CHARACTER, bedLength: "medium" });
+    expect(bedLengthOf(loadCharacter(s))).toBe("medium");
+    expect(isDefaultCharacter(short)).toBe(false);
+    expect(isDefaultCharacter({ ...DEFAULT_CHARACTER, bedLength: "long" })).toBe(true);
+    expect(characterSource({ ...DEFAULT_CHARACTER, bedLength: "long" })).toBe(characterSource(DEFAULT_CHARACTER));
+  });
+
+  it("từ chối độ dài lạ", () => {
+    expect(validateCharacter({ ...DEFAULT_CHARACTER, bedLength: "huge" }).join(" ")).toMatch(/Độ dài thân/);
   });
 });

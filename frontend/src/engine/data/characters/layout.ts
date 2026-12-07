@@ -5,7 +5,18 @@
 import type { ItemArt } from "../types";
 
 export type CharacterPart = "study" | "garden" | "bed";
-export type CharacterSet = Record<CharacterPart, ItemArt>;
+/** Độ dài thân người nằm dưới chăn ở Phòng ngủ (PRD v6.8, AC-12.10); không ghi = Dài (dáng trước v6.8). */
+export type BedLength = "short" | "medium" | "long";
+export type CharacterSet = Record<CharacterPart, ItemArt> & { bedLength?: BedLength };
+
+/** 3 mức độ dài thân: tỉ lệ co phần thân từ vai về phía chân (đầu, vai giữ nguyên). */
+export const BED_LENGTHS: Record<BedLength, { label: string; scale: number }> = {
+  short: { label: "Ngắn", scale: 0.7 },
+  medium: { label: "Trung", scale: 0.85 },
+  long: { label: "Dài", scale: 1 },
+};
+export const isBedLength = (x: unknown): x is BedLength => typeof x === "string" && Object.hasOwn(BED_LENGTHS, x);
+export const bedLengthOf = (set: CharacterSet): BedLength => set.bedLength ?? "long";
 
 interface PartSpec {
   type: string;
