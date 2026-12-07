@@ -23,7 +23,7 @@ test.describe("UC.07 Thư viện — không nhảy bố cục (AC-NF.1, H12)", (
       await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items }) });
     });
     await page.goto("/library");
-    await expect(page.getByText("17 đồ vật")).toBeVisible();
+    await expect(page.getByText("18 đồ vật")).toBeVisible();
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
   });

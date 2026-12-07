@@ -12,7 +12,7 @@ type Load<T> = { state: "loading" } | { state: "error" } | { state: "ok"; data: 
 
 /** Thư viện đồ vật & khung cảnh — trang động đọc CSDL (UC.07, FR-LIB-01→06). */
 export default function Library() {
-  useTitle("Thư viện đồ vật và khung cảnh — FocuSpace", "Danh mục 17 đồ vật và 5 khung cảnh của FocuSpace, lọc theo phòng và nhóm âm thanh.");
+  useTitle("Thư viện đồ vật và khung cảnh — FocuSpace", "Danh mục 18 đồ vật và 5 khung cảnh của FocuSpace, lọc theo phòng và nhóm âm thanh.");
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") === "scenes" ? "scenes" : "items";
   const room = params.get("room") ?? "";

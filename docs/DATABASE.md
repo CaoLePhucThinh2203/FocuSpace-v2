@@ -8,7 +8,7 @@
 - Extension: `citext` (email không phân biệt hoa thường), `pgcrypto` (`gen_random_uuid()`).
 - Tên bảng/cột `snake_case`; API dùng `camelCase` (Prisma `@map`).
 - Thời gian: `timestamptz`, lưu UTC.
-- Seeder chỉ nạp dữ liệu danh mục có sẵn trong prototype: 17 loại đồ vật và 5 khung cảnh (mục 3.7, 3.8). Không tạo người dùng, phòng hay số liệu mẫu (PRD Q-13).
+- Seeder chỉ nạp dữ liệu danh mục có sẵn trong prototype: 18 loại đồ vật (17 loại của prototype + Mèo ngồi thêm ở PRD v6.6) và 5 khung cảnh (mục 3.7, 3.8). Không tạo người dùng, phòng hay số liệu mẫu (PRD Q-13).
 - Đề bài cho phép MySQL hoặc PostgreSQL; dự án dùng PostgreSQL.
 
 ## 2. ERD
@@ -250,8 +250,9 @@ Dữ liệu seeder (lấy nguyên từ hằng số `TYPES`, `STUDY_TYPES`, `BED_
 | 13 | books | Chồng sách | decor | 14×10 | ✓ | ✓ | | |
 | 14 | frame | Khung ảnh | decor | 14×12 | ✓ | ✓ | | |
 | 15 | candle | Nến | decor | 6×12 | ✓ | ✓ | | |
-| 16 | lamp | Đèn bàn | desk | 20×24 | ✓ | | | Chiếu sáng bàn học |
-| 17 | cup | Ly cà phê | desk | 12×14 | ✓ | | | Đồ trang trí trên bàn |
+| 16 | catsit | Mèo ngồi | decor | 32×28 | ✓ | ✓ | | |
+| 17 | lamp | Đèn bàn | desk | 20×24 | ✓ | | | Chiếu sáng bàn học |
+| 18 | cup | Ly cà phê | desk | 12×14 | ✓ | | | Đồ trang trí trên bàn |
 
 `removable = false` cho `lamp`, `cup`; còn lại `true`.
 

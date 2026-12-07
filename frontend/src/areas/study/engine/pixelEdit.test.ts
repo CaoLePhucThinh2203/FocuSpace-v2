@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ItemArt } from "../../../engine/data/types";
 import { ITEM_ART } from "../../../engine/data/items";
-import { addColor, colorsUsed, nextFreeChar, parseArtSource, setPixel, toSource } from "./pixelEdit";
+import { addColor, artStamp, colorsUsed, isStaleDraft, nextFreeChar, parseArtSource, setPixel, toSource } from "./pixelEdit";
 
 const tiny: ItemArt = {
   type: "tiny",
@@ -40,11 +40,18 @@ describe("Trình vẽ pixel (/dev/pixel) — hàm thuần", () => {
     expect(colorsUsed(tiny, "1")).toBe(2);
   });
 
-  it("toSource → parseArtSource ra lại đúng dữ liệu cho cả 17 đồ vật", () => {
+  it("toSource → parseArtSource ra lại đúng dữ liệu cho cả 18 đồ vật", () => {
     for (const art of Object.values(ITEM_ART)) {
       const src = toSource(art);
       expect(src).toContain(`export const ${art.type}: ItemArt = `);
       expect(parseArtSource(src)).toEqual(art);
     }
+  });
+
+  it("isStaleDraft báo nháp vẽ từ hình gốc khác hình hiện tại, hoặc nháp không rõ gốc", () => {
+    const base = artStamp(tiny);
+    expect(isStaleDraft(base, tiny)).toBe(false);
+    expect(isStaleDraft(base, { ...tiny, palette: { ...tiny.palette, a: "#000000" } })).toBe(true);
+    expect(isStaleDraft(undefined, tiny)).toBe(true);
   });
 });

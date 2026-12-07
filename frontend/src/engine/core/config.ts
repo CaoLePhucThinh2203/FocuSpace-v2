@@ -33,6 +33,7 @@ export const TYPES: Record<string, ItemType> = {
   books:  { group: "decor", name: "Chồng sách",  w: 14, h: 10 },
   frame:  { group: "decor", name: "Khung ảnh",   w: 14, h: 12 },
   candle: { group: "decor", name: "Nến",         w: 6,  h: 12 },
+  catsit: { group: "decor", name: "Mèo ngồi",    w: 32, h: 28 },   // Mèo ngồi vẫy đuôi (bộ Mochi), không phát âm thanh, PRD v6.6
   /* Đồ trên bàn: chỉ kéo dọc mặt bàn, không xóa được */
   lamp: { group: "desk", name: "Đèn bàn",     sub: "Chiếu sáng bàn học", w: 20, h: 24, deskOnly: true, fixed: true },
   cup:  { group: "desk", name: "Ly cà phê",   sub: "Đồ trang trí trên bàn", w: 12, h: 14, deskOnly: true, fixed: true },
@@ -46,13 +47,13 @@ export const TYPES: Record<string, ItemType> = {
   bigplant: { group: "decor", name: "Chậu cây lớn",      w: 24, h: 50, floorOnly: true },
   catbed:   { group: "decor", name: "Giường mèo",        w: 30, h: 10, bedOnly: true },
 };
-export const STUDY_TYPES = new Set(["tv", "cat", "clock", "bigplant", "plant", "cactus", "books", "frame", "candle", "lamp", "cup"]);
-export const BED_ITEM_TYPES = new Set(["catbed", "radio", "diffuser", "vinyl", "musicbox", "fan", "cat", "clock", "bigplant", "plant", "cactus", "books", "frame", "candle"]);
+export const STUDY_TYPES = new Set(["tv", "cat", "clock", "bigplant", "plant", "cactus", "books", "frame", "candle", "catsit", "lamp", "cup"]);
+export const BED_ITEM_TYPES = new Set(["catbed", "radio", "diffuser", "vinyl", "musicbox", "fan", "cat", "clock", "bigplant", "plant", "cactus", "books", "frame", "candle", "catsit"]);
 export const CAT_COATS = [{ n: "Cam" }, { n: "Xám tro" }, { n: "Kem" }];   // màu lông mèo (Cam = màu gốc prototype); bảng màu ở engine/data/items/cat.ts, biến thể "1", "2"
 export type TrayKind = "sound" | "decor" | "mixer" | "scene";
 export const TRAYS: Record<"sound" | "decor", { title: string; note: string; types: string[] }> = {
   sound: { title: "Đồ vật phát âm thanh", note: "Kéo vào phòng. Bấm vào đồ vật để chỉnh âm lượng.", types: ["tv", "headphone", "cat"] },
-  decor: { title: "Đồ vật trang trí",     note: "Không phát âm thanh.",         types: ["bigplant", "catbed", "plant", "cactus", "books", "frame", "candle"] },
+  decor: { title: "Đồ vật trang trí",     note: "Không phát âm thanh.",         types: ["bigplant", "catbed", "plant", "cactus", "books", "frame", "candle", "catsit"] },
 };
 export interface Choice { id: string; label: string; sub?: string }
 export const WEATHERS: Choice[] = [

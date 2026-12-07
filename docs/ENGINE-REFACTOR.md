@@ -104,6 +104,7 @@ export const candle: ItemArt = {
 | `cat` | `sleep`, `sleepZzz`, `wakeHalf`, `wakeOpen`, `wakeMeow` 2 × 12; biến thể `1`, `2` | `catPose.ts` | |
 | `candle` | `lit` 2 × 2; `light` | | |
 | `books`, `plant`, `cactus`, `catbed`, `bigplant` | `default` 1 | | |
+| `catsit` (PRD v6.6) | `idle` 10 × 2 (vẫy đuôi) | | |
 
 **Quy ước khi đưa hình từ chatbot / công cụ khác vào**
 
@@ -127,7 +128,7 @@ Hình phòng là **module TypeScript gồm các hàm vẽ** (không chụp thàn
 | | `drawBedLight(c, env)` | `weather, lampOn, curtAmt, frame, spots {hole, glow}, cats [{x, y, canvas}]` | mỗi nhịp |
 | `data/rooms/studyAnim.ts` | `drawStudyWindow(c, f, { weather, lightning, particles })` | thời tiết `clear`/`rain`/`storm`/`sunset`; `lightning()` có chớp sấm ở nhịp này không; hạt mưa (`systems/particles.ts`) | mỗi nhịp, lớp hoạt hoạ: cảnh ngoài cửa sổ (clip theo ô kính) + song cửa |
 | | `drawFire(c, { fireSide, fireOn })` | | mỗi nhịp: củi + lửa (lửa dùng `Math.random`) |
-| `data/rooms/character.ts` | `drawCharacter(c, f, blink)`, `drawHead(c, hy, blink)`, `drawHeadNotes(c, f, ox?, oy?)`, `drawDeskTop(c, flipFrame)`, `drawBookOpen(c, x, y, flipFrame)` | nhịp, chớp mắt, trang sách đang lật (-1 = không lật, 0–4) | mỗi nhịp; nhân vật dùng chung Phòng học và Sân vườn |
+| `data/rooms/character.ts` | `drawStudyCharacter(c, f, blink, flipFrame)`, `drawGardenCharacter(c, f, blink, flipFrame)`, `drawSleepHead(c, f)`, `drawHeadNotes(c, f, ox?, oy?)`, `setCharacter(set)` | nhịp, chớp mắt, trang sách đang lật (-1 = không lật, 0–4) | mỗi nhịp; 3 hình pixel theo phòng (PRD v6.5) |
 | `data/rooms/bedAnim.ts` | `drawBedAnim(c, f, { weather, curtAmt, lampOn, particles })` | trời `stars`/`rain`/`wind`, độ kéo rèm, đèn ngủ | mỗi nhịp: bầu trời đêm, rèm, dây đèn, người ngủ, đèn ngủ, đồng hồ treo tường |
 | `data/rooms/curtains.ts` | `CURTAIN_GEO`, `curtainWidth`, `glassGap` (hàm thuần, có test); `drawCurtains(c, closed, room)` | hình học rèm hai phòng; độ kéo 0–1 | vẽ rèm (lớp hoạt hoạ) và tính khe kính cho ánh sáng |
 | `data/rooms/out.ts` | `drawOutStatic(c, { scene })` | khung cảnh `OutScene`: `"city"`, `"forest"`, `"beach"`, `"glacier"`, `"hill"` | vẽ lại lớp tĩnh (trời, khung cảnh phía sau, mặt đất) khi đổi cảnh; cả ảnh xem trước trong khay Khung cảnh |

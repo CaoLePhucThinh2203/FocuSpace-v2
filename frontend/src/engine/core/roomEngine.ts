@@ -20,8 +20,8 @@ import { drawStudyDesk, drawStudyLight, drawStudyStatic } from "../data/rooms/st
 import { drawBedLight, drawBedStatic } from "../data/rooms/bed";
 import { drawOutForeground, drawOutLight, drawOutStatic } from "../data/rooms/out";
 import { drawCurtains } from "../data/rooms/curtains";
-import { drawCharacter, drawDeskTop, drawHeadNotes, setHeadArt } from "../data/rooms/character";
-import { loadHead } from "../../areas/study/engine/character";
+import { drawHeadNotes, drawStudyCharacter, setCharacter } from "../data/rooms/character";
+import { loadCharacter } from "../../areas/study/engine/character";
 import { drawFire, drawStudyWindow } from "../data/rooms/studyAnim";
 import { drawBedAnim } from "../data/rooms/bedAnim";
 import { drawOutAnim } from "../data/rooms/outAnim";
@@ -41,7 +41,7 @@ type TestWindow = Window & { __focuspacePauseLoop?: boolean; __focuspace?: unkno
 export function startRoomEngine(): void {
   const tel = startRoomTelemetry();   // N10: phiên sử dụng, Pomodoro, lỗi client → POST /telemetry/batch (areas/garden/telemetry.ts)
   const state = loadState();
-  setHeadArt(loadHead(localStorage));   // đầu nhân vật tự vẽ ở Xưởng vẽ (FR-PAGE-09), không có thì đầu mặc định
+  setCharacter(loadCharacter(localStorage));   // nhân vật tự vẽ ở Xưởng vẽ (FR-PAGE-09), không có thì nhân vật mặc định
   const { cfg: pomoCfg, pomo } = loadPomo();
   initRotation();
 
@@ -157,10 +157,9 @@ export function startRoomEngine(): void {
       drawStudyWindow(an, frame, { weather: state.weather, lightning: S.lightningOn, particles: P });
       drawCurtains(an, curtAmt, "study");
       drawFire(an, { fireSide: state.fireSide, fireOn: state.fireOn });
-      drawCharacter(an, frame, blink);
-      if (state.headphone.on) drawHeadNotes(an, frame);
       an.drawImage(deskLayer.get("desk", drawStudyDesk), 0, 0);
-      drawDeskTop(an, flipFrame);
+      drawStudyCharacter(an, frame, blink, flipFrame);   // hình nhân vật vẽ đè lên bàn (PRD v6.5)
+      if (state.headphone.on) drawHeadNotes(an, frame);
       drawLightStudy();
     } else if (ROOM.cur === "bed") {
       curtBed += clamp(CURT_T[state.bed.curtain] - curtBed, -0.15, 0.15);

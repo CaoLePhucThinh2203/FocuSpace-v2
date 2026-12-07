@@ -80,7 +80,7 @@ Bảng 24 màu dành cho đồ vật và nội thất. Các phần dưới đây
 |---|---|---|
 | Lửa | `candle`, lửa lò sưởi (`studyAnim.ts`) | Đã chốt (5.4) |
 | Màu lông mèo: Cam, Xám tro, Kem | `cat` (`variants` `"1"`, `"2"`) | Đã chốt (5.4) |
-| Da, tóc nhân vật | Đầu mặc định `data/characters/head.ts` (mắt mở, chớp mắt, ngủ); người dùng tự vẽ ở Xưởng vẽ `/studio` (PRD FR-PAGE-09) | Đầu mặc định giữ màu cũ; đầu người dùng vẽ tự chọn màu, tối đa 16 màu |
+| Nhân vật (da, tóc, tai nghe, áo, sách) | Hình mặc định `data/characters/defaultCharacter.ts`: Phòng học 38×44, Sân vườn 38×68, Phòng ngủ 26×24; người dùng tự vẽ ở Xưởng vẽ `/studio` (PRD FR-PAGE-09, v6.5) | Hình mặc định giữ màu cũ; hình người dùng vẽ tự chọn màu, tối đa 48 màu mỗi hình (ngoại lệ của giới hạn 16 màu mục 1) |
 | Áo, tay nhân vật | `character.ts` (Phòng học, Sân vườn), người ngủ (`bedAnim.ts`) | Chưa chốt (5.6) |
 | Bầu trời theo thời tiết (quang, mưa, giông, hoàng hôn; đêm sao, mưa đêm, tuyết) | cửa sổ Phòng học, Phòng ngủ | Chưa chốt (5.6 / 5.7) |
 | Trời, nước, cát, băng, cỏ của từng khung cảnh | `out.ts`, `outAnim.ts` | Chưa chốt (5.8) |
@@ -96,9 +96,13 @@ Bảng 24 màu dành cho đồ vật và nội thất. Các phần dưới đây
 #### Màu lông mèo (3 biến thể × 4 bậc màu)
 | Biến thể | Sáng (`b`) | Chính (`a`) | Bóng thân (`f`) | Vằn / Bóng sâu (`c`) |
 |---|---|---|---|---|
-| Cam (mặc định) | `#f2c48d` | `#db8948` | `#b35c36` | `#7d382a` |
-| Xám tro (`"1"`) | `#c9cbd9` | `#8d8ea3` | `#60617a` | `#3f3e59` |
-| Kem (`"2"`) | `#fff4d6` | `#e8d4b0` | `#c4a37c` | `#8f6d52` |
+| Cam (mặc định) | `#fff3df` | `#eda66c` | `#d08852` | `#c4713f` |
+| Xám tro (`"1"`) | `#fff3df` | `#a3a4b8` | `#85869c` | `#74758c` |
+| Kem (`"2"`) | `#fff3df` | `#efdcb8` | `#dcc49c` | `#ccb088` |
+Bảng màu mềm hơn (PRD v6.5): viền `d` `#4a2c24`, tai trong và mũi `l`, `e` `#f39a9a` (Xám tro `#e09a9a`, Kem `#f0a0a0`), chóp đuôi `n` và đốm sáng mắt `i` kem `#fff3df`, con ngươi `j` `#4a2c24`, miệng `m` `#8a3a3a`; `b` hiện không dùng trong khung hình nào.
+
+#### Mèo ngồi (`catsit`, PRD v6.6)
+Lấy từ bộ mèo Mochi miễn phí (`Idle.png`), gộp còn 7 màu: viền `#212121`, kem `#fef5e6`, lông `#fdd5b5`, vằn / bóng `#e6b4a0`, mũi miệng `#d78c77`, má `#eb9486`, đốm sáng mắt `#ffffff`. Giữ màu của bộ mẫu (viền xám đậm, không theo viền nâu của bảng 24 màu) để không sai hình gốc.
 
 #### Da & Áo len nhân vật (dùng cho `character.ts`, `bedAnim.ts`)
 | Vai trò | Sáng | Chính | Bóng |

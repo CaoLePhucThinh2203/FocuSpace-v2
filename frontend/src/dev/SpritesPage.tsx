@@ -3,7 +3,7 @@ import { useTitle } from "../lib/useTitle";
 import { BACKGROUNDS } from "../areas/study/components/backgrounds";
 
 /**
- * /dev/sprites — chỉ có ở bản dev (import.meta.env.DEV). Xem 17 đồ vật ở mọi trạng thái, phóng to, xuất PNG
+ * /dev/sprites — chỉ có ở bản dev (import.meta.env.DEV). Xem 18 đồ vật ở mọi trạng thái, phóng to, xuất PNG
  * (docs/ENGINE-REFACTOR.md, Bước 1). Hình vẽ bằng đúng hàm vẽ của engine: trang mở /room trong iframe ẩn và gọi
  * window.__focuspace.paintItem, nên bấm trên trang này không bật âm thanh căn phòng.
  */
@@ -19,7 +19,7 @@ const COATS = ["Cam", "Xám tro", "Kem"];
 const ART_N = 10;
 
 export default function SpritesPage() {
-  useTitle("Xem đồ vật (dev) — FocuSpace", "Trang dev: xem và xuất hình 17 đồ vật.");
+  useTitle("Xem đồ vật (dev) — FocuSpace", "Trang dev: xem và xuất hình 18 đồ vật.");
   const frameEl = useRef<HTMLIFrameElement>(null);
   const [hook, setHook] = useState<EngineHook | null>(null);
   const [error, setError] = useState("");
@@ -87,7 +87,7 @@ export default function SpritesPage() {
       <header>
         <h1 className="font-display text-2xl font-bold">Xem đồ vật (chỉ bản dev)</h1>
         <p className="mt-1 text-sm text-muted">
-          17 đồ vật vẽ bằng hàm vẽ hiện tại của engine. Dùng để so hình trước và sau khi tách engine hoặc khi đưa hình mới vào
+          18 đồ vật vẽ bằng hàm vẽ hiện tại của engine. Dùng để so hình trước và sau khi tách engine hoặc khi đưa hình mới vào
           (docs/ENGINE-REFACTOR.md). Ánh sáng thử thêm ở Bước 3.
         </p>
         <p className="mt-1 text-sm"><a className="underline hover:text-amber" href="/dev/pixel">Vẽ / sửa hình đồ vật ở /dev/pixel</a></p>
