@@ -187,7 +187,7 @@ AudioContext được tạo ở trạng thái tạm dừng và chỉ bật sau c
 | Số liệu KPI                      | Bảng quan hệ usage_sessions, pomodoro_sessions, client_errors                  | Cần truy vấn tổng hợp (trung bình, tỷ lệ, retention)                                                      |
 | Pomodoro / Hẹn giờ ngủ đang chạy | Chỉ trong bộ nhớ trình duyệt                                                   | Không giữ qua lần tải lại (FR-SAVE-04)                                                                    |
 | Danh mục đồ vật, khung cảnh | Bảng item_types, scenes; nạp bằng seeder từ shared/catalog | Trang Thư viện truy vấn và lọc theo phòng, nhóm; cùng một nguồn với engine (DRY) |
-| Nhân vật tự vẽ (Xưởng vẽ, FR-PAGE-09) | Chỉ LocalStorage (focuspace.character.v2 từ v6.5: 3 hình Phòng học, Sân vườn, Phòng ngủ; bản đang vẽ: focuspace.studio.draft); mang sang máy khác bằng cách chép / dán code nhân vật | Dữ liệu nhỏ, chỉ dùng trên máy đó; không đổi CSDL, API (v6.1) |
+| Nhân vật tự vẽ (Xưởng vẽ, FR-PAGE-09) | Chỉ LocalStorage (focuspace.character.v2 từ v6.5: 3 hình Phòng học, Sân vườn, Phòng ngủ, kèm độ dài thân trên giường từ v6.8; bản đang vẽ: focuspace.studio.draft); mang sang máy khác bằng cách chép / dán code nhân vật | Dữ liệu nhỏ, chỉ dùng trên máy đó; không đổi CSDL, API (v6.1) |
 
 ### Thay đổi cấu trúc dữ liệu
 
