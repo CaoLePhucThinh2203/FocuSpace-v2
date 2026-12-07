@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTitle } from "../../../lib/useTitle";
 import { DEFAULT_CHARACTER } from "../../../engine/data/characters/defaultCharacter";
-import { BED_LENGTHS, CHARACTER_PARTS, PART_NAMES, bedLengthOf, bedOffset, partGuides, roomGuides, type BedLength, type CharacterPart, type CharacterSet } from "../../../engine/data/characters/layout";
+import { BED_LENGTHS, CHARACTER_PARTS, DEFAULT_BED_LENGTH, PART_NAMES, bedLengthOf, bedOffset, partGuides, roomGuides, type BedLength, type CharacterPart, type CharacterSet } from "../../../engine/data/characters/layout";
 import type { ItemArt } from "../../../engine/data/types";
 import { PixelEditor, type PixelEntry, type RoomView } from "../components/PixelEditor";
 import {
@@ -63,7 +63,7 @@ export default function Studio() {
         validate={validate} maxColors={MAX_CHARACTER_COLORS} guides={guides} roomView={roomView}>
         {({ artOf, setArtOf, resetAll }) => {
           const parts = Object.fromEntries(PART_NAMES.map((p) => [p, artOf(p)])) as Record<CharacterPart, ItemArt>;
-          const set: CharacterSet = len === "long" ? parts : { ...parts, bedLength: len };   // Dài là mặc định, không ghi
+          const set: CharacterSet = len === DEFAULT_BED_LENGTH ? parts : { ...parts, bedLength: len };   // độ dài mặc định không ghi
           const errors = validateCharacter(set);
           const changed = JSON.stringify(set) !== JSON.stringify(saved);
           function apply() {
@@ -101,7 +101,7 @@ export default function Studio() {
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" className={`${btn} border-amber`} disabled={errors.length > 0 || !changed} onClick={apply}>Dùng cho phòng của tôi</button>
                 <button type="button" className={btn} disabled={!changed} onClick={() => { resetAll(); setLen(bedLengthOf(saved)); setMsg(null); }}>Bỏ thay đổi</button>
-                <button type="button" className={btn} onClick={() => { PART_NAMES.forEach((p) => setArtOf(p, DEFAULT_CHARACTER[p])); setLen("long"); setMsg({ text: "Đã về nhân vật mặc định trong bản đang vẽ (cả 3 hình)." }); }}>Về nhân vật mặc định</button>
+                <button type="button" className={btn} onClick={() => { PART_NAMES.forEach((p) => setArtOf(p, DEFAULT_CHARACTER[p])); setLen(DEFAULT_BED_LENGTH); setMsg({ text: "Đã về nhân vật mặc định trong bản đang vẽ (cả 3 hình)." }); }}>Về nhân vật mặc định</button>
                 <button type="button" className={btn} disabled={errors.length > 0} onClick={() => void copyCode()}>Chép code</button>
               </div>
               <label className="grid gap-1">

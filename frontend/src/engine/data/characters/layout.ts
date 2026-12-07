@@ -5,7 +5,7 @@
 import type { ItemArt } from "../types";
 
 export type CharacterPart = "study" | "garden" | "bed";
-/** Độ dài thân người nằm dưới chăn ở Phòng ngủ (PRD v6.8, AC-12.10); không ghi = Dài (dáng trước v6.8). */
+/** Độ dài thân người nằm dưới chăn ở Phòng ngủ (PRD v6.8, AC-12.10); không ghi = mặc định Ngắn (PRD v6.9). */
 export type BedLength = "short" | "medium" | "long";
 export type CharacterSet = Record<CharacterPart, ItemArt> & { bedLength?: BedLength };
 
@@ -16,7 +16,8 @@ export const BED_LENGTHS: Record<BedLength, { label: string; scale: number }> = 
   long: { label: "Dài", scale: 1 },
 };
 export const isBedLength = (x: unknown): x is BedLength => typeof x === "string" && Object.hasOwn(BED_LENGTHS, x);
-export const bedLengthOf = (set: CharacterSet): BedLength => set.bedLength ?? "long";
+export const DEFAULT_BED_LENGTH: BedLength = "short";
+export const bedLengthOf = (set: CharacterSet): BedLength => set.bedLength ?? DEFAULT_BED_LENGTH;
 
 interface PartSpec {
   type: string;

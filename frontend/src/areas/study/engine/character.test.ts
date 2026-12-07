@@ -151,21 +151,21 @@ describe("Mốc phòng trên lưới vẽ (Xưởng vẽ)", () => {
   });
 });
 
-describe("Độ dài thân trên giường (AC-12.10, PRD v6.8)", () => {
-  it("mặc định và nhân vật lưu trước v6.8 (không có bedLength) là Dài", () => {
-    expect(bedLengthOf(DEFAULT_CHARACTER)).toBe("long");
-    expect(bedLengthOf(loadCharacter(memStore({ [CHARACTER_KEY]: JSON.stringify(edited("bed")) })))).toBe("long");
+describe("Độ dài thân trên giường (AC-12.10, PRD v6.9)", () => {
+  it("mặc định và nhân vật lưu không có bedLength là Ngắn", () => {
+    expect(bedLengthOf(DEFAULT_CHARACTER)).toBe("short");
+    expect(bedLengthOf(loadCharacter(memStore({ [CHARACTER_KEY]: JSON.stringify(edited("bed")) })))).toBe("short");
   });
 
-  it("chép / dán và lưu / đọc giữ đúng độ dài; Dài không ghi vào dữ liệu", () => {
-    const short = { ...DEFAULT_CHARACTER, bedLength: "short" } as CharacterSet;
-    expect(parseCharacterCode(characterSource(short))).toEqual({ character: short });
+  it("chép / dán và lưu / đọc giữ đúng độ dài; Ngắn không ghi vào dữ liệu", () => {
+    const long = { ...DEFAULT_CHARACTER, bedLength: "long" } as CharacterSet;
+    expect(parseCharacterCode(characterSource(long))).toEqual({ character: long });
     const s = memStore();
     saveCharacter(s, { ...DEFAULT_CHARACTER, bedLength: "medium" });
     expect(bedLengthOf(loadCharacter(s))).toBe("medium");
-    expect(isDefaultCharacter(short)).toBe(false);
-    expect(isDefaultCharacter({ ...DEFAULT_CHARACTER, bedLength: "long" })).toBe(true);
-    expect(characterSource({ ...DEFAULT_CHARACTER, bedLength: "long" })).toBe(characterSource(DEFAULT_CHARACTER));
+    expect(isDefaultCharacter(long)).toBe(false);
+    expect(isDefaultCharacter({ ...DEFAULT_CHARACTER, bedLength: "short" })).toBe(true);
+    expect(characterSource({ ...DEFAULT_CHARACTER, bedLength: "short" })).toBe(characterSource(DEFAULT_CHARACTER));
   });
 
   it("từ chối độ dài lạ", () => {

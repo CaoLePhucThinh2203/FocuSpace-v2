@@ -113,11 +113,11 @@ test.describe("Xưởng vẽ nhân vật", () => {
       expect(Object.keys(drafts)).toEqual(["garden"]);   // nháp Sân vườn vẫn giữ
     });
 
-    test("AC-12.10 chọn độ dài thân trên giường: Ngắn, Trung khác Dài, chỉ Phòng ngủ đổi; chọn lại Dài thì như mặc định", async ({ page }) => {
+    test("AC-12.10 chọn độ dài thân trên giường: Trung, Dài khác Ngắn (mặc định), chỉ Phòng ngủ đổi; chọn lại Ngắn thì như mặc định", async ({ page }) => {
       await freshStudio(page);
       const before = { study: await roomShot(page, "study"), bed: await roomShot(page, "bed") };
       const shots: Buffer[] = [];
-      for (const name of ["Ngắn", "Trung"]) {
+      for (const name of ["Trung", "Dài"]) {
         await page.goto("/studio");
         const group = page.getByRole("group", { name: "Độ dài thân trên giường" });
         await group.getByRole("button", { name: name, exact: true }).click();
@@ -132,7 +132,7 @@ test.describe("Xưởng vẽ nhân vật", () => {
       expect(shots[0].equals(shots[1])).toBe(false);
 
       await page.goto("/studio");
-      await page.getByRole("group", { name: "Độ dài thân trên giường" }).getByRole("button", { name: "Dài", exact: true }).click();
+      await page.getByRole("group", { name: "Độ dài thân trên giường" }).getByRole("button", { name: "Ngắn", exact: true }).click();
       await page.getByRole("button", { name: "Dùng cho phòng của tôi" }).click();
       await expect(page.getByTestId("room-head")).toContainText("nhân vật mặc định");
       expect((await roomShot(page, "bed")).equals(before.bed)).toBe(true);
