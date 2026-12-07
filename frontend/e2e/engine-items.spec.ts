@@ -27,6 +27,7 @@ const SHEETS: Record<string, Case[][]> = {
   clock: [range(20).map((f) => ({ f }))],   // chữ số Pomodoro
   frame: [range(10).map((art) => ({ data: { art }, f: 0 }))],
   plant: still, cactus: still, catbed: still, bigplant: still,
+  catsit: [range(20).map((f) => ({ f }))],   // Mèo ngồi vẫy đuôi: 10 khung × 2 nhịp
   cat: [0, 1, 2].flatMap((coat) => [
     range(60).map((f) => ({ data: { coat, on: true }, f })),                  // ngủ, có "z z"
     range(60).map((f) => ({ data: { coat, on: false }, f })),                 // ngủ, tắt tiếng

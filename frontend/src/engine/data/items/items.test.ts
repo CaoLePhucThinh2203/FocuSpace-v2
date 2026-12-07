@@ -17,4 +17,12 @@ describe("Dữ liệu hình đồ vật khớp danh mục (shared/src/catalog.ts
     expect(Object.keys(ITEM_ART.cat.states).sort()).toEqual(["sleep", "sleepZzz", "wakeHalf", "wakeMeow", "wakeOpen"]);
     expect(Object.keys(ITEM_ART.cat.variants ?? {})).toEqual(["1", "2"]);
   });
+
+  it("mèo ngồi (catsit) vẫy đuôi 10 khung, mỗi khung 2 nhịp, tối đa 16 màu", () => {
+    const { states, palette } = ITEM_ART.catsit;
+    expect(Object.keys(states)).toEqual(["idle"]);
+    expect(states.idle.frames).toHaveLength(10);
+    expect(states.idle.ticks).toBe(2);
+    expect(Object.values(palette).filter(Boolean).length).toBeLessThanOrEqual(16);
+  });
 });

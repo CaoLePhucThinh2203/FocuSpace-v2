@@ -1,4 +1,4 @@
-/** Danh mục 17 đồ vật — nguồn cho engine, seeder và trang Thư viện (DATABASE §3.7). Người phụ trách: Tuấn Hưng (H3). */
+/** Danh mục 18 đồ vật — nguồn cho engine, seeder và trang Thư viện (DATABASE §3.7). Người phụ trách: Tuấn Hưng (H3). */
 export type ItemGroup = "sound" | "decor" | "desk";
 export interface ItemType {
   code: string;
@@ -31,6 +31,7 @@ const ROWS: Row[] = [
   ["books", "Chồng sách", null, "decor", 14, 10, true, true, null, true],
   ["frame", "Khung ảnh", null, "decor", 14, 12, true, true, null, true],
   ["candle", "Nến", null, "decor", 6, 12, true, true, null, true],
+  ["catsit", "Mèo ngồi", null, "decor", 32, 28, true, true, null, true],
   ["lamp", "Đèn bàn", "Chiếu sáng bàn học", "desk", 20, 24, true, false, null, false],
   ["cup", "Ly cà phê", "Đồ trang trí trên bàn", "desk", 12, 14, true, false, null, false],
 ];

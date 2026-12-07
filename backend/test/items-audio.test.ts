@@ -4,10 +4,10 @@ import { seedItemTypes } from "../src/areas/items-audio/seed";
 import { app, db } from "./setup/db";
 
 describe("GET /catalog/items (H6, H11) — integration", () => {
-  it("trả đủ 17 đồ vật sau seed, theo thứ tự danh mục (AC-07.1)", async () => {
+  it("trả đủ 18 đồ vật sau seed, theo thứ tự danh mục (AC-07.1)", async () => {
     const r = await request(app).get("/api/v1/catalog/items");
     expect(r.status).toBe(200);
-    expect(r.body.items).toHaveLength(17);
+    expect(r.body.items).toHaveLength(18);
     expect(r.body.items[0]).toEqual({ code: "tv", name: "Tivi cũ", description: "Tiếng rè nhiễu sóng", group: "sound", width: 26, height: 26, rooms: ["study"], defaultVol: 0.35, removable: true });
   });
 
@@ -26,8 +26,8 @@ describe("GET /catalog/items (H6, H11) — integration", () => {
     expect((await request(app).get("/api/v1/catalog/items")).headers["cache-control"]).toBe("public, max-age=3600");
   });
 
-  it("seeder đồ vật chạy lại vẫn 17 dòng (H6)", async () => {
+  it("seeder đồ vật chạy lại vẫn 18 dòng (H6)", async () => {
     await seedItemTypes(db);
-    expect(await db.itemType.count()).toBe(17);
+    expect(await db.itemType.count()).toBe(18);
   });
 });
