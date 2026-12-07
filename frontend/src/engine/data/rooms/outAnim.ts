@@ -6,7 +6,7 @@
 import { R, disc, pline, type Ctx } from "../../core/pixel";
 import { W } from "../../core/config";
 import { drawSmoke, stepLeaves, stepSnow, type Particles } from "../../systems/particles";
-import { drawBookOpen, drawHead, drawHeadNotes } from "./character";
+import { drawGardenCharacter, drawHeadNotes } from "./character";
 import { CARS, CITY, CLOUDS, HZ, cloud, drawApples, ety, hillTop, type OutScene } from "./out";
 
 export interface OutAnimEnv {
@@ -203,62 +203,12 @@ function drawBeachReader(c: Ctx, f: number, e: OutAnimEnv) {
   wood(176, 84, 4, 68);
   wood(140, 140, 40, 4);
 
-  const b = (f % 30) < 15 ? 0 : 1;
-  const sw = Math.round(Math.sin(f * 0.1 - 0.9));
-  // Cẳng chân & bàn chân đung đưa (đồng bộ dải Da character.ts)
-  R(c, 151, 142, 8, 6, "#e8b892");
-  R(c, 161, 142, 8, 6, "#e8b892");
-  R(c, 151, 142, 1, 6, "#f7d6b5");
-  R(c, 158, 142, 1, 6, "#c48864");
-  R(c, 161, 142, 1, 6, "#f7d6b5");
-  R(c, 168, 142, 1, 6, "#c48864");
-  R(c, 150 + sw, 148, 10, 3, "#e8b892");
-  R(c, 150 + sw, 148, 8, 1, "#f7d6b5");
-  R(c, 160 + sw, 148, 10, 3, "#e8b892");
-  R(c, 160 + sw, 148, 8, 1, "#f7d6b5");
-  R(c, 150 + sw, 151, 10, 1, "#6b4031");
-  R(c, 160 + sw, 151, 10, 1, "#6b4031");
-  // Đầu gối
-  R(c, 150, 139, 8, 4, "#f7d6b5");
-  R(c, 150, 142, 8, 1, "#e8b892");
-  R(c, 162, 139, 8, 4, "#f7d6b5");
-  R(c, 162, 142, 8, 1, "#e8b892");
-  // Quần đùi xanh biển
-  R(c, 147, 127, 26, 13, "#3678a8");
-  R(c, 147, 127, 2, 12, "#549bc4");
-  R(c, 171, 127, 2, 12, "#24527a");
-  R(c, 147, 138, 26, 1, "#fff4d6");
-  R(c, 159, 127, 2, 13, "#24527a");
-  // Áo thun cam san hô
-  R(c, 149, 110 + b, 22, 19 - b, "#e87d52");
-  R(c, 147, 112 + b, 26, 17 - b, "#e87d52");
-  R(c, 149, 110 + b, 10, 2, "#f59d70");
-  R(c, 147, 112 + b, 2, 17 - b, "#f59d70");
-  R(c, 171, 112 + b, 2, 17 - b, "#b8563a");
-  R(c, 156, 110 + b, 8, 2, "#e8d8be");
-  R(c, 156, 110 + b, 8, 1, "#fff4d6");
-  // Cổ & đầu
-  R(c, 157, 108 + b, 6, 3, "#e8b892");
-  R(c, 157, 108 + b, 6, 1, "#c48864");
-  drawHead(c, 94 + b, e.blink, f);
-  // Tay áo, sách & bàn tay
-  R(c, 145, 114 + b, 4, 8 - b, "#e87d52");
-  R(c, 145, 114 + b, 1, 8 - b, "#f59d70");
-  R(c, 171, 114 + b, 4, 8 - b, "#cc6642");
-  R(c, 174, 114 + b, 1, 8 - b, "#b8563a");
-  drawBookOpen(c, 148, 121, e.flipFrame);
-  R(c, 146, 121, 5, 3, "#e8b892");
-  R(c, 146, 121, 4, 1, "#f7d6b5");
-  R(c, 146, 123, 5, 1, "#c48864");
-  R(c, 169, 121, 5, 3, "#e8b892");
-  R(c, 169, 121, 4, 1, "#f7d6b5");
-  R(c, 169, 123, 5, 1, "#c48864");
+  drawGardenCharacter(c, f, e.blink, e.flipFrame);   // cùng hình với xích đu (PRD v6.5)
   if (e.headphoneOn) drawHeadNotes(c, f, 0, 14);
 }
 
 function drawSwing(c: Ctx, f: number, e: OutAnimEnv) {
   const dx = Math.round(Math.sin(f * 0.1) * 3);
-  const b = (f % 30) < 15 ? 0 : 1;
   // Bóng xích đu đung đưa nhẹ trên mặt đất
   disc(c, 160 + dx, 162, 20, 3, "rgba(18,22,30,.18)");
   // Dây thừng treo vào đúng 2 điểm neo trên cành cây (x = 140, 179)
@@ -276,48 +226,7 @@ function drawSwing(c: Ctx, f: number, e: OutAnimEnv) {
 
   c.save();
   c.translate(dx, 0);
-  const kick = Math.round(Math.sin(f * 0.1 - 0.9) * 1.5);
-  // Quần jean & giày (bắt sáng trái, bóng phải)
-  R(c, 149, 132, 10, 15, "#395273");
-  R(c, 161, 132, 10, 15, "#395273");
-  R(c, 149, 132, 2, 15, "#4e6d94");
-  R(c, 161, 132, 1, 15, "#4e6d94");
-  R(c, 170, 132, 1, 15, "#253752");
-  R(c, 159, 132, 2, 15, "#253752");
-  R(c, 147 + kick, 146, 12, 6, "#36241f");
-  R(c, 161 + kick, 146, 12, 6, "#36241f");
-  R(c, 147 + kick, 146, 10, 1, "#6b4031");
-  R(c, 161 + kick, 146, 10, 1, "#6b4031");
-  R(c, 147 + kick, 151, 12, 1, "#1a1314");
-  R(c, 161 + kick, 151, 12, 1, "#1a1314");
-  R(c, 147, 127, 26, 7, "#395273");
-  R(c, 147, 127, 2, 7, "#4e6d94");
-  R(c, 171, 127, 2, 7, "#253752");
-
-  // Áo len xanh cổ vịt đồng bộ 100% với character.ts
-  R(c, 149, 110 + b, 22, 19 - b, "#356b60");
-  R(c, 147, 112 + b, 26, 17 - b, "#356b60");
-  R(c, 149, 110 + b, 10, 2, "#4c8a7a");
-  R(c, 147, 112 + b, 2, 17 - b, "#4c8a7a");
-  R(c, 171, 112 + b, 2, 17 - b, "#1e3b38");
-  R(c, 156, 110 + b, 8, 2, "#e8d8be");
-  R(c, 156, 110 + b, 8, 1, "#fff4d6");
-  // Cổ & đầu
-  R(c, 157, 108 + b, 6, 3, "#e8b892");
-  R(c, 157, 108 + b, 6, 1, "#c48864");
-  drawHead(c, 94 + b, e.blink, f);
-  // Tay áo, sách & bàn tay
-  R(c, 145, 114 + b, 4, 8 - b, "#356b60");
-  R(c, 145, 114 + b, 1, 8 - b, "#4c8a7a");
-  R(c, 171, 114 + b, 4, 8 - b, "#2a564d");
-  R(c, 174, 114 + b, 1, 8 - b, "#1e3b38");
-  drawBookOpen(c, 148, 121, e.flipFrame);
-  R(c, 146, 121, 5, 3, "#e8b892");
-  R(c, 146, 121, 4, 1, "#f7d6b5");
-  R(c, 146, 123, 5, 1, "#c48864");
-  R(c, 169, 121, 5, 3, "#e8b892");
-  R(c, 169, 121, 4, 1, "#f7d6b5");
-  R(c, 169, 123, 5, 1, "#c48864");
+  drawGardenCharacter(c, f, e.blink, e.flipFrame);
   c.restore();
 
   if (e.headphoneOn) drawHeadNotes(c, f, dx, 14);

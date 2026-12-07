@@ -44,3 +44,14 @@ export function parseArtSource(src: string): ItemArt {
   const mark = ": ItemArt = ", i = src.indexOf(mark), j = src.lastIndexOf(";");
   return JSON.parse(src.slice(i + mark.length, j)) as ItemArt;
 }
+
+/** Dấu của hình gốc, lưu kèm bản nháp để biết nháp vẽ từ hình nào. */
+export const artStamp = (art: ItemArt): string => JSON.stringify(art);
+
+/**
+ * Bản nháp đã cũ: hình gốc lúc bắt đầu vẽ (`base`) khác hình gốc hiện tại, hoặc không rõ gốc (nháp lưu trước khi có dấu gốc).
+ * Khi đó nháp vẫn giữ nguyên, trình vẽ chỉ báo để người dùng tự chọn bỏ.
+ */
+export function isStaleDraft(base: string | undefined, current: ItemArt): boolean {
+  return base !== artStamp(current);
+}

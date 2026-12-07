@@ -118,11 +118,7 @@ function drawBedSleeper(c: Ctx, f: number): void {
   c.scale(-1, 1);
   drawBedSleeper0(c, f);
   c.restore();
-  c.save();
-  c.translate(288, 89);
-  c.rotate(Math.PI / 2);
-  drawSleepHead(c, -11, -9, f);
-  c.restore();
+  drawSleepHead(c, f);
 }
 
 function drawBedSleeper0(c: Ctx, f: number): void {
