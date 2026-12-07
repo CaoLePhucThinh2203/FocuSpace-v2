@@ -5,7 +5,7 @@
  * Code dán vào chỉ được đọc như dữ liệu JSON, không bao giờ chạy.
  */
 import { DEFAULT_CHARACTER } from "../../../engine/data/characters/defaultCharacter";
-import { CHARACTER_PARTS, PART_NAMES, isBedLength, type CharacterPart, type CharacterSet } from "../../../engine/data/characters/layout";
+import { CHARACTER_PARTS, DEFAULT_BED_LENGTH, PART_NAMES, isBedLength, type CharacterPart, type CharacterSet } from "../../../engine/data/characters/layout";
 import { validateArt } from "../../../engine/core/pixelRenderer";
 import type { ItemArt } from "../../../engine/data/types";
 import { colorsUsed } from "./pixelEdit";
@@ -52,13 +52,13 @@ export function pickPart(part: CharacterPart, x: ItemArt): ItemArt {
   const states = Object.fromEntries(CHARACTER_PARTS[part].states.map((n) => [n, { ticks: x.states[n].ticks, frames: x.states[n].frames }]));
   return { type: CHARACTER_PARTS[part].type, palette: x.palette, states };
 }
-/** Giữ 3 hình và độ dài thân; Dài là mặc định nên không ghi (nhân vật, code cũ không có độ dài vẫn giống hệt). */
+/** Giữ 3 hình và độ dài thân; độ dài mặc định (Ngắn) không ghi nên nhân vật mặc định luôn giống hệt nhau. */
 function pick(x: CharacterSet): CharacterSet {
   const set: CharacterSet = Object.fromEntries(PART_NAMES.map((p) => [p, pickPart(p, x[p])])) as Record<CharacterPart, ItemArt>;
-  return x.bedLength && x.bedLength !== "long" ? { ...set, bedLength: x.bedLength } : set;
+  return x.bedLength && x.bedLength !== DEFAULT_BED_LENGTH ? { ...set, bedLength: x.bedLength } : set;
 }
 
-/** Code nhân vật để chép: cả 3 hình (kèm độ dài thân trên giường nếu không phải Dài). */
+/** Code nhân vật để chép: cả 3 hình (kèm độ dài thân trên giường nếu khác mặc định Ngắn). */
 export function characterSource(set: CharacterSet): string {
   return "/** Nhân vật FocuSpace vẽ ở trang Xưởng vẽ (/studio): hình Phòng học, Sân vườn, Phòng ngủ. Dán code này vào ô Nhập code ở Xưởng vẽ để dùng cho phòng của bạn. */\n"
     + `import type { CharacterSet } from "./layout";\n\nexport const character${MARK}${JSON.stringify(pick(set), null, 2)};\n`;

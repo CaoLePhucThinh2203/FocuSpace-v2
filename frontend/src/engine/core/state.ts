@@ -45,7 +45,7 @@ function DEFAULT_BED(): BedState {
     clock: { on: false, vol: 0.4 }, items: [
     { id: uid(), type: "radio",    x: 284, y: 134, on: false, vol: 0.5, track: 0 },
     { id: uid(), type: "diffuser", x: 287, y: 124 - 16, on: true, vol: 0.4, track: 0 },
-    { id: uid(), type: "cat",      x: 206, y: 92 - 13, on: true, vol: 0.5, track: 0 },
+    { id: uid(), type: "cat",      x: 148, y: 128 - 13, on: true, vol: 0.5, track: 0 },   // nằm sàn dưới cửa sổ (PRD v6.9)
   ] };
 }
 function loadBed(b: Raw, d: BedState): BedState {
