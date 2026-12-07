@@ -5,11 +5,13 @@
 import { R, type Ctx } from "../../core/pixel";
 import { drawArt } from "../../core/pixelRenderer";
 import { DEFAULT_CHARACTER } from "../characters/defaultCharacter";
-import { CHARACTER_PARTS, bedOffset, type CharacterSet } from "../characters/layout";
+import { CHARACTER_PARTS, bedLengthOf, bedOffset, type BedLength, type CharacterSet } from "../characters/layout";
 
 /** Nhân vật đang dùng: mặc định hoặc bản người dùng tự vẽ, engine đặt lúc khởi động. */
 let character: CharacterSet = DEFAULT_CHARACTER;
 export function setCharacter(set: CharacterSet): void { character = set; }
+/** Độ dài thân người nằm ở Phòng ngủ (PRD v6.8). */
+export function bedLength(): BedLength { return bedLengthOf(character); }
 
 const { study: STUDY, garden: GARDEN, bed: BED } = CHARACTER_PARTS;
 

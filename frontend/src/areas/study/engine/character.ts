@@ -5,7 +5,7 @@
  * Code dán vào chỉ được đọc như dữ liệu JSON, không bao giờ chạy.
  */
 import { DEFAULT_CHARACTER } from "../../../engine/data/characters/defaultCharacter";
-import { CHARACTER_PARTS, PART_NAMES, type CharacterPart, type CharacterSet } from "../../../engine/data/characters/layout";
+import { CHARACTER_PARTS, PART_NAMES, isBedLength, type CharacterPart, type CharacterSet } from "../../../engine/data/characters/layout";
 import { validateArt } from "../../../engine/core/pixelRenderer";
 import type { ItemArt } from "../../../engine/data/types";
 import { colorsUsed } from "./pixelEdit";
@@ -42,7 +42,9 @@ export function validatePart(part: CharacterPart, x: unknown): string[] {
 /** Kiểm tra cả bộ 3 hình; mỗi lỗi ghi rõ thuộc hình nào. */
 export function validateCharacter(x: unknown): string[] {
   if (!isObj(x)) return ["Không phải dữ liệu nhân vật"];
-  return PART_NAMES.flatMap((p) => validatePart(p, x[p]).map((e) => `${CHARACTER_PARTS[p].label}: ${e}`));
+  const errors = PART_NAMES.flatMap((p) => validatePart(p, x[p]).map((e) => `${CHARACTER_PARTS[p].label}: ${e}`));
+  if (x.bedLength !== undefined && !isBedLength(x.bedLength)) errors.push("Độ dài thân trên giường phải là short, medium hoặc long");
+  return errors;
 }
 
 /** Chỉ giữ phần hình (type, palette, states) theo thứ tự trạng thái chuẩn. */
@@ -50,11 +52,13 @@ export function pickPart(part: CharacterPart, x: ItemArt): ItemArt {
   const states = Object.fromEntries(CHARACTER_PARTS[part].states.map((n) => [n, { ticks: x.states[n].ticks, frames: x.states[n].frames }]));
   return { type: CHARACTER_PARTS[part].type, palette: x.palette, states };
 }
+/** Giữ 3 hình và độ dài thân; Dài là mặc định nên không ghi (nhân vật, code cũ không có độ dài vẫn giống hệt). */
 function pick(x: CharacterSet): CharacterSet {
-  return Object.fromEntries(PART_NAMES.map((p) => [p, pickPart(p, x[p])])) as CharacterSet;
+  const set: CharacterSet = Object.fromEntries(PART_NAMES.map((p) => [p, pickPart(p, x[p])])) as Record<CharacterPart, ItemArt>;
+  return x.bedLength && x.bedLength !== "long" ? { ...set, bedLength: x.bedLength } : set;
 }
 
-/** Code nhân vật để chép: cả 3 hình. */
+/** Code nhân vật để chép: cả 3 hình (kèm độ dài thân trên giường nếu không phải Dài). */
 export function characterSource(set: CharacterSet): string {
   return "/** Nhân vật FocuSpace vẽ ở trang Xưởng vẽ (/studio): hình Phòng học, Sân vườn, Phòng ngủ. Dán code này vào ô Nhập code ở Xưởng vẽ để dùng cho phòng của bạn. */\n"
     + `import type { CharacterSet } from "./layout";\n\nexport const character${MARK}${JSON.stringify(pick(set), null, 2)};\n`;
