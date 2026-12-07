@@ -30,4 +30,14 @@ describe("GET /catalog/items (H6, H11) — integration", () => {
     await seedItemTypes(db);
     expect(await db.itemType.count()).toBe(18);
   });
+  it("seeder chạy được trên DB nạp theo thứ tự cũ (chèn đồ vật mới vào giữa danh mục, sort_order duy nhất)", async () => {
+    // DB nạp trước v6.6: chưa có catsit, Đèn bàn 16, Cốc 17
+    await db.itemType.delete({ where: { code: "catsit" } });
+    await db.itemType.update({ where: { code: "lamp" }, data: { sortOrder: 16 } });
+    await db.itemType.update({ where: { code: "cup" }, data: { sortOrder: 17 } });
+    await seedItemTypes(db);
+    const rows = await db.itemType.findMany({ orderBy: { sortOrder: "asc" }, select: { code: true, sortOrder: true } });
+    expect(rows.slice(-3)).toEqual([{ code: "catsit", sortOrder: 16 }, { code: "lamp", sortOrder: 17 }, { code: "cup", sortOrder: 18 }]);
+    expect(rows.map((r) => r.sortOrder)).toEqual(rows.map((_, i) => i + 1));
+  });
 });
