@@ -51,6 +51,25 @@ test.describe("UC.12 Trang chủ, Giới thiệu (Thịnh)", () => {
     await expect(page.getByRole("link", { name: "Tìm hiểu thêm" })).toHaveCount(0);
   });
 
+  test("AC-12.11 trang chủ: ảnh phòng tràn ngang, 3 tab đổi phòng với hiệu ứng mờ dần", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Không gian ảo giúp tập trung");
+    await expect(page.getByText("Có ba phòng: phòng học, phòng ngủ và sân vườn", { exact: false })).toBeVisible();
+    await expect(page.getByText("Để trải nghiệm tốt nhất, hãy đeo tai nghe")).toBeVisible();
+    const tabs = page.getByRole("tablist", { name: "Chọn phòng" }).getByRole("tab");
+    await expect(tabs).toHaveText(["Phòng học", "Phòng ngủ", "Sân vườn"]);
+    await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+    const hero = page.locator("main section").first();
+    for (const [i, name] of ["Phòng ngủ", "Sân vườn", "Phòng học"].entries()) {
+      await page.getByRole("tab", { name }).click();
+      await expect(page.getByRole("tab", { name })).toHaveAttribute("aria-selected", "true");
+      const img = hero.getByRole("img", { name });
+      await expect(img).toHaveCSS("transition-property", "opacity");
+      await expect(img).toHaveCSS("opacity", "1");   // ảnh phòng vừa chọn hiện hẳn sau khi mờ dần
+      expect(await hero.getByRole("img").count(), `chỉ 1 ảnh được đọc (lần ${i + 1})`).toBe(1);
+    }
+  });
+
   test("AC-12.6 toàn site dùng một font Be Vietnam Pro", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("main h1")).toBeVisible();   // trang chủ tải lười: chờ nội dung hiện rồi mới đọc font
