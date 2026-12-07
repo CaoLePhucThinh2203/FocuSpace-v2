@@ -17,7 +17,7 @@ FocuSpace v2 là bản **phát triển tiếp** từ đồ án cuối kỳ môn 
 - Âm thanh tổng hợp bằng Web Audio API, to nhỏ và lệch trái phải theo vị trí đồ vật; Bảng âm lượng; 6 bản nhạc Lo-fi.
 - Đồng hồ Pomodoro 4 nhịp học; Hẹn giờ ngủ 15/30/60 phút, giảm âm dần 2 phút cuối.
 - Tài khoản: đăng ký, đăng nhập, đổi tên, xóa tài khoản; tự lưu và đồng bộ trạng thái phòng lên máy chủ.
-- Thư viện 17 đồ vật và 5 khung cảnh từ cơ sở dữ liệu, lọc theo phòng và nhóm.
+- Thư viện 18 đồ vật và 5 khung cảnh từ cơ sở dữ liệu, lọc theo phòng và nhóm.
 - Thống kê số phút tập trung, số phiên Pomodoro theo 7 ngày, 30 ngày hoặc toàn bộ.
 
 ## Công nghệ
@@ -43,7 +43,7 @@ cp .env.example backend/.env        # Windows: copy .env.example backend\.env
 # Điền DATABASE_URL và JWT_SECRET vào backend/.env
 
 npm run db:migrate                  # tạo bảng
-npm run db:seed                     # nạp 17 đồ vật và 5 khung cảnh
+npm run db:seed                     # nạp 18 đồ vật và 5 khung cảnh
 
 npm run dev                         # Web: http://localhost:5173 · API: http://localhost:3000/api/v1
 ```

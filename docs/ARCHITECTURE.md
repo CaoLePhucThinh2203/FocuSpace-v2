@@ -37,7 +37,7 @@ Tài liệu mô tả thiết kế giải pháp CNTT cho FocuSpace bản chính t
 |------------------------|------------------------------------------------------------|---------------------------|---|
 | Giao diện & điều hướng | Bố cục, thanh công cụ, popover, chuyển ba không gian       | FR-UI-01→06, FR-NAV-01→03, FR-PAGE-03 | UC.01, UC.12 |
 | Ba không gian          | Phòng học, Phòng ngủ, Sân vườn với 5 khung cảnh            | FR-STUDY-01→08, FR-BED-01→07, FR-OUT-01→04 | UC.02 |
-| Đồ vật                 | Danh mục 17 loại, thêm/xóa/kéo, quy tắc đặt, giường mèo    | FR-ITEM-01→08 | UC.04 |
+| Đồ vật                 | Danh mục 18 loại, thêm/xóa/kéo, quy tắc đặt, giường mèo    | FR-ITEM-01→09 | UC.04 |
 | Âm thanh               | Chuỗi xử lý, công thức gain/pan, mixer, Master, mèo, đổi bài | FR-AUD-01→08              | UC.03 |
 | Thời gian              | Pomodoro, Hẹn giờ ngủ                                      | FR-TIME-01→03             | UC.05, UC.06 |
 | Lưu trữ                | LocalStorage, migrate dữ liệu cũ                           | FR-SAVE-01→04             | include Tự động lưu cục bộ |
@@ -187,7 +187,7 @@ AudioContext được tạo ở trạng thái tạm dừng và chỉ bật sau c
 | Số liệu KPI                      | Bảng quan hệ usage_sessions, pomodoro_sessions, client_errors                  | Cần truy vấn tổng hợp (trung bình, tỷ lệ, retention)                                                      |
 | Pomodoro / Hẹn giờ ngủ đang chạy | Chỉ trong bộ nhớ trình duyệt                                                   | Không giữ qua lần tải lại (FR-SAVE-04)                                                                    |
 | Danh mục đồ vật, khung cảnh | Bảng item_types, scenes; nạp bằng seeder từ shared/catalog | Trang Thư viện truy vấn và lọc theo phòng, nhóm; cùng một nguồn với engine (DRY) |
-| Nhân vật tự vẽ (Xưởng vẽ, FR-PAGE-09) | Chỉ LocalStorage (focuspace.character.v1, bản đang vẽ: focuspace.studio.draft); mang sang máy khác bằng file .ts | Dữ liệu nhỏ, chỉ dùng trên máy đó; không đổi CSDL, API (v6.1) |
+| Nhân vật tự vẽ (Xưởng vẽ, FR-PAGE-09) | Chỉ LocalStorage (focuspace.character.v2 từ v6.5: 3 hình Phòng học, Sân vườn, Phòng ngủ; bản đang vẽ: focuspace.studio.draft); mang sang máy khác bằng cách chép / dán code nhân vật | Dữ liệu nhỏ, chỉ dùng trên máy đó; không đổi CSDL, API (v6.1) |
 
 ### Thay đổi cấu trúc dữ liệu
 

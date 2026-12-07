@@ -6,7 +6,7 @@ Tài liệu API REST — FocuSpace bản chính thức
 |------------------------|-------------------------------------------------------------------------|
 | **Sản phẩm**           | FocuSpace — web app pixel art Lo-fi Semi-Sandbox                        |
 | **Phiên bản API**      | v1                                                                      |
-| **Phiên bản tài liệu** | v1.5 (thêm 4.1b thử Sentry 28/11/2026) · v1.4 (thống nhất với code 15/11/2026) · v1.3 (rút gọn 14/11/2026) · v1.0 phê duyệt 07/11/2026; v1.1 – v1.2 duyệt ở buổi họp kế hoạch 13/11/2026 |
+| **Phiên bản tài liệu** | v1.6 (thêm loại đồ vật `catsit` Mèo ngồi, 07/12/2026) · v1.5 (thêm 4.1b thử Sentry 28/11/2026) · v1.4 (thống nhất với code 15/11/2026) · v1.3 (rút gọn 14/11/2026) · v1.0 phê duyệt 07/11/2026; v1.1 – v1.2 duyệt ở buổi họp kế hoạch 13/11/2026 |
 | **Nguồn**              | docs/API.md · docs/DATABASE.md · docs/PRD.md · prototype/FocuSpace-Semi-Sandbox.html · docs/analysis/FocuSpace_Diagrams.drawio, Chương 1 Phân tích hệ thống |
 
 # 1. Tổng quan & Giới thiệu
@@ -1253,12 +1253,12 @@ Dùng trong GET /room-state (trường data) và PUT /room-state (trường data
 | study.fireOn / fireVol / fireSide           | boolean / number / string | Lò sưởi; fireSide "left" \| "right"                                                                                         |
 | study.rug                                   | integer                   | 0–3 (Đỏ rượu, Xanh rêu, Xanh lam, Kem len)                                                                                  |
 | study.lampOn                                | boolean                   | Đèn bàn                                                                                                                     |
-| study.items                                 | Item\[\]                  | ≤ 25 (BR-06); loại hợp lệ: tv, cat, clock, bigplant, plant, cactus, books, frame, candle, lamp, cup                                 |
+| study.items                                 | Item\[\]                  | ≤ 25 (BR-06); loại hợp lệ: tv, cat, clock, bigplant, plant, cactus, books, frame, candle, catsit, lamp, cup                         |
 | bed.weather                                 | string                    | "stars" \| "rain" \| "wind"                                                                                                 |
 | bed.curtain / windowOn / windowVol / lampOn | —                         | Như Phòng học; lampOn là đèn ngủ                                                                                            |
 | bed.wallClock                               | object                    | { on, vol } — tiếng tích tắc đồng hồ tường                                                                                  |
 | bed.rug                                     | integer                   | 0–3 (Tím sao, Xanh đêm, Hồng nhạt, Kem len)                                                                                 |
-| bed.items                                   | Item\[\]                  | ≤ 25 (BR-06); loại hợp lệ: catbed, radio, diffuser, vinyl, musicbox, fan, cat, clock, bigplant, plant, cactus, books, frame, candle |
+| bed.items                                   | Item\[\]                  | ≤ 25 (BR-06); loại hợp lệ: catbed, radio, diffuser, vinyl, musicbox, fan, cat, clock, bigplant, plant, cactus, books, frame, candle, catsit |
 | out.scene                                   | string                    | "city" \| "forest" \| "beach" \| "glacier" \| "hill"                                                                        |
 | out.on / out.vol                            | boolean / number          | Âm khung cảnh                                                                                                               |
 
@@ -1267,7 +1267,7 @@ Dùng trong GET /room-state (trường data) và PUT /room-state (trường data
 | **Trường** | **Kiểu**        | **Mô tả**                              |
 |------------|-----------------|----------------------------------------|
 | id         | string          | ≤ 16 ký tự                             |
-| type       | string          | Một trong 17 loại đồ vật (bảng item_types, GET /catalog/items)               |
+| type       | string          | Một trong 18 loại đồ vật (bảng item_types, GET /catalog/items)               |
 | x, y       | number          | Góc trên-trái trong hệ 320×180         |
 | on, vol    | boolean, number | Bật/tắt và âm lượng 0–1                |
 | track      | integer         | Tùy chọn, 0–2 (radio, vinyl)           |
@@ -1285,3 +1285,4 @@ Dùng trong GET /room-state (trường data) và PUT /room-state (trường data
 | v1.3 | 15/11/2026 | Rút gọn: bỏ dòng chú thích bản Word cũ, bảng nhóm endpoint trùng với bảng tóm tắt ở mục 1; Base URL production theo cách triển khai Vercel + Render; 5.2 Versioning còn 2 ý. Không đổi request/response, mã lỗi. |
 | v1.4 | 15/11/2026 | Thống nhất với code: cookie `fs_rt` SameSite=None ở production, Lax ở máy dev (§2, 4.2); Phụ lục A `study.items`, `bed.items` ≤ 25 (BR-06, G12). Không đổi endpoint. |
 | v1.5 | 28/11/2026 | Thêm 4.1b `GET /debug/sentry` (vận hành, chỉ bật khi `SENTRY_TEST_ROUTE=1`) để thử Sentry backend trên Render theo bản chấm thử lần 2 (#182). Không đổi các endpoint khác. |
+| v1.6 | 07/12/2026 | Phụ lục A: thêm loại đồ vật `catsit` (Mèo ngồi) vào loại hợp lệ của `study.items`, `bed.items`; danh mục 18 loại (PRD v6.6). Không đổi endpoint. |
