@@ -75,17 +75,155 @@ function drawSky(c: Ctx, sc: OutScene) {
   }
 }
 
-function fir(c: Ctx, x: number, base: number, h: number, col: string, shade: string, snow: boolean, lit?: string) {   // thông nhiều tầng: có bóng phải + mép bắt sáng nhẹ bên trái
-  const n = Math.max(3, Math.round(h / 8)), th = h / n, d = Math.max(1.4, (h * 0.24) / (n + 0.7));
-  R(c, x - 1, base - 3, 2, 3, "#36241d");
-  for (let y = 0; y < h; y++) {
-    const tier = Math.min(n - 1, Math.floor(y / th)), t = (y - tier * th) / th;
-    const hw = Math.max(1, Math.round(0.6 + tier * d + t * d * 1.9)), lip = t > 0.8 && tier > 0 ? 1 : 0, yy = base - 3 - h + y;
-    const left = x - hw - lip, width = (hw + lip) * 2 + 1;
-    R(c, left, yy, width, 1, col);
-    if (lit && t < 0.7 && hw >= 2) R(c, left, yy, Math.max(1, hw >> 1), 1, lit);
-    R(c, x + ((hw + lip) >> 1), yy, hw + lip - ((hw + lip) >> 1) + 1, 1, shade);
-    if (snow && t < 0.42) R(c, x - hw + 1, yy, Math.max(1, hw * 2 - 1), 1, t < 0.2 ? "#fffaf0" : "#dfecf8");
+function forestPine(
+  c: Ctx, x: number, base: number, h: number,
+  col: string, shade: string, lit: string, seed: number, near: boolean
+) {
+  // Gốc thân loe ngắn (lớp xa hòa theo màu sương, lớp gần dùng nâu gỗ)
+  const stumpH = Math.max(3, Math.round(h * 0.08));
+  const trunkMid = near ? "#4e382e" : shade;
+  const trunkLit = near ? "#735645" : col;
+  const trunkSh = near ? "#2e201e" : shade;
+  for (let dy = 0; dy < stumpH; dy++) {
+    const tw = Math.max(2, Math.round(h * 0.06 + (dy / stumpH) * Math.max(2, h * 0.06)));
+    const tx = Math.round(x - tw / 2);
+    const yy = base - stumpH + dy;
+    R(c, tx, yy, tw, 1, trunkMid);
+    if (tw >= 3) R(c, tx, yy, 1, 1, trunkLit);
+    if (tw >= 4) R(c, tx + tw - 1, yy, 1, 1, trunkSh);
+  }
+
+  // Tán thông rộng, nhiều tầng cành rủ có mép lá răng cưa (theo cây giữa-trái)
+  const crownH = h - stumpH, topY = base - h;
+  const n = Math.max(5, Math.round(crownH / 6.5)), th = crownH / n;
+  R(c, x, topY - 1, 1, 2, lit);
+
+  for (let t = 0; t < n; t++) {
+    const p = (t + 1) / n;
+    const ty = Math.round(topY + t * th);
+    const tierH = Math.max(4, Math.ceil(th) + 2);
+    const hL = ((seed * 17 + t * 31) & 7) - 3;
+    const hR = ((seed * 23 + t * 19) & 7) - 3;
+    const maxL = Math.max(2, Math.round(1.5 + Math.pow(p, 0.85) * h * 0.29 + hL * 0.45));
+    const maxR = Math.max(2, Math.round(1.5 + Math.pow(p, 0.85) * h * 0.29 + hR * 0.45));
+
+    for (let dy = 0; dy < tierH; dy++) {
+      const u = dy / (tierH - 1);
+      const spread = 0.35 + 0.65 * Math.sin(u * Math.PI * 0.72);
+      const wl = Math.max(1, Math.round(maxL * spread));
+      const wr = Math.max(1, Math.round(maxR * spread));
+      const jagL = (seed + t * 13 + dy * 7) % 3 === 0 ? 1 : 0;
+      const jagR = (seed + t * 11 + dy * 5) % 3 === 0 ? 1 : 0;
+      const lx = x - wl - jagL, rx = x + wr + jagR, w = rx - lx + 1, yy = ty + dy;
+
+      R(c, lx, yy, w, 1, col);
+      if (u < 0.48) R(c, lx, yy, Math.max(1, Math.round(wl * 0.75)), 1, lit);
+      if (u > 0.68) {
+        R(c, lx + 1, yy, Math.max(1, w - 1), 1, shade);
+      } else {
+        const sx = x + Math.max(0, Math.round(wr * 0.25));
+        R(c, sx, yy, Math.max(1, rx - sx + 1), 1, shade);
+      }
+      // Đầu cành rủ nhẹ ở hai mép tầng dưới
+      if (t >= 2 && dy === tierH - 1) {
+        R(c, x - maxL, yy + 1, 2, 1, shade);
+        R(c, x + maxR - 1, yy + 1, 2, 1, shade);
+      }
+    }
+    // Lộ thoáng thân tối ở khe giữa các tầng tán lớp gần
+    if (near && t >= 2 && t < n - 1) {
+      R(c, x - 1, ty + tierH - 2, 2, 2, trunkSh);
+      R(c, x - 1, ty + tierH - 2, 1, 1, trunkMid);
+    }
+  }
+}
+
+function glacierPine(
+  c: Ctx, x: number, base: number, h: number,
+  col: string, shade: string, lit: string, seed: number, near: boolean
+) {
+  // Thân gỗ nâu lộ rõ ở phần dưới (~22% chiều cao), loe nhẹ về gốc
+  const trunkH = Math.max(4, Math.round(h * 0.22));
+  const crownH = h - trunkH;
+  const topY = base - h;
+  const trMid = near ? "#4f3822" : "#56463c";
+  const trLit = near ? "#6b4d30" : "#6e5c50";
+  const trSh = near ? "#302013" : "#3c312b";
+
+  for (let dy = 0; dy < trunkH; dy++) {
+    const u = dy / Math.max(1, trunkH - 1);
+    const tw = Math.max(2, Math.round(h * 0.08 + u * Math.max(1.5, h * 0.06)));
+    const tx = Math.round(x - tw / 2);
+    const yy = base - trunkH + dy;
+    R(c, tx, yy, tw, 1, trMid);
+    if (tw >= 2) R(c, tx, yy, 1, 1, trLit);
+    if (tw >= 3) R(c, tx + tw - 1, yy, 1, 1, trSh);
+  }
+
+  // Tán thông hình chóp nhiều tầng cành xòe rộng + dải tuyết phủ lượn theo từng tầng
+  const n = Math.max(4, Math.round(crownH / 4.2));
+  const th = crownH / n;
+  const snowTop = near ? "#ffffff" : "#eef6fc";
+  const snowSh = near ? "#c8e0ea" : "#bfd4e4";
+
+  R(c, x, topY - 1, 1, 2, lit);
+
+  for (let t = 0; t < n; t++) {
+    const p = (t + 1) / n;
+    const ty = Math.round(topY + t * th);
+    const tierH = Math.max(3, Math.ceil(th) + 1);
+    const jitterL = ((seed * 13 + t * 17) & 3) - 1;
+    const jitterR = ((seed * 19 + t * 23) & 3) - 1;
+    const maxL = Math.max(2, Math.round(1 + Math.pow(p, 0.92) * h * 0.28 + jitterL * 0.35));
+    const maxR = Math.max(2, Math.round(1 + Math.pow(p, 0.92) * h * 0.28 + jitterR * 0.35));
+
+    // Vẽ tán lá xanh thông tối của tầng
+    for (let dy = 0; dy < tierH; dy++) {
+      const u = dy / Math.max(1, tierH - 1);
+      const spread = 0.28 + 0.72 * Math.pow(u, 0.78);
+      const wl = Math.max(1, Math.round(maxL * spread));
+      const wr = Math.max(1, Math.round(maxR * spread));
+      const jagL = (seed + t * 7 + dy * 5) % 3 === 0 ? 1 : 0;
+      const jagR = (seed + t * 11 + dy * 3) % 3 === 0 ? 1 : 0;
+      const lx = x - wl - jagL, rx = x + wr + jagR, w = rx - lx + 1, yy = ty + dy;
+
+      R(c, lx, yy, w, 1, col);
+      if (u < 0.45) R(c, lx, yy, Math.max(1, Math.round(wl * 0.65)), 1, lit);
+      if (u > 0.72) {
+        R(c, lx + 1, yy, Math.max(1, w - 1), 1, shade);
+      } else {
+        const sx = x + Math.max(0, Math.round(wr * 0.25));
+        R(c, sx, yy, Math.max(1, rx - sx + 1), 1, shade);
+      }
+      // Đầu lá vểnh nhẹ ở hai mép tầng dưới
+      if (t >= 2 && dy === tierH - 2) {
+        R(c, lx - 1, yy, 1, 1, lit);
+        R(c, rx + 1, yy, 1, 1, shade);
+      }
+    }
+
+    // Khe lộ nhẹ thân nâu giữa các tầng tán (chỉ ở lớp gần)
+    if (near && t >= 1 && t < n - 1 && (t + seed) % 2 === 0) {
+      R(c, x - 1, ty, 2, 1, trMid);
+    }
+
+    // Dải tuyết phủ chéo/lượn theo từng cành (trắng trên, xanh băng dưới)
+    const snowY = ty + Math.max(1, Math.floor(tierH * 0.4));
+    const swL = Math.max(1, Math.round(maxL * 0.78));
+    const swR = Math.max(1, Math.round(maxR * 0.78));
+    const dir = ((seed + t) & 1) ? 1 : -1;
+    const gap = t >= 2 && (t + seed) % 3 === 0;
+
+    for (let dx = -swL; dx <= swR; dx++) {
+      if (gap && Math.abs(dx) <= 1) continue;
+      // Tuyết lượn nhẹ tạo cảm giác cành trĩu tuyết thay vì vạch ngang cứng
+      const droop = Math.round((dx * dir) / Math.max(3, swL + 1) * 0.7);
+      const sy = Math.min(ty + tierH - 2, Math.max(ty, snowY + droop));
+      R(c, x + dx, sy, 1, 1, snowTop);
+      if (sy + 1 <= ty + tierH - 1 && ((dx + t + seed) & 3) !== 0) {
+        R(c, x + dx, sy + 1, 1, 1, snowSh);
+      }
+    }
   }
 }
 
@@ -200,14 +338,15 @@ function drawSceneForest(c: Ctx) {   // rừng thông 4 lớp mờ sương chuy�
   const r = rng(141);
   (
     [
-      ["#8bc6b6", "#78b3a4", "#9ed4c4", 94, 44, 26, 12, 0.26],
-      ["#53a292", "#438b7f", "#6ab5a4", 99, 40, 26, 14, 0.16],
-      ["#2d7a74", "#226462", "#3e8f86", 103, 44, 28, 17, 0.0],
-      ["#1c4660", "#14374f", "#295a74", 107, 48, 32, 24, 0.0],
-    ] as [string, string, string, number, number, number, number, number][]
-  ).forEach(([col, sh, lit, base, h0, hr, step, mist]) => {
+      ["#8bc6b6", "#78b3a4", "#9ed4c4", 94, 44, 24, 15, 0.26, false],
+      ["#53a292", "#438b7f", "#6ab5a4", 99, 42, 24, 18, 0.16, false],
+      ["#2d7a74", "#226462", "#3e8f86", 103, 46, 26, 22, 0.0, true],
+      ["#1c4660", "#14374f", "#295a74", 107, 50, 28, 28, 0.0, true],
+    ] as [string, string, string, number, number, number, number, number, boolean][]
+  ).forEach(([col, sh, lit, base, h0, hr, step, mist, near], layer) => {
     for (let x = -6; x < W + 10; x += step) {
-      fir(c, x + ((r() * step * 0.6) | 0), base, h0 + ((r() * hr) | 0), col, sh, false, lit);
+      const xx = x + ((r() * step * 0.55) | 0);
+      forestPine(c, xx, base, h0 + ((r() * hr) | 0), col, sh, lit, xx * 7 + layer * 31, near);
     }
     if (mist) R(c, 0, 40, W, base - 40, `rgba(214,240,230,${mist})`);
   });
@@ -277,14 +416,14 @@ function drawSceneGlacier(c: Ctx) {
     if (h - sn > 5 && (x * 7 + px) % 9 === 0) R(c, x, top + sn, 1, 5, lit ? "#f2e7d0" : "#9cb0d4");
   }
   const r = rng(143);
-  for (let x = -4; x < W + 8; x += 8) {
-    const xx = x + ((r() * 3) | 0), h = 12 + ((r() * 8) | 0);
-    fir(c, xx, 103, h, "#467d74", "#366660", true, "#5c9488");
+  for (let x = -4; x < W + 8; x += 12) {
+    const xx = x + ((r() * 4) | 0), h = 18 + ((r() * 8) | 0);
+    glacierPine(c, xx, 103, h, "#3a6964", "#284c4b", "#4e827a", xx * 5 + 1, false);
   }
   R(c, 0, 94, W, 8, "rgba(204,224,244,.15)");
-  for (let x = 2; x < W + 8; x += 11) {
-    const xx = x + ((r() * 4) | 0), h = 17 + ((r() * 9) | 0);
-    fir(c, xx, 108, h, "#1e4e46", "#163e39", true, "#2c665a");
+  for (let x = 2; x < W + 8; x += 16) {
+    const xx = x + ((r() * 5) | 0), h = 25 + ((r() * 9) | 0);
+    glacierPine(c, xx, 108, h, "#224743", "#142e2e", "#32615b", xx * 7 + 3, true);
   }
 }
 
