@@ -197,13 +197,15 @@ export function createSounds(E: Engine) {
     setInterval(() => { if (ctx && audioReady && E.ROOM.cur === "bed" && state.bed.clock.on) { wallTk = !wallTk; wallClockEm.oneShot(wallTk ? SHOT.tick : SHOT.tock, 1, true); } }, 1000);
   }
 
-  /** Chớp sấm (Phòng học, trời giông) theo đúng nhịp tiếng sấm trong lớp nền 12 giây (ambience.ts) */
+  /**
+   * Chớp sấm (Phòng học, trời giông, PRD v6.12): mỗi tiếng sấm phát ngẫu nhiên kèm lịch chớp đi trước tiếng sấm D / 343 giây (ambience.ts, thunder.ts).
+   * Chưa bật được âm thanh (trình duyệt chặn tự phát) thì chớp theo nhịp 20 giây cho trời vẫn có chớp.
+   */
   function lightningOn(): boolean {
     if (state.weather !== "storm") return false;
-    let ph;
-    if (ctx && audioReady && windowEm.cur) ph = ((ctx.currentTime - windowEm.cur.start) % 12 + 12) % 12;
-    else ph = (performance.now() / 1000) % 12;
-    return (ph > 2.6 && ph < 2.72) || (ph > 2.82 && ph < 2.9) || (ph > 8.1 && ph < 8.2);
+    if (ctx && audioReady && windowEm.cur) return windowEm.marked(ctx.currentTime);
+    const ph = (performance.now() / 1000) % 20;
+    return (ph > 2.6 && ph < 2.72) || (ph > 2.82 && ph < 2.9);
   }
 
   /** Âm lượng tổng (bảng âm lượng) */

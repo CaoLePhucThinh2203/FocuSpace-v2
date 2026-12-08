@@ -5,15 +5,25 @@
  */
 import type { Telemetry } from "../../../areas/garden/telemetry";
 import { LISTENERS, spatial, type Point, type RoomId, type Spatial } from "../../core/config";
-import { EVENT_LOOKAHEAD, EVENT_PUMP, nextGap, planEvents, renderLoop, renderOnce, type BedSpec, type Fill } from "./bed";
+import { EVENT_LOOKAHEAD, EVENT_PUMP, nextGap, planEvents, planSwell, renderLoop, renderOnce, type BedSpec, type Fill, type Swell } from "./bed";
 
 export type { Fill };
-/** Âm nền đã dựng (bed.ts): các vòng lặp phát cùng lúc + nhóm tiếng lẻ phát ngẫu nhiên */
-export interface Bed { loops: AudioBuffer[]; events: { variants: AudioBuffer[]; perMin: number; gain?: readonly [number, number] }[] }
+/** Âm nền đã dựng (bed.ts): các vòng lặp phát cùng lúc + nhóm tiếng lẻ phát ngẫu nhiên + cơn to/nhỏ lúc chạy */
+export interface Bed {
+  loops: AudioBuffer[];
+  events: { variants: AudioBuffer[]; perMin: number; gain?: readonly [number, number]; regular?: number; delay?: readonly number[]; marks?: readonly (readonly [number, number])[][] }[];
+  swell?: Swell;
+}
 /** Thứ một nguồn âm phát lặp: một bộ đệm (nhạc Lo-fi) hoặc âm nền nhiều lớp */
 export type Sound = AudioBuffer | Bed;
-/** Đang phát: s = vòng lặp đầu (không có nếu âm chỉ gồm tiếng lẻ), srcs = mọi vòng lặp, shots = tiếng lẻ đã đặt lịch */
-interface Playing { key: Sound; s: AudioBufferSourceNode | undefined; srcs: AudioBufferSourceNode[]; g: GainNode; start: number; shots: Set<AudioBufferSourceNode>; timer: ReturnType<typeof setTimeout> | 0 }
+/**
+ * Đang phát: s = vòng lặp đầu (không có nếu âm chỉ gồm tiếng lẻ), srcs = mọi vòng lặp, shots = tiếng lẻ đã đặt lịch, m = độ to theo cơn (nếu có),
+ * marks = các khoảng thời gian (giờ AudioContext) tiếng lẻ đã đặt lịch báo ra ngoài (ánh chớp).
+ */
+interface Playing {
+  key: Sound; s: AudioBufferSourceNode | undefined; srcs: AudioBufferSourceNode[]; g: GainNode; m: GainNode | null; start: number;
+  shots: Set<AudioBufferSourceNode>; timer: ReturnType<typeof setTimeout> | 0; marks: [number, number][];
+}
 type AudioCtor = typeof AudioContext;
 
 /** Âm nền: nguồn phát nhạc / tích tắc / ngoài cửa sổ / lò sưởi — to đều mọi vị trí, nghe đều hai tai */
@@ -73,7 +83,10 @@ export function createAudioGraph(tel: Telemetry, masterGain: number): AudioGraph
     if (!ctx) return null;
     return {
       loops: spec.loops.map(l => toBuffer(renderLoop(l, SR))),
-      events: (spec.events ?? []).map(p => ({ variants: p.variants.map(f => toBuffer(renderOnce(p.sec, f, SR))), perMin: p.perMin, gain: p.gain })),
+      events: (spec.events ?? []).map(p => ({
+        variants: p.variants.map(f => toBuffer(renderOnce(p.sec, f, SR, p.mono ? 1 : 2))), perMin: p.perMin, gain: p.gain, regular: p.regular, delay: p.delay, marks: p.marks,
+      })),
+      swell: spec.swell,
     };
   }
   const fade = ctx ? ctx.createGain() : null;
@@ -122,7 +135,9 @@ export class Emitter {
     const bed = "loops" in snd ? snd : null, loops = bed ? bed.loops : [snd as AudioBuffer];
     if (!loops.length && !bed?.events.length) return;
     const now = ctx.currentTime, t = this.cur ? xf : 0.3;   // bật lần đầu (chưa có âm cũ) vẫn vào trong 0,3 giây
-    const g = ctx.createGain(); g.gain.value = 0; g.connect(this.input);
+    const g = ctx.createGain(); g.gain.value = 0;
+    const m = bed?.swell ? ctx.createGain() : null;   // cơn to/nhỏ: nút riêng sau g để không đụng lịch chuyển âm của g
+    if (m) { g.connect(m); m.connect(this.input); } else g.connect(this.input);
     const srcs = loops.map(b => { const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(now); return s; });
     if (t > 0.3) this.g.powerRamp(g.gain, 1, t); else { g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + t); }
     if (this.cur) {
@@ -130,27 +145,41 @@ export class Emitter {
       if (t > 0.3) this.g.powerRamp(o.g.gain, 0, t); else this.g.ramp(o.g.gain, 0, t);
       stopPlaying(o, now + t + 0.05);
     }
-    this.cur = { key: snd, s: srcs[0], srcs, g, start: now, shots: new Set(), timer: 0 };
-    if (bed?.events.length) this.pumpEvents(this.cur, bed.events);
+    this.cur = { key: snd, s: srcs[0], srcs, g, m, start: now, shots: new Set(), timer: 0, marks: [] };
+    if (bed && (bed.events.length || bed.swell)) this.pumpEvents(this.cur, bed);
   }
-  /** Tiếng lẻ phát ngẫu nhiên: mỗi EVENT_PUMP giây đặt lịch các tiếng trong EVENT_LOOKAHEAD giây tới, theo giờ của AudioContext (bed.ts planEvents) */
-  private pumpEvents(p: Playing, pools: Bed["events"]): void {
-    const ctx = this.g.ctx!, next = pools.map(q => p.start + nextGap(Math.random, q.perMin));
+  /**
+   * Tiếng lẻ phát ngẫu nhiên và cơn to/nhỏ: mỗi EVENT_PUMP giây đặt lịch các tiếng (bed.ts planEvents) và các điểm cơn (planSwell)
+   * trong EVENT_LOOKAHEAD giây tới, theo giờ của AudioContext.
+   */
+  private pumpEvents(p: Playing, bed: Bed): void {
+    const ctx = this.g.ctx!, pools = bed.events, next = pools.map(q => p.start + nextGap(Math.random, q.perMin, q.regular));
+    let swellNext = p.start + (bed.swell?.every ?? 0);
+    if (p.m) p.m.gain.setValueAtTime(1, p.start);
     const pump = () => {
       const horizon = ctx.currentTime + EVENT_LOOKAHEAD;
+      if (bed.swell && p.m) {
+        const plan = planSwell(bed.swell, Math.max(swellNext, ctx.currentTime), horizon, Math.random);
+        swellNext = plan.next;
+        plan.points.forEach(e => p.m!.gain.linearRampToValueAtTime(e.g, e.t));
+      }
       pools.forEach((q, k) => {
         const plan = planEvents(q, Math.max(next[k], ctx.currentTime), horizon, Math.random);
         next[k] = plan.next;
         plan.events.forEach(e => {
           const s = ctx.createBufferSource(), eg = ctx.createGain(); s.buffer = q.variants[e.v]; eg.gain.value = e.gain;
-          s.connect(eg); eg.connect(p.g); s.start(e.t);
+          s.connect(eg); eg.connect(p.g); s.start(e.t + (q.delay?.[e.v] ?? 0));
+          q.marks?.[e.v]?.forEach(([a, b]) => p.marks.push([e.t + a, e.t + b]));
           p.shots.add(s); s.onended = () => { p.shots.delete(s); eg.disconnect(); };
         });
       });
+      p.marks = p.marks.filter(([, b]) => b > ctx.currentTime);
       p.timer = setTimeout(pump, EVENT_PUMP * 1000);
     };
     pump();
   }
+  /** Lúc t (giờ AudioContext) có nằm trong khoảng báo ra ngoài nào của âm đang phát không (ánh chớp trước tiếng sấm) */
+  marked(t: number): boolean { return !!this.cur?.marks.some(([a, b]) => t >= a && t < b); }
   calc(x: number, y: number): Spatial { return this.bg ? { d: Math.hypot(x - this.L.x, y - this.L.y), gain: BG_GAIN, pan: 0, bg: true } : spatial(x, y, this.L); }
   setLevel(on: boolean, vol: number): void { if (this.g.ctx) this.g.ramp(this.user.gain, on ? vol * this.scale : 0, 0.2); }
   setPos(x: number, y: number, instant?: boolean): void {

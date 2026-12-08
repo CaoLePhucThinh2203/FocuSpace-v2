@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { rng } from "../../core/pixel";
 import { ambience } from "./ambience";
-import { mixBed, nextGap, planEvents, renderLoop, type BedSpec } from "./bed";
-import { peak, repetition, rmsDb, seamJump } from "./metrics";
+import { mixBed, nextGap, planEvents, planSwell, renderLoop, type BedSpec } from "./bed";
+import { peak, profile, repetition, rmsDb, seamJump, type Profile } from "./metrics";
 import { createSynth } from "./synth";
 
 /* Âm nền GĐ1 chống lặp (PRD v6.11). Đo ở 24 kHz cho nhanh; các công thức không đổi theo tần số lấy mẫu nên số đo gần như ở 48 kHz. */
@@ -43,8 +43,39 @@ describe("ambience — âm nền nhiều lớp (PRD v6.11)", () => {
     expect(a[0]).not.toEqual(a[1]);   // hai tai khác nhau (âm rộng, không dồn giữa đầu)
   });
 
-  it("lớp nền giông dài 12 giây (chớp sấm khớp theo lớp này)", () => {
-    expect(A.beds.storm.loops[0].sec).toBe(12);
+  it("giông: sấm phát ngẫu nhiên, ánh chớp lóe trước tiếng sấm (PRD v6.12)", () => {
+    const thunder = A.beds.storm.events!.find(p => p.mono)!;
+    expect(thunder.variants.length).toBeGreaterThanOrEqual(4);
+    thunder.variants.forEach((_, v) => {
+      const delay = thunder.delay![v], marks = thunder.marks![v];
+      expect(delay).toBeGreaterThan(2); expect(delay).toBeLessThan(13);   // tia sét cách 0,9–4,2 km: tiếng tới sau 2,5–12 giây
+      expect(marks.length).toBeGreaterThanOrEqual(1);
+      marks.forEach(([a, b]) => { expect(a).toBeGreaterThanOrEqual(0); expect(b).toBeGreaterThan(a); expect(b).toBeLessThan(delay); });
+    });
+  });
+});
+
+/* GĐ2 âm thật (PRD v6.12): số đo của âm nằm trong khoảng đo được trên bản ghi thật (Wikimedia Commons). */
+type Range = Partial<Record<"centroid" | "onsets6" | "onsets10" | "env2s" | "corrLR", [number, number]>>;
+const REAL: Record<string, Range> = {
+  rain: { centroid: [1500, 3000], onsets6: [1, 20], onsets10: [0.3, 10], env2s: [0.4, 2], corrLR: [0.1, 0.97] },
+  storm: { centroid: [600, 2200], onsets6: [1, 20], env2s: [0.5, 4], corrLR: [0.1, 0.97] },
+  roof: { centroid: [1300, 2200], onsets6: [0.4, 5], env2s: [0.3, 2], corrLR: [0.2, 0.8] },   // mưa trên mái ngói thu từ gác: trọng tâm ~1,7 kHz, tương quan 0,47
+  fire: { centroid: [900, 4500], onsets6: [8, 25], onsets10: [2, 10], env2s: [0.3, 2.5], corrLR: [0.5, 1] },   // lửa trại, lò sưởi thật: 15–20 / 3,6–7,5 tiếng tách mỗi giây
+  sunset: { centroid: [500, 1800], env2s: [1, 5], corrLR: [0.1, 0.8] },   // sóng biển thật: trọng tâm 850–1400 Hz (bản thật có thêm tiếng xèo 8 kHz), lên xuống theo con sóng, tương quan 0,1–0,6
+  beach: { centroid: [500, 1800], env2s: [1, 5], corrLR: [0.1, 0.8] },
+  forest: { centroid: [2500, 4500], onsets6: [0, 3], env2s: [1.5, 4] },   // gió qua rừng thật: tiếng lá trội, trọng tâm ~3,4 kHz, lên xuống theo cơn (env2s 2,6), gần như không tiếng gõ
+  glacier: { centroid: [300, 900], env2s: [0.8, 4], corrLR: [0, 0.5] },   // gió nơi trống trải (Abisko): trọng tâm ~460 Hz, tương quan hai tai ~0,2
+};
+describe("âm thật — số đo khớp bản ghi thật (PRD v6.12)", () => {
+  it.each(Object.keys(REAL))("%s", k => {
+    const [L, R] = mixBed(ALL[k], SR, 40, rng(2)), p: Profile = profile(L, R, SR);
+    for (const [m, [lo, hi]] of Object.entries(REAL[k]) as [keyof Range, [number, number]][]) {
+      expect(p[m], m).toBeGreaterThanOrEqual(lo); expect(p[m], m).toBeLessThanOrEqual(hi);
+    }
+    // nền (mưa, gió…) không lặp lộ; tiếng sấm (mono, vài giây mỗi tiếng) không tính
+    const bed: BedSpec = { ...ALL[k], events: ALL[k].events?.filter(p => !p.mono) };
+    expect(repetition(mixBed(bed, SR, 40, rng(2))[0], SR).score).toBeLessThan(0.5);
   });
 });
 
@@ -66,6 +97,31 @@ describe("bed — vòng lặp và tiếng lẻ", () => {
   it("khoảng cách giữa hai tiếng lẻ ngẫu nhiên, không đều", () => {
     const r = rng(9), g = Array.from({ length: 200 }, () => nextGap(r, 60));
     expect(Math.max(...g) / Math.min(...g)).toBeGreaterThan(4);
+  });
+
+  it("tiếng lẻ đều đặn (regular, PRD v6.12): khoảng cách = trung bình × (1 ± regular), trung bình đúng perMin", () => {
+    const r = rng(11), g = Array.from({ length: 2000 }, () => nextGap(r, 60, 0.2));
+    expect(Math.min(...g)).toBeGreaterThanOrEqual(0.8);
+    expect(Math.max(...g)).toBeLessThanOrEqual(1.2);
+    expect(g.reduce((a, b) => a + b, 0) / g.length).toBeCloseTo(1, 1);
+    const { events } = planEvents({ variants: [0], perMin: 60, regular: 0.1 }, 0, 600, rng(12));
+    expect(events.length).toBeGreaterThan(590); expect(events.length).toBeLessThan(610);
+  });
+
+  it("cơn to/nhỏ lúc chạy (swell, PRD v6.12): điểm cách nhau every × 0,6–1,4, độ to trong ±db dB; mixBed nhân đúng đường cơn", () => {
+    const { points, next } = planSwell({ db: 2, every: 2 }, 5, 600, rng(13));
+    expect(points[0].t).toBe(5); expect(next).toBeGreaterThanOrEqual(600);
+    points.forEach((p, i) => { if (i) { expect(p.t - points[i - 1].t).toBeGreaterThanOrEqual(1.2); expect(p.t - points[i - 1].t).toBeLessThanOrEqual(2.8); } });
+    const db = points.map(p => 20 * Math.log10(p.g));
+    expect(Math.max(...db)).toBeLessThanOrEqual(2); expect(Math.min(...db)).toBeGreaterThanOrEqual(-2);
+    expect(Math.max(...db) - Math.min(...db)).toBeGreaterThan(3);   // thật sự lên xuống
+    const flat: BedSpec = { loops: [{ sec: 1, fill: (d, len) => d.fill(1, 0, len), seam: "exact" }] };
+    const x = mixBed({ ...flat, swell: { db: 2, every: 2 } }, 1000, 60, rng(14), 1)[0];
+    expect(x[0]).toBeCloseTo(1, 6);   // bắt đầu ở 1
+    expect(Math.max(...x)).toBeLessThanOrEqual(Math.pow(10, 2 / 20) + 1e-6);
+    expect(Math.min(...x)).toBeGreaterThanOrEqual(Math.pow(10, -2 / 20) - 1e-6);
+    let maxStep = 0; for (let i = 1; i < x.length; i++) maxStep = Math.max(maxStep, Math.abs(x[i] - x[i - 1]));
+    expect(maxStep).toBeLessThan(0.001);   // đi thẳng, không nhảy bậc
   });
 
   it("seam exact giữ nguyên bộ đệm; xfade trộn đuôi vào đầu", () => {

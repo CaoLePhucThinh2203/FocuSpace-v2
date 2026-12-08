@@ -4,6 +4,12 @@
  */
 import { rng } from "../../core/pixel";
 import type { Fill } from "./bed";
+import { createBirds } from "./birds";
+import { createFire } from "./fire";
+import { createRain } from "./rain";
+import { createThunder } from "./thunder";
+import { createWaves } from "./waves";
+import { createWind } from "./wind";
 
 /* Tiếng rù rù (PRD v5.19, bản "L1 br vừa" rồi "N1" bớt đục, người dùng chọn sau khi nghe thử, đối chiếu một bản ghi mèo thật):
    - mỗi nhịp là một đợt rung mềm gồm 7 âm trầm 110–460 Hz (âm 460 Hz rất nhỏ để bớt đục — bản "N1"), cao độ và pha đổi ngẫu nhiên mỗi nhịp (không vùng vang cố định → không thành tiếng trống,
@@ -16,75 +22,8 @@ const PURR = { rate: 24, rateIn: 25.5, jitter: 0.14, shimmer: 0.25, breath: 3.6,
   freqs: [110, 150, 195, 245, 310, 390, 460], tilt: 0.78, spread: 0.12, burst: 1.1, rise: 0.2, trillHz: 60, trillDepth: 0.5, gain: 0.227 };
 
 export function createSynth(SR: number) {
-  function addDrop(d: Float32Array, at: number, f: number, amp: number, dur: number): void {
-    const n = Math.floor(dur * SR);
-    for (let i = 0; i < n && at + i < d.length; i++) {
-      const t = i / SR; d[at + i] += Math.sin(2 * Math.PI * f * t * (1 - t * 4)) * amp * Math.exp(-t / (dur / 5));
-    }
-  }
   /* GĐ1 chống lặp (PRD v6.11): âm có tiếng lẻ tách làm nền (vòng lặp) + hạt/tiếng lẻ (lớp vòng lặp lệch độ dài, hoặc phát ngẫu nhiên lúc chạy — xem ambience.ts).
      Âm sắc giữ như cũ: cùng công thức, cùng mật độ trung bình. */
-  /** Nền mưa: nhiễu lọc thấp, chưa có hạt */
-  function rainBedFill(heavy: boolean): Fill {
-    return (d, len, c) => {
-      const r = rng(11 + c * 7 + (heavy ? 100 : 0)); let p = 0, q = 0;
-      for (let i = 0; i < len; i++) { const w = r() * 2 - 1; p = 0.97 * p + 0.03 * w; q = 0.6 * q + 0.4 * w; d[i] = (p * 2.2 + q * 0.25) * (heavy ? 0.55 : 0.4); }
-    };
-  }
-  /** Hạt rơi lộp độp: perSec hạt mỗi giây, cao độ f0…f0+fr Hz, độ to tối đa amp */
-  function dropsFill(seed: number, perSec: number, f0: number, fr: number, amp: number, dur: number): Fill {
-    return (d, len, c) => {
-      const r = rng(seed + c * 7);
-      for (let k = 0; k < perSec * len / SR; k++) addDrop(d, Math.floor(r() * len), f0 + r() * fr, amp * r(), dur);
-    };
-  }
-  const rainDropsFill = dropsFill(13, 20, 1800, 3200, 0.08, 0.012), heavyDropsFill = dropsFill(113, 43.3, 1800, 3200, 0.12, 0.012);
-  /** Nền giông: mưa to + 2 tiếng sấm lúc 3,0 và 8,6 giây (chớp sấm khớp theo lịch này, xem lightningOn) */
-  const stormBedFill: Fill = (d, len, c) => {
-    rainBedFill(true)(d, len, c);
-    const r = rng(77 + c);
-    [[3.0, 0.9, 4.5], [8.6, 0.5, 3]].forEach(([at, amp, dec]) => {
-      let p = 0, p2 = 0; const s0 = Math.floor(at * SR);
-      for (let i = s0; i < len; i++) {
-        const t = (i - s0) / SR; const env = Math.min(1, t / 0.25) * Math.exp(-t / dec * 1.6) * (0.75 + 0.25 * Math.sin(t * 9));
-        p = 0.985 * p + 0.015 * (r() * 2 - 1); p2 = 0.9 * p2 + 0.1 * p;
-        d[i] += p2 * 9 * amp * env;
-      }
-    });
-  };
-  /** Nền trời quang: gió rất nhẹ, nhấp nhô chu kỳ 8 giây */
-  const birdsBedFill: Fill = (d, len, c) => {
-    const r = rng(5 + c); let p = 0;
-    for (let i = 0; i < len; i++) { p = 0.995 * p + 0.005 * (r() * 2 - 1); d[i] = p * 0.9 * (0.7 + 0.3 * Math.sin(2 * Math.PI * i / (8 * SR))); }
-  };
-  /** Một tràng chim hót 2–5 tiếng (biến thể k), dài tối đa 0,7 giây */
-  function birdPhrase(k: number): Fill {
-    return (d, len, c) => {
-      const rc = rng(42 + k * 13), notes = 2 + Math.floor(rc() * 4), base = 2800 + rc() * 1800, gR = 0.7 + rc() * 0.6, gain = (0.05 + rc() * 0.06) * (c ? gR : 1);
-      for (let n = 0; n < notes; n++) {
-        const s0 = Math.floor(n * 0.11 * SR), dur = 0.07 + rc() * 0.04, n0 = Math.floor(dur * SR), sw = 600 + rc() * 1400; let ph = 0;
-        for (let i = 0; i < n0 && s0 + i < len; i++) {
-          const t = i / n0; ph += 2 * Math.PI * (base + sw * Math.sin(Math.PI * t)) / SR;
-          d[s0 + i] += Math.sin(ph) * Math.sin(Math.PI * t) * gain;
-        }
-      }
-    };
-  }
-  /** Nền lò sưởi: tiếng lửa cháy ù trầm */
-  const fireBedFill: Fill = (d, len, c) => {
-    const r = rng(3 + c); let p = 0, q = 0;
-    for (let i = 0; i < len; i++) { p = 0.996 * p + 0.004 * (r() * 2 - 1); q = 0.8 * q + 0.2 * (r() * 2 - 1); d[i] = p * 3.5 + q * 0.03; }
-  };
-  /** Tiếng lép bép: big = tiếng nổ to (2,6 lần/giây), không thì tiếng tí tách nhỏ (19,4 lần/giây) — tổng 22 lần/giây như cũ */
-  function crackleFill(big: boolean): Fill {
-    return (d, len, c) => {
-      const r = rng((big ? 23 : 13) + c), n = Math.floor(len / SR * (big ? 2.64 : 19.36));
-      for (let k = 0; k < n; k++) {
-        const at = Math.floor(r() * len), l = Math.floor((big ? 0.012 : 0.003 + r() * 0.004) * SR), a = big ? 0.5 : 0.08 + r() * 0.2;
-        for (let i = 0; i < l && at + i < len; i++) d[at + i] += (r() * 2 - 1) * a * Math.exp(-i / (l / 3));
-      }
-    };
-  }
   const staticFill: Fill = (d, len, c) => { const r = rng(9 + c); let p = 0; for (let i = 0; i < len; i++) { p = 0.55 * p + 0.45 * (r() * 2 - 1); d[i] = p * 0.32; } };
   const meowFill: Fill = (d, len, c) => {   // tiếng "meo": cao độ vút lên rồi trượt xuống liên tục tới hết (không giữ nốt cố định ở đuôi), formant "e" → "ow"
     const r = rng(51 + c), dur = len / SR; let ph = 0, jit = 0, br = 0;
@@ -153,30 +92,27 @@ export function createSynth(SR: number) {
         }
     }
   };
-  const snowNightFill: Fill = (d, len, c) => {   // đêm thành phố có tuyết, nghe từ trong phòng: tuyết hút âm cao nên mọi thứ trầm, đục, thưa
-    const r = rng(71 + c), dur = len / SR;
-    let b = 0, p = 0, q = 0, s1 = 0, s2 = 0, m = 0;
-    const cars = [[2.5, 4.5, 0, 1], [12, 5.5, 1, 0]];   // xe lội bùn tuyết ở xa: [bắt đầu (s), dài (s), từ trái/phải, tới]
-    for (let i = 0; i < len; i++) {
-      const t = i / SR, n = r() * 2 - 1;
-      b = 0.99 * b + 0.01 * n;                                  // 1. tiếng ù thành phố rất trầm
-      const swell = 0.85 + 0.15 * Math.sin(2 * Math.PI * t / dur + c);   // gió gần như đều, không giật từng cơn
-      p = 0.99 * p + 0.01 * n; q = 0.9 * q + 0.1 * p;             // 2. không khí lặng, chỉ phảng phất gió
-      let v = b * 0.9 + q * 0.9 * swell;
-      for (const [t0, len0, a, z] of cars) {                       // 3. tiếng "xè…" bánh xe qua bùn tuyết, chạy ngang từ bên này sang bên kia
-        const u = (t - t0) / len0; if (u <= 0 || u >= 1) continue;
-        const env = Math.pow(Math.sin(Math.PI * u), 2), k = 0.04 + 0.06 * env;   // xe tới gần thì tiếng sáng hơn một chút
-        s1 += k * (n - s1); s2 += k * (s1 - s2);
-        v += (s2 * 0.9 + (r() < 0.003 * env ? n * 0.12 : 0)) * env * (0.25 + 0.75 * (c ? a + (z - a) * u : 1 - a - (z - a) * u));   // + tiếng lép nhép lác đác của bùn
+  /** Đêm thành phố có tuyết, nghe từ trong phòng (gió: wind.ts): tiếng ù thành phố rất trầm, đã lọc qua lớp kính cửa sổ */
+  const snowCityFill: Fill = (d, len, c) => {
+    const r = rng(71 + c); let b = 0, m = 0;
+    for (let i = 0; i < len; i++) { b = 0.99 * b + 0.01 * (r() * 2 - 1); m = 0.82 * m + 0.18 * b * 0.9; d[i] = m; }
+  };
+  /** Tiếng lẻ: xe lội bùn tuyết ở xa "xè…", chạy ngang từ bên này sang bên kia trong 4–6 giây (xe tới gần thì sáng hơn, lép nhép lác đác), qua lớp kính */
+  function slushCar(k: number): Fill {
+    const q = rng(81 + k * 13), dur = 4 + 2 * q(), a = k % 2, z = 1 - a;
+    return (d, len, c) => {
+      const r = rng(71 + k * 7 + c); let s1 = 0, s2 = 0, m = 0;
+      for (let i = 0; i < len; i++) {
+        const u = i / SR / dur, n = r() * 2 - 1; let v = 0;
+        if (u < 1) {
+          const env = Math.pow(Math.sin(Math.PI * u), 2), kf = 0.04 + 0.06 * env;
+          s1 += kf * (n - s1); s2 += kf * (s1 - s2);
+          v = (s2 * 0.9 + (r() < 0.003 * env ? n * 0.12 : 0)) * env * (0.25 + 0.75 * (c ? a + (z - a) * u : 1 - a - (z - a) * u));
+        }
+        m = 0.82 * m + 0.18 * v; d[i] += m;
       }
-      m = 0.82 * m + 0.18 * v; d[i] = m;                           // lọc qua lớp kính cửa sổ: đục hơn
-    }
-  };
-  const roofBedFill: Fill = (d, len, c) => {   // nền mưa trên mái (hạt rơi: roofDropsFill, lớp riêng)
-    const r = rng(81 + c); let p = 0, q = 0;
-    for (let i = 0; i < len; i++) { p = 0.94 * p + 0.06 * (r() * 2 - 1); q = 0.9 * q + 0.1 * p; d[i] = q * 2.6; }
-  };
-  const roofDropsFill = dropsFill(83, 40, 700, 1100, 0.05, 0.02);
+    };
+  }
   /* Máy xông tinh dầu siêu âm: máy thật rất êm (nhà sản xuất ghi ~18–26 dB), chỉ nghe thỉnh thoảng ùng ục khẽ (không có tiếng xì hơi sương):
      đôi khi 2–3 bọt liền nhau; bọt trầm (200–600 Hz), cao độ nhích lên khi bọt vỡ. Mỗi biến thể k là một bọt hoặc một chùm, phát ngẫu nhiên lúc chạy
      (trước GĐ1: mỗi tai một chuỗi bọt riêng ~2 lần/giây; nay mỗi bọt một vị trí ngẫu nhiên giữa hai tai, 3,6 lần/giây cho cả hai tai — độ to mỗi tai như cũ). */
@@ -210,17 +146,8 @@ export function createSynth(SR: number) {
       d[i] = (a * 6 + b * 0.22) * (0.82 + 0.18 * Math.sin(2 * Math.PI * t / 6 + c));
     }
   };
-  const wavesFill: Fill = (d, len, c) => {                 // sóng biển: chu kỳ 7 giây, hai tai lệch pha
-    const r = rng(111 + c); let p = 0, q = 0;
-    for (let i = 0; i < len; i++) {
-      const t = i / SR, swell = Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * t / 7 + c * 0.9 - 1.2), 2.2), w = r() * 2 - 1;
-      p = 0.9 * p + 0.1 * w; q = 0.995 * q + 0.005 * w;
-      d[i] = q * 7 * (0.35 + swell * 0.9) + p * 0.35 * swell * swell;
-    }
-  };
 
   /* ---------- Khung cảnh Sân vườn ---------- */
-  const pg = (pos: number, c: number) => c ? 0.25 + 0.75 * pos : 0.25 + 0.75 * (1 - pos);   // pos 0 = trái, 1 = phải
   const cityFill: Fill = (d, len, c) => {   // đường phố đông xe: chỉ còn tiếng ù trầm của dòng xe, nhấp nhô chậm (không tiếng xì, không tiếng xe lướt qua)
     const r = rng(131 + c * 5); let b = 0, b2 = 0, b3 = 0, a1 = 0, a2 = 0, lo = 0;
     for (let i = 0; i < len; i++) {
@@ -238,96 +165,22 @@ export function createSynth(SR: number) {
       m = 0.85 * m + 0.15 * v; d[i] = m * 0.07 * (c ? 0.8 : 1);
     }
   };
-  /** Nền rừng: gió xào xạc qua tán lá, chu kỳ 8 giây */
-  const forestBedFill: Fill = (d, len, c) => {
-    const r = rng(141 + c * 5); let p = 0, q = 0, u = 0;
+  const glacierFill: Fill = (d, len, c) => {   // núi băng tuyết rơi: tiếng "sss" tuyết rơi cực khẽ, hợp âm dịu kiểu lofi (không khí lặng, gió xa trên sườn núi: wind.ts)
+    const r = rng(161 + c * 5); let s1 = 0, s2 = 0;
     for (let i = 0; i < len; i++) {
-      const t = i / SR, w = r() * 2 - 1, g = Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * t / 8 + c * 0.9 - 0.6), 2);
-      p = 0.55 * p + 0.45 * w; q = 0.9 * q + 0.1 * p; u = 0.99 * u + 0.01 * w;
-      d[i] = ((p - q) * (0.08 + 0.4 * g) + u * 4 * (0.25 + 0.75 * g)) * 0.4;   // gió xào xạc nhỏ lại
-    }
-  };
-  /** Một tràng chim rừng 2–6 tiếng ở một vị trí trái/phải (biến thể k), dài tối đa 1 giây */
-  function forestBird(k: number): Fill {
-    return (d, len, c) => {
-      const rs = rng(911 + k * 13), base = 2200 + rs() * 2200, n = 2 + Math.floor(rs() * 5), gap = 0.09 + rs() * 0.08, pos = rs(), amp = 0.06 + rs() * 0.09, sw = 500 + rs() * 1400, kind = rs();
-      for (let j = 0; j < n; j++) {
-        const s0 = Math.floor(j * gap * SR), nn = Math.floor((0.05 + 0.03 * kind) * SR); let ph = 0;
-        for (let i = 0; i < nn && s0 + i < len; i++) {
-          const u2 = i / nn; ph += 2 * Math.PI * (base + sw * (kind < 0.5 ? u2 : 0.5 - u2) * Math.sin(Math.PI * u2)) / SR;
-          d[s0 + i] += Math.sin(ph) * Math.sin(Math.PI * u2) * amp * pg(pos, c);
-        }
-      }
-    };
-  }
-  /** Chim cu gáy kêu 2 lần "cúc cu", bên phải (k = 0) hoặc bên trái (k = 1); dài 1,8 giây */
-  function cuckoo(k: number): Fill {
-    const pos = k ? 0.3 : 0.7;
-    return (d, len, c) => {
-      [[783, 0], [622, 0.34], [783, 1.2], [622, 1.54]].forEach(([f0, off]) => {
-        const s0 = Math.floor(off * SR), nn = Math.floor(0.22 * SR);
-        for (let i = 0; i < nn && s0 + i < len; i++) { const u2 = i / nn; d[s0 + i] += Math.sin(2 * Math.PI * f0 * i / SR + 2 * Math.sin(2 * Math.PI * 6 * i / SR)) * Math.pow(Math.sin(Math.PI * u2), 0.7) * 0.06 * pg(pos, c); }
-      });
-    };
-  }
-  /** Chim gõ kiến gõ 9 nhát ở phía trái, dài 0,5 giây */
-  const woodpeckerFill: Fill = (d, len, c) => {
-    const rw = rng(940 + c);
-    for (let k = 0; k < 9; k++) {
-      const s0 = Math.floor(k / 18 * SR), nn = Math.floor(0.014 * SR);
-      for (let i = 0; i < nn && s0 + i < len; i++) { const t = i / SR; d[s0 + i] += ((rw() * 2 - 1) * 0.5 + Math.sin(2 * Math.PI * 1400 * t)) * Math.exp(-t / 0.003) * 0.1 * pg(0.15, c); }
-    }
-  };
-  /** Nền bãi biển: sóng vỗ chu kỳ 8 giây, hai tai lệch pha */
-  const beachBedFill: Fill = (d, len, c) => {
-    const r = rng(151 + c * 5); let p = 0, q = 0, h = 0;
-    for (let i = 0; i < len; i++) {
-      const t = i / SR, w = r() * 2 - 1, ph = 2 * Math.PI * t / 8 + c * 0.9 - 1.2;
-      const sw = Math.pow(0.5 + 0.5 * Math.sin(ph), 2.2), back = Math.pow(Math.max(0, Math.sin(ph - 1.1)), 2);
-      p = 0.9 * p + 0.1 * w; q = 0.995 * q + 0.005 * w; h = 0.6 * h + 0.4 * w;
-      d[i] = q * 7 * (0.3 + 0.9 * sw) + (p - q) * 0.3 * sw * sw + (h - p) * 0.18 * back;
-    }
-  };
-  /** Hải âu kêu 3 tiếng ở một vị trí trái/phải (biến thể k), dài 0,7 giây */
-  function gull(k: number): Fill {
-    return (d, len, c) => {
-      const rs = rng(921 + k * 13), pos = rs(), amp = 0.025 + rs() * 0.025;
-      for (let j = 0; j < 3; j++) {
-        const s0 = Math.floor(j * 0.22 * SR), nn = Math.floor(0.2 * SR); let ph = 0;
-        for (let i = 0; i < nn && s0 + i < len; i++) {
-          const u = i / nn; ph += 2 * Math.PI * (2300 - 900 * u + 80 * Math.sin(2 * Math.PI * 14 * u)) / SR;
-          d[s0 + i] += (Math.sin(ph) * 0.7 + Math.sin(2 * ph) * 0.3) * Math.pow(Math.sin(Math.PI * u), 0.8) * amp * pg(pos, c);
-        }
-      }
-    };
-  }
-  const glacierFill: Fill = (d, len, c) => {   // núi băng tuyết rơi: không khí lặng, gió xa trên sườn núi rất êm, tiếng "sss" tuyết rơi cực khẽ, hợp âm dịu kiểu lofi
-    const r = rng(161 + c * 5); let a = 0, v = 0, s1 = 0, s2 = 0;
-    for (let i = 0; i < len; i++) {
-      const t = i / SR, w = r() * 2 - 1;
-      a = 0.993 * a + 0.007 * w;                     // không khí lặng, trầm
-      v = 0.9997 * v + 0.0003 * w;                   // gió xa trên sườn núi
+      const w = r() * 2 - 1;
       s1 = 0.6 * s1 + 0.4 * w; s2 = 0.97 * s2 + 0.03 * s1;   // tuyết rơi: dải nhiễu cao rất nhỏ (s1 - s2)
-      const breeze = 0.6 + 0.4 * Math.sin(2 * Math.PI * t / 9 + c) * Math.sin(2 * Math.PI * t / 6 + 1);
-      d[i] = a * 1.6 + v * 9 * breeze + (s1 - s2) * 0.012;
+      d[i] = (s1 - s2) * 0.012;
     }
     [146.833, 220, 261.611, 329.611].forEach((fr, j) => {   // hợp âm Dm9 dịu
       for (let i = 0; i < len; i++) { const t = i / SR; d[i] += Math.sin(2 * Math.PI * fr * t + c * 0.5) * 0.009 * (0.55 + 0.45 * Math.sin(2 * Math.PI * t / 6 + j)); }
     });
   };
-  const hillFill: Fill = (d, len, c) => {   // biển xa lặng: sóng vỗ thưa và êm, gió nhẹ trên đồi cỏ
-    const r = rng(171 + c * 5); let p = 0, q = 0, v = 0;
-    for (let i = 0; i < len; i++) {
-      const t = i / SR, w = r() * 2 - 1, sw = Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * t / 10 + c * 0.8), 2);
-      p = 0.95 * p + 0.05 * w; q = 0.997 * q + 0.003 * w; v = 0.9995 * v + 0.0005 * w;
-      d[i] = q * 6 * (0.35 + 0.65 * sw) + p * 0.5 * (0.2 + 0.5 * sw) + v * 10 * (0.6 + 0.4 * Math.sin(2 * Math.PI * t / 10 + 1));
-    }
-  };
 
   return {
-    rainBedFill, rainDropsFill, heavyDropsFill, stormBedFill, birdsBedFill, birdPhrase, fireBedFill, crackleFill,
+    rain: createRain(SR), thunder: createThunder(SR), birds: createBirds(SR), fire: createFire(SR), wind: createWind(SR),
     staticFill, meowFill, softPurrFill, softTickFill, clickFill, bellFill,
-    cricketsFill, snowNightFill, roofBedFill, roofDropsFill, bubbleBurst, musicboxFill, fanFill, wavesFill,
-    cityFill, hornFill, forestBedFill, forestBird, cuckoo, woodpeckerFill, beachBedFill, gull, glacierFill, hillFill,
+    cricketsFill, snowCityFill, slushCar, bubbleBurst, musicboxFill, fanFill, waves: createWaves(SR),
+    cityFill, hornFill, glacierFill,
   };
 }
