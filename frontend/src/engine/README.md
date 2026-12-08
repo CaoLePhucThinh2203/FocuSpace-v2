@@ -23,7 +23,7 @@ Engine không import React. Quy tắc nghiệp vụ (BR/AC) là **hàm thuần**
 | `systems/particles.ts` | Mưa, giọt nước trên kính, sao, tuyết, lá rơi, khói | Thịnh |
 | `systems/sprites.ts` | Vẽ đồ vật lên canvas riêng; `ITEM_FX` (nhiễu Tivi, số đồng hồ, cánh quạt, đĩa than) | Hưng |
 | `systems/lighting.ts` | Nguồn sáng đồ vật cho lớp ánh sáng | Hưng |
-| `systems/audio/` | `graph.ts` (AudioContext, `Emitter`), `synth.ts` (âm tổng hợp), `lofi.ts` (nhạc Lo-fi), `sounds.ts` (bộ đệm dựng khi cần, nguồn âm cố định, âm đồ vật, mèo rù rù) | Hưng (âm Phòng ngủ: Lộc, âm khung cảnh: Nhiên) |
+| `systems/audio/` | `graph.ts` (AudioContext, `Emitter` phát âm nền nhiều lớp + tiếng lẻ ngẫu nhiên), `synth.ts` (âm tổng hợp), `bed.ts` (hàm thuần: vòng lặp liền mạch, lịch tiếng lẻ, trộn sẵn), `ambience.ts` (bảng âm nền ba phòng), `metrics.ts` (đo âm: dB, chỗ nối, mức lặp, phổ), `lofi.ts` (nhạc Lo-fi), `sounds.ts` (bộ đệm dựng khi cần, nguồn âm cố định, âm đồ vật, mèo rù rù); nghe A/B ở `/dev/audio` (bản dev) | Hưng (âm Phòng ngủ: Lộc, âm khung cảnh: Nhiên) |
 | `systems/interaction.ts` | Tỷ lệ hiển thị, vùng bấm cố định, thêm / đặt / xoá / kéo thả đồ, bấm mèo | Hưng |
 | `ui/tray.ts`, `ui/popover.ts` | Thanh công cụ, khay đồ vật, bảng âm lượng, khay Khung cảnh; popover | Hưng |
 | `ui/pomodoro.ts` | Pomodoro theo vòng, bảng Nhịp học | Thịnh |

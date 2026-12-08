@@ -8,7 +8,9 @@ import { LISTENERS, SCENE_IDS, TYPES, clamp, type RoomId } from "../../core/conf
 import type { Engine, ItemObj } from "../../core/engine";
 import type { ItemData } from "../../core/state";
 import type { OutScene } from "../../data/rooms/out";
-import { Emitter, LOFI_XF, createAudioGraph } from "./graph";
+import { ambience } from "./ambience";
+import type { BedSpec } from "./bed";
+import { Emitter, LOFI_XF, createAudioGraph, type Sound } from "./graph";
 import { LOFI, SLEEP_LOFI, renderLofi } from "./lofi";
 import { createSynth } from "./synth";
 
@@ -23,37 +25,31 @@ export function createSounds(E: Engine) {
   const g = createAudioGraph(tel, masterGainOf());
   const { ctx, roomOut } = g;
   const syn = createSynth(g.SR);
-  const { mkBuf, mkLoopBuf, ramp } = g;
+  const { mkBuf, mkBed, ramp } = g;
+  const AMB = ambience(syn);
 
   /* H12 — Tuấn Hưng (tối ưu Lighthouse /room). Âm thanh tổng hợp chỉ dựng sau cú nhấp/phím đầu tiên (trình duyệt cũng chỉ cho phát tiếng từ lúc đó), mỗi bộ đệm dựng khi
      được dùng lần đầu rồi giữ lại: mở trang không còn tác vụ dài nhiều giây trên luồng chính (Lighthouse: Total Blocking Time). */
   let audioWanted = false, audioReady = false;
-  const BUF: Record<string, AudioBuffer | null> = {};
-  function lazyBuf(defs: Record<string, () => AudioBuffer | null>): void {
+  /** Âm nền phát lặp (ambience.ts: thời tiết, đồ vật, mèo) */
+  const BUF: Record<string, Sound | null> = {};
+  /** Tiếng phát một lần (meo, tích tắc, công tắc, chuông, còi xe) */
+  const SHOT: Record<string, AudioBuffer | null> = {};
+  function lazy<T>(into: Record<string, T | null>, defs: Record<string, () => T | null>): void {
     if (!ctx) return;
-    Object.entries(defs).forEach(([k, make]) => { let v: AudioBuffer | null = null; Object.defineProperty(BUF, k, { enumerable: true, get: () => v || (audioWanted ? (v = make()) : null) }); });
+    Object.entries(defs).forEach(([k, make]) => { let v: T | null = null; Object.defineProperty(into, k, { enumerable: true, get: () => v || (audioWanted ? (v = make()) : null) }); });
   }
-  lazyBuf({
-    clear: () => mkBuf(8, syn.birdsFill), rain: () => mkBuf(6, syn.rainFill(false)), storm: () => mkBuf(12, syn.stormFill),
-    fire: () => mkBuf(6, syn.fireFill), tv: () => mkBuf(3, syn.staticFill), cat: () => mkLoopBuf(7.2, syn.softPurrFill), meow: () => mkBuf(0.75, syn.meowFill),
-    tick: () => mkBuf(0.06, syn.softTickFill(1150)), tock: () => mkBuf(0.06, syn.softTickFill(950)),
+  lazy(BUF, Object.fromEntries(Object.entries(AMB.beds).map(([k, spec]: [string, BedSpec]) => [k, () => mkBed(spec)])));
+  lazy(SHOT, {
+    meow: () => mkBuf(0.75, syn.meowFill), tick: () => mkBuf(0.06, syn.softTickFill(1150)), tock: () => mkBuf(0.06, syn.softTickFill(950)),
     click: () => mkBuf(0.05, syn.clickFill), bell: () => mkBuf(3.2, syn.bellFill, 1),
-    // Phòng ngủ
-    stars: () => mkBuf(8, syn.cricketsFill), wind: () => mkLoopBuf(20, syn.snowNightFill), roof: () => mkBuf(8, syn.roofRainFill),
-    bubble: () => mkLoopBuf(6, syn.bubbleFill), musicbox: () => mkBuf(12, syn.musicboxFill), fan: () => mkLoopBuf(6, syn.fanFill),
-    sunset: () => mkBuf(14, syn.wavesFill),
-    // Sân vườn
-    horn: () => mkBuf(0.8, syn.hornFill),
+    horn: () => mkBuf(0.8, syn.hornFill),   // Sân vườn
   });
-  /* Âm nền khung cảnh (vòng lặp liền mạch) */
-  const sceneBufs: Partial<Record<OutScene, AudioBuffer | null>> = {};
-  const SCENE_FILL: Record<OutScene, () => AudioBuffer | null> = {
-    city: () => mkLoopBuf(30, syn.cityFill), forest: () => mkLoopBuf(16, syn.forestFill), beach: () => mkLoopBuf(16, syn.beachFill),
-    glacier: () => mkLoopBuf(18, syn.glacierFill), hill: () => mkLoopBuf(20, syn.hillFill),
-  };
-  function sceneBuf(id: OutScene): AudioBuffer | null {
+  /* Âm nền khung cảnh */
+  const sceneBufs: Partial<Record<OutScene, Sound | null>> = {};
+  function sceneBuf(id: OutScene): Sound | null {
     if (!ctx || !audioWanted) return null;
-    if (!sceneBufs[id]) sceneBufs[id] = SCENE_FILL[id]();
+    if (!sceneBufs[id]) sceneBufs[id] = mkBed(AMB.scenes[id]);
     return sceneBufs[id]!;
   }
 
@@ -129,8 +125,8 @@ export function createSounds(E: Engine) {
     if (!ctx || !buf) return;
     const s = ctx.createBufferSource(); s.buffer = buf; const gn = ctx.createGain(); gn.gain.value = 0.8; s.connect(gn); gn.connect(g.master!); s.start();
   }
-  const playClick = () => playMaster(BUF.click);
-  const playBell = () => playMaster(BUF.bell);
+  const playClick = () => playMaster(SHOT.click);
+  const playBell = () => playMaster(SHOT.bell);
 
   /* ---------- Mèo rù rù theo lượt (PRD v5.18; thời lượng ở areas/items-audio/engine/catPurr.ts) ----------
      Bật mèo hoặc vào phòng thì rù rù ngay một lượt 10–15 giây, rồi im 3–5 phút, lặp lại; mỗi con một lịch riêng.
@@ -154,7 +150,7 @@ export function createSounds(E: Engine) {
   function catPurrStop(em: Emitter | null): void { if (!em) return; clearTimeout(em.pt); em.pt = 0; em.purring = false; }
 
   /* ---------- Âm thanh đồ vật ---------- */
-  function itemBuffer(d: ItemData): AudioBuffer | null {
+  function itemBuffer(d: ItemData): Sound | null {
     switch (d.type) {
       case "headphone": case "radio": return lofiBuf("lofi", d.track);
       case "vinyl": return lofiBuf("sleep", d.track);
@@ -181,7 +177,7 @@ export function createSounds(E: Engine) {
   /** Thỉnh thoảng có tiếng còi xe rất nhỏ ở khung cảnh thành phố: 30–50 giây một lần, trung bình 40 giây (trước 16/11: ~60 giây, xen tiếng nói chuyện) */
   function scheduleCityExtras(): void {
     setTimeout(() => {
-      if (ctx && E.ROOM.cur === "out" && state.out.scene === "city" && state.out.on) sceneEm.oneShot(BUF.horn, (0.35 + Math.random() * 0.25) * 1.5 * SCENE_GAIN);
+      if (ctx && E.ROOM.cur === "out" && state.out.scene === "city" && state.out.on) sceneEm.oneShot(SHOT.horn, (0.35 + Math.random() * 0.25) * 1.5 * SCENE_GAIN);
       scheduleCityExtras();
     }, (30 + Math.random() * 20) * 1000);
   }
@@ -198,10 +194,10 @@ export function createSounds(E: Engine) {
   /** Tiếng tích tắc đồng hồ treo tường (Phòng ngủ), mỗi giây */
   function startWallClock(): void {
     let wallTk = false;
-    setInterval(() => { if (ctx && audioReady && E.ROOM.cur === "bed" && state.bed.clock.on) { wallTk = !wallTk; wallClockEm.oneShot(wallTk ? BUF.tick : BUF.tock, 1, true); } }, 1000);
+    setInterval(() => { if (ctx && audioReady && E.ROOM.cur === "bed" && state.bed.clock.on) { wallTk = !wallTk; wallClockEm.oneShot(wallTk ? SHOT.tick : SHOT.tock, 1, true); } }, 1000);
   }
 
-  /** Chớp sấm (Phòng học, trời giông) theo đúng nhịp tiếng sấm trong bộ đệm 12 giây */
+  /** Chớp sấm (Phòng học, trời giông) theo đúng nhịp tiếng sấm trong lớp nền 12 giây (ambience.ts) */
   function lightningOn(): boolean {
     if (state.weather !== "storm") return false;
     let ph;
@@ -227,7 +223,7 @@ export function createSounds(E: Engine) {
   }
 
   return {
-    ctx, graph: g, BUF, lofiCache, sceneBuf, renderTrackBusy,
+    ctx, graph: g, BUF, SHOT, lofiCache, sceneBuf, renderTrackBusy,
     windowEm, fireEm, headEm, bedWindowEm, sceneEm, outHeadEm,
     applyWindow, applyBedWindow, applyFire, applyHeadphone, applyScene, applyRadio, applyWallClock, applyItemAudio, applyMaster,
     playClick, playBell, itemEmitter, catPurrStart, catPurrStop, catPurrSpeed, scheduleCityExtras, startWallClock,

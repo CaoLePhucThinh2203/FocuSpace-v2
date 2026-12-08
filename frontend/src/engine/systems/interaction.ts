@@ -115,7 +115,7 @@ export function createItems(E: Engine) {
       if (o.data.on && itemsById.get(o.data.id) === o) E.sounds.catPurrStart(o.em);
     }, CAT_WAKE_END * 100);
     setTimeout(() => {
-      if (o.em) o.em.oneShot(E.sounds.BUF.meow, 1.2);
+      if (o.em) o.em.oneShot(E.sounds.SHOT.meow, 1.2);
       const b = document.createElement("span"); b.className = "meow"; b.textContent = "Meow!";
       o.el.appendChild(b); setTimeout(() => b.remove(), 1400);
     }, CAT_MEOW_AT * 100);
