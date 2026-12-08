@@ -16,6 +16,8 @@ const NotFound = lazy(() => import("./areas/study/pages/NotFound"));
 const DevSprites = import.meta.env.DEV ? lazy(() => import("./dev/SpritesPage")) : null;
 // Trang dev vẽ đồ vật từng pixel (docs/ART-UPGRADE.md), cũng chỉ có ở bản dev.
 const DevPixel = import.meta.env.DEV ? lazy(() => import("./dev/PixelEditorPage")) : null;
+// Trang dev nghe A/B và đo âm nền (kế hoạch nâng âm thanh, GĐ0), cũng chỉ có ở bản dev.
+const DevAudio = import.meta.env.DEV ? lazy(() => import("./dev/AudioLabPage")) : null;
 
 export default function App() {
   const init = useAuth((s) => s.init);
@@ -36,6 +38,7 @@ export default function App() {
             <Route path="/studio" element={<Studio />} />
             {DevSprites && <Route path="/dev/sprites" element={<DevSprites />} />}
             {DevPixel && <Route path="/dev/pixel" element={<DevPixel />} />}
+            {DevAudio && <Route path="/dev/audio" element={<DevAudio />} />}
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

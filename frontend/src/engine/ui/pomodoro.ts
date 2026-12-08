@@ -48,7 +48,7 @@ export function createPomodoroUI(E: Engine) {
   }
   function tickClocks(): void {   // một tiếng tích tắc mỗi khi số giây giảm; tiếng "tích" và "tắc" xen kẽ
     pomo.tk = !pomo.tk;
-    const B = E.sounds.BUF;
+    const B = E.sounds.SHOT;
     E.itemsById.forEach(o => { if (o.data.type === "clock" && o.em) o.em.oneShot(pomo.tk ? B.tick : B.tock, 1, true); });
   }
   function renderPomoTime(): void {   // mỗi nhịp đếm chỉ cập nhật số giờ, không dựng lại bảng Nhịp học

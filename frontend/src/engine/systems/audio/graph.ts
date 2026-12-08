@@ -5,8 +5,25 @@
  */
 import type { Telemetry } from "../../../areas/garden/telemetry";
 import { LISTENERS, spatial, type Point, type RoomId, type Spatial } from "../../core/config";
+import { EVENT_LOOKAHEAD, EVENT_PUMP, nextGap, planEvents, planSwell, renderLoop, renderOnce, type BedSpec, type Fill, type Swell } from "./bed";
 
-export type Fill = (d: Float32Array, len: number, c: number) => void;
+export type { Fill };
+/** Âm nền đã dựng (bed.ts): các vòng lặp phát cùng lúc + nhóm tiếng lẻ phát ngẫu nhiên + cơn to/nhỏ lúc chạy */
+export interface Bed {
+  loops: AudioBuffer[];
+  events: { variants: AudioBuffer[]; perMin: number; gain?: readonly [number, number]; regular?: number; delay?: readonly number[]; marks?: readonly (readonly [number, number])[][] }[];
+  swell?: Swell;
+}
+/** Thứ một nguồn âm phát lặp: một bộ đệm (nhạc Lo-fi) hoặc âm nền nhiều lớp */
+export type Sound = AudioBuffer | Bed;
+/**
+ * Đang phát: s = vòng lặp đầu (không có nếu âm chỉ gồm tiếng lẻ), srcs = mọi vòng lặp, shots = tiếng lẻ đã đặt lịch, m = độ to theo cơn (nếu có),
+ * marks = các khoảng thời gian (giờ AudioContext) tiếng lẻ đã đặt lịch báo ra ngoài (ánh chớp).
+ */
+interface Playing {
+  key: Sound; s: AudioBufferSourceNode | undefined; srcs: AudioBufferSourceNode[]; g: GainNode; m: GainNode | null; start: number;
+  shots: Set<AudioBufferSourceNode>; timer: ReturnType<typeof setTimeout> | 0; marks: [number, number][];
+}
 type AudioCtor = typeof AudioContext;
 
 /** Âm nền: nguồn phát nhạc / tích tắc / ngoài cửa sổ / lò sưởi — to đều mọi vị trí, nghe đều hai tai */
@@ -23,7 +40,7 @@ export interface AudioGraph {
   ramp(param: AudioParam, v: number, t: number): void;
   powerRamp(param: AudioParam, v: number, t: number): void;
   mkBuf(sec: number, fill: Fill, ch?: number): AudioBuffer | null;
-  mkLoopBuf(sec: number, fill: Fill, ch?: number): AudioBuffer | null;
+  mkBed(spec: BedSpec): Bed | null;
 }
 
 export function createAudioGraph(tel: Telemetry, masterGain: number): AudioGraph {
@@ -55,23 +72,22 @@ export function createAudioGraph(tel: Telemetry, masterGain: number): AudioGraph
     param.linearRampToValueAtTime(v, now + t);
   }
   const SR = ctx ? ctx.sampleRate : 44100;
-  function mkBuf(sec: number, fill: Fill, ch = 2): AudioBuffer | null {
-    if (!ctx) return null;
-    const len = Math.floor(sec * SR), b = ctx.createBuffer(ch, len, SR);
-    for (let c = 0; c < ch; c++) fill(b.getChannelData(c), len, c);
+  function toBuffer(chs: Float32Array[]): AudioBuffer {
+    const b = ctx!.createBuffer(chs.length, chs[0].length, SR);
+    chs.forEach((d, c) => b.getChannelData(c).set(d));
     return b;
   }
-  /* Vòng lặp liền mạch: trộn đuôi vào đầu */
-  function mkLoopBuf(sec: number, fill: Fill, ch = 2): AudioBuffer | null {
+  function mkBuf(sec: number, fill: Fill, ch = 2): AudioBuffer | null { return ctx ? toBuffer(renderOnce(sec, fill, SR, ch)) : null; }
+  /* Âm nền: mỗi vòng lặp liền mạch (bed.ts renderLoop), mỗi biến thể tiếng lẻ một bộ đệm ngắn */
+  function mkBed(spec: BedSpec): Bed | null {
     if (!ctx) return null;
-    const len = Math.floor(sec * SR), X = Math.floor(0.4 * SR), b = ctx.createBuffer(ch, len, SR);
-    for (let c = 0; c < ch; c++) {
-      const tmp = new Float32Array(len + X); fill(tmp, len + X, c);
-      const out = b.getChannelData(c);
-      for (let i = 0; i < len; i++) out[i] = tmp[i];
-      for (let i = 0; i < X; i++) { const w = (i / X) * Math.PI / 2; out[i] = tmp[i] * Math.sin(w) + tmp[len + i] * Math.cos(w); }
-    }
-    return b;
+    return {
+      loops: spec.loops.map(l => toBuffer(renderLoop(l, SR))),
+      events: (spec.events ?? []).map(p => ({
+        variants: p.variants.map(f => toBuffer(renderOnce(p.sec, f, SR, p.mono ? 1 : 2))), perMin: p.perMin, gain: p.gain, regular: p.regular, delay: p.delay, marks: p.marks,
+      })),
+      swell: spec.swell,
+    };
   }
   const fade = ctx ? ctx.createGain() : null;
   const roomOut: Record<RoomId, GainNode | null> = { study: null, bed: null, out: null };
@@ -79,14 +95,14 @@ export function createAudioGraph(tel: Telemetry, masterGain: number): AudioGraph
     fade.connect(master);
     (["study", "bed", "out"] as const).forEach(k => { const g = ctx.createGain(); g.connect(fade); roomOut[k] = g; });
   }
-  return { ctx, master, fade, roomOut, SR, ramp, powerRamp, mkBuf, mkLoopBuf };
+  return { ctx, master, fade, roomOut, SR, ramp, powerRamp, mkBuf, mkBed };
 }
 
 /** Một nguồn âm trong phòng: ToggleState × UserSlider × suy giảm khoảng cách × pan (PRD 5.2) */
 export class Emitter {
   L: Point; out: AudioNode | null; bg: boolean; scale = 1;   // scale: hệ số âm lượng riêng của nguồn (mèo 1/15, máy xông 1/10, khung cảnh 1/2)
   x: number; y: number; sp: Spatial;
-  cur: { s: AudioBufferSourceNode; g: GainNode; start: number } | null = null;
+  cur: Playing | null = null;
   input!: GainNode; user!: GainNode; dist!: GainNode;
   hp: BiquadFilterNode | null = null; panner: StereoPannerNode | null = null;
   pt: ReturnType<typeof setTimeout> | 0 = 0;   // lịch bật/tắt (tiếng mèo)
@@ -112,22 +128,58 @@ export class Emitter {
     if (this.panner) { this.dist.connect(this.panner); this.panner.connect(this.out!); } else this.dist.connect(this.out!);
     this.setPos(x, y, true);
   }
-  play(buf: AudioBuffer | null | undefined, xf = 0.3): void {   // xf: thời gian chuyển từ bộ đệm cũ sang mới (giây); đổi bài nhạc dùng LOFI_XF
+  play(snd: Sound | null | undefined, xf = 0.3): void {   // xf: thời gian chuyển từ âm cũ sang mới (giây); đổi bài nhạc dùng LOFI_XF
     const ctx = this.g.ctx;
-    if (!ctx || !buf) return;
-    if (this.cur && this.cur.s.buffer === buf) return;
-    const now = ctx.currentTime, t = this.cur ? xf : 0.3;   // bật lần đầu (chưa có bộ đệm cũ) vẫn vào trong 0,3 giây
-    const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+    if (!ctx || !snd) return;
+    if (this.cur && this.cur.key === snd) return;
+    const bed = "loops" in snd ? snd : null, loops = bed ? bed.loops : [snd as AudioBuffer];
+    if (!loops.length && !bed?.events.length) return;
+    const now = ctx.currentTime, t = this.cur ? xf : 0.3;   // bật lần đầu (chưa có âm cũ) vẫn vào trong 0,3 giây
     const g = ctx.createGain(); g.gain.value = 0;
-    s.connect(g); g.connect(this.input); s.start(now);
+    const m = bed?.swell ? ctx.createGain() : null;   // cơn to/nhỏ: nút riêng sau g để không đụng lịch chuyển âm của g
+    if (m) { g.connect(m); m.connect(this.input); } else g.connect(this.input);
+    const srcs = loops.map(b => { const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(now); return s; });
     if (t > 0.3) this.g.powerRamp(g.gain, 1, t); else { g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + t); }
     if (this.cur) {
       const o = this.cur;
       if (t > 0.3) this.g.powerRamp(o.g.gain, 0, t); else this.g.ramp(o.g.gain, 0, t);
-      try { o.s.stop(now + t + 0.05); } catch { /* đã dừng */ }
+      stopPlaying(o, now + t + 0.05);
     }
-    this.cur = { s, g, start: now };
+    this.cur = { key: snd, s: srcs[0], srcs, g, m, start: now, shots: new Set(), timer: 0, marks: [] };
+    if (bed && (bed.events.length || bed.swell)) this.pumpEvents(this.cur, bed);
   }
+  /**
+   * Tiếng lẻ phát ngẫu nhiên và cơn to/nhỏ: mỗi EVENT_PUMP giây đặt lịch các tiếng (bed.ts planEvents) và các điểm cơn (planSwell)
+   * trong EVENT_LOOKAHEAD giây tới, theo giờ của AudioContext.
+   */
+  private pumpEvents(p: Playing, bed: Bed): void {
+    const ctx = this.g.ctx!, pools = bed.events, next = pools.map(q => p.start + nextGap(Math.random, q.perMin, q.regular));
+    let swellNext = p.start + (bed.swell?.every ?? 0);
+    if (p.m) p.m.gain.setValueAtTime(1, p.start);
+    const pump = () => {
+      const horizon = ctx.currentTime + EVENT_LOOKAHEAD;
+      if (bed.swell && p.m) {
+        const plan = planSwell(bed.swell, Math.max(swellNext, ctx.currentTime), horizon, Math.random);
+        swellNext = plan.next;
+        plan.points.forEach(e => p.m!.gain.linearRampToValueAtTime(e.g, e.t));
+      }
+      pools.forEach((q, k) => {
+        const plan = planEvents(q, Math.max(next[k], ctx.currentTime), horizon, Math.random);
+        next[k] = plan.next;
+        plan.events.forEach(e => {
+          const s = ctx.createBufferSource(), eg = ctx.createGain(); s.buffer = q.variants[e.v]; eg.gain.value = e.gain;
+          s.connect(eg); eg.connect(p.g); s.start(e.t + (q.delay?.[e.v] ?? 0));
+          q.marks?.[e.v]?.forEach(([a, b]) => p.marks.push([e.t + a, e.t + b]));
+          p.shots.add(s); s.onended = () => { p.shots.delete(s); eg.disconnect(); };
+        });
+      });
+      p.marks = p.marks.filter(([, b]) => b > ctx.currentTime);
+      p.timer = setTimeout(pump, EVENT_PUMP * 1000);
+    };
+    pump();
+  }
+  /** Lúc t (giờ AudioContext) có nằm trong khoảng báo ra ngoài nào của âm đang phát không (ánh chớp trước tiếng sấm) */
+  marked(t: number): boolean { return !!this.cur?.marks.some(([a, b]) => t >= a && t < b); }
   calc(x: number, y: number): Spatial { return this.bg ? { d: Math.hypot(x - this.L.x, y - this.L.y), gain: BG_GAIN, pan: 0, bg: true } : spatial(x, y, this.L); }
   setLevel(on: boolean, vol: number): void { if (this.g.ctx) this.g.ramp(this.user.gain, on ? vol * this.scale : 0, 0.2); }
   setPos(x: number, y: number, instant?: boolean): void {
@@ -140,7 +192,8 @@ export class Emitter {
     if (!this.g.ctx) return;
     this.g.ramp(this.user.gain, 0, 0.2); clearTimeout(this.pt); this.pt = 0;
     const cur = this.cur, nodes: (AudioNode | null)[] = [this.input, this.hp, this.user, this.dist, this.panner];
-    setTimeout(() => { try { if (cur) cur.s.stop(); } catch { /* đã dừng */ } nodes.forEach(n => n && n.disconnect()); }, 300);
+    if (cur) clearTimeout(cur.timer);
+    setTimeout(() => { if (cur) stopPlaying(cur); nodes.forEach(n => n && n.disconnect()); }, 300);
   }
   oneShot(buf: AudioBuffer | null | undefined, gain = 1, viaUser = false): void {   // viaUser: đi qua công tắc + âm lượng của nguồn (tiếng tích tắc)
     const ctx = this.g.ctx;
@@ -149,4 +202,10 @@ export class Emitter {
     const g = ctx.createGain(); g.gain.value = gain;
     s.connect(g); g.connect(this.user ? (viaUser ? this.user : this.dist) : this.g.master!); s.start();
   }
+}
+
+/** Dừng mọi vòng lặp và tiếng lẻ (cả tiếng chưa tới giờ phát) của một âm, lúc when (mặc định: ngay) */
+function stopPlaying(p: Playing, when?: number): void {
+  clearTimeout(p.timer); p.timer = 0;
+  [...p.srcs, ...p.shots].forEach(s => { try { s.stop(when); } catch { /* đã dừng */ } });
 }
