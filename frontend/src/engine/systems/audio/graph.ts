@@ -5,7 +5,8 @@
  */
 import type { Telemetry } from "../../../areas/garden/telemetry";
 import { LISTENERS, spatial, type Point, type RoomId, type Spatial } from "../../core/config";
-import { EVENT_LOOKAHEAD, EVENT_PUMP, nextGap, planEvents, planSwell, renderLoop, renderOnce, type BedSpec, type Fill, type Swell } from "./bed";
+import { EVENT_LOOKAHEAD, EVENT_PUMP, nextGap, planEvents, planSwell, renderOnce, type Fill, type Swell } from "./bed";
+import type { RenderedBed } from "./bedRender";
 
 export type { Fill };
 /** Âm nền đã dựng (bed.ts): các vòng lặp phát cùng lúc + nhóm tiếng lẻ phát ngẫu nhiên + cơn to/nhỏ lúc chạy */
@@ -40,7 +41,7 @@ export interface AudioGraph {
   ramp(param: AudioParam, v: number, t: number): void;
   powerRamp(param: AudioParam, v: number, t: number): void;
   mkBuf(sec: number, fill: Fill, ch?: number): AudioBuffer | null;
-  mkBed(spec: BedSpec): Bed | null;
+  bedFrom(r: RenderedBed): Bed | null;
 }
 
 export function createAudioGraph(tel: Telemetry, masterGain: number): AudioGraph {
@@ -74,20 +75,14 @@ export function createAudioGraph(tel: Telemetry, masterGain: number): AudioGraph
   const SR = ctx ? ctx.sampleRate : 44100;
   function toBuffer(chs: Float32Array[]): AudioBuffer {
     const b = ctx!.createBuffer(chs.length, chs[0].length, SR);
-    chs.forEach((d, c) => b.getChannelData(c).set(d));
+    chs.forEach((d, c) => b.copyToChannel(d as Float32Array<ArrayBuffer>, c));
     return b;
   }
   function mkBuf(sec: number, fill: Fill, ch = 2): AudioBuffer | null { return ctx ? toBuffer(renderOnce(sec, fill, SR, ch)) : null; }
-  /* Âm nền: mỗi vòng lặp liền mạch (bed.ts renderLoop), mỗi biến thể tiếng lẻ một bộ đệm ngắn */
-  function mkBed(spec: BedSpec): Bed | null {
+  /* Âm nền đã dựng thành mảng mẫu (bedRender.ts, ở Web Worker): mỗi vòng lặp liền mạch, mỗi biến thể tiếng lẻ một bộ đệm ngắn */
+  function bedFrom(r: RenderedBed): Bed | null {
     if (!ctx) return null;
-    return {
-      loops: spec.loops.map(l => toBuffer(renderLoop(l, SR))),
-      events: (spec.events ?? []).map(p => ({
-        variants: p.variants.map(f => toBuffer(renderOnce(p.sec, f, SR, p.mono ? 1 : 2))), perMin: p.perMin, gain: p.gain, regular: p.regular, delay: p.delay, marks: p.marks,
-      })),
-      swell: spec.swell,
-    };
+    return { loops: r.loops.map(toBuffer), events: r.events.map(p => ({ ...p, variants: p.variants.map(toBuffer) })), swell: r.swell };
   }
   const fade = ctx ? ctx.createGain() : null;
   const roomOut: Record<RoomId, GainNode | null> = { study: null, bed: null, out: null };
@@ -95,7 +90,7 @@ export function createAudioGraph(tel: Telemetry, masterGain: number): AudioGraph
     fade.connect(master);
     (["study", "bed", "out"] as const).forEach(k => { const g = ctx.createGain(); g.connect(fade); roomOut[k] = g; });
   }
-  return { ctx, master, fade, roomOut, SR, ramp, powerRamp, mkBuf, mkBed };
+  return { ctx, master, fade, roomOut, SR, ramp, powerRamp, mkBuf, bedFrom };
 }
 
 /** Một nguồn âm trong phòng: ToggleState × UserSlider × suy giảm khoảng cách × pan (PRD 5.2) */

@@ -4,21 +4,24 @@
  * Chép từ engine cũ, khối "AUDIO ENGINE" và "Nguồn âm cố định của từng phòng" (Bước 4c).
  */
 import * as CatPurr from "../../../areas/items-audio/engine/catPurr";
-import { LISTENERS, SCENE_IDS, TYPES, clamp, type RoomId } from "../../core/config";
+import { LISTENERS, TYPES, clamp, type RoomId } from "../../core/config";
 import type { Engine, ItemObj } from "../../core/engine";
 import type { ItemData } from "../../core/state";
-import type { OutScene } from "../../data/rooms/out";
-import { ambience } from "./ambience";
+import type { BedKey } from "./ambience";
+import { createBedBuilder } from "./bedBuilder";
+import type { BedId } from "./bedRender";
 import { BELL_SEC } from "./bell";
-import type { BedSpec } from "./bed";
-import { Emitter, LOFI_XF, createAudioGraph, type Sound } from "./graph";
+import { keepSet } from "./cacheKeep";
+import { Emitter, LOFI_XF, createAudioGraph, type Bed, type Sound } from "./graph";
 import { LOFI, SLEEP_LOFI, renderLofi } from "./lofi";
 import { createSynth } from "./synth";
 
 type LofiKind = "lofi" | "sleep";
 /** Mọi tiếng của khung cảnh sân vườn còn 50% */
 const SCENE_GAIN = 0.5;
-const BED_WEATHER_BUF: Record<string, string> = { stars: "stars", rain: "roof", wind: "wind" };
+const BED_WEATHER_BUF: Record<string, BedKey> = { stars: "stars", rain: "roof", wind: "wind" };
+/** Đồ vật phát âm nền (đồ vật nhạc Lo-fi dùng lofiBuf) */
+const ITEM_BED: Partial<Record<string, BedKey>> = { tv: "tv", cat: "cat", musicbox: "musicbox", fan: "fan", diffuser: "bubble" };
 
 export function createSounds(E: Engine) {
   const { tel, state } = E;
@@ -26,32 +29,62 @@ export function createSounds(E: Engine) {
   const g = createAudioGraph(tel, masterGainOf());
   const { ctx, roomOut } = g;
   const syn = createSynth(g.SR);
-  const { mkBuf, mkBed, ramp } = g;
-  const AMB = ambience(syn);
+  const { mkBuf, bedFrom, ramp } = g;
 
   /* H12 — Tuấn Hưng (tối ưu Lighthouse /room). Âm thanh tổng hợp chỉ dựng sau cú nhấp/phím đầu tiên (trình duyệt cũng chỉ cho phát tiếng từ lúc đó), mỗi bộ đệm dựng khi
      được dùng lần đầu rồi giữ lại: mở trang không còn tác vụ dài nhiều giây trên luồng chính (Lighthouse: Total Blocking Time). */
   let audioWanted = false, audioReady = false;
-  /** Âm nền phát lặp (ambience.ts: thời tiết, đồ vật, mèo) */
-  const BUF: Record<string, Sound | null> = {};
   /** Tiếng phát một lần (meo, tích tắc, công tắc, chuông, còi xe) */
   const SHOT: Record<string, AudioBuffer | null> = {};
   function lazy<T>(into: Record<string, T | null>, defs: Record<string, () => T | null>): void {
     if (!ctx) return;
     Object.entries(defs).forEach(([k, make]) => { let v: T | null = null; Object.defineProperty(into, k, { enumerable: true, get: () => v || (audioWanted ? (v = make()) : null) }); });
   }
-  lazy(BUF, Object.fromEntries(Object.entries(AMB.beds).map(([k, spec]: [string, BedSpec]) => [k, () => mkBed(spec)])));
   lazy(SHOT, {
     meow: () => mkBuf(0.75, syn.meowFill), tick: () => mkBuf(0.06, syn.softTickFill(1150)), tock: () => mkBuf(0.06, syn.softTickFill(950)),
     click: () => mkBuf(0.05, syn.clickFill), bell: () => mkBuf(BELL_SEC, syn.bell.fill, 1),
     horn: () => mkBuf(0.8, syn.hornFill),   // Sân vườn
   });
-  /* Âm nền khung cảnh */
-  const sceneBufs: Partial<Record<OutScene, Sound | null>> = {};
-  function sceneBuf(id: OutScene): Sound | null {
-    if (!ctx || !audioWanted) return null;
-    if (!sceneBufs[id]) sceneBufs[id] = mkBed(AMB.scenes[id]);
-    return sceneBufs[id]!;
+  /* Âm nền phát lặp (ambience.ts: thời tiết, đồ vật, khung cảnh Sân vườn) — PRD v6.16: dựng ở Web Worker (bedBuilder.ts) khi được dùng,
+     hình không còn đứng 0,2–1,6 giây mỗi âm; chỉ dựng âm đang dùng (không dựng sẵn cả 5 khung cảnh), giữ thêm 1 âm vừa nghe, bỏ các âm khác. */
+  const builder = createBedBuilder(g.SR, { onError: e => console.warn("FocuSpace: dựng âm nền lỗi", e) });   // telemetry chưa có loại lỗi này (đổi API, CSDL)
+  const bedCache = new Map<BedId, Bed>(), bedPending = new Set<BedId>();
+  let bedRecent: BedId[] = [];
+  /** Âm nền đã dựng (null: đang dựng hoặc chưa bật âm thanh — nguồn âm giữ âm cũ tới khi có âm mới) */
+  function bed(id: BedId): Bed | null {
+    bedRecent = [id].concat(bedRecent.filter(k => k !== id));
+    return bedCache.get(id) ?? null;
+  }
+  /** Âm nền đang dùng ở cả ba phòng, kèm phòng của nó */
+  function bedsInUse(): Map<BedId, RoomId> {
+    const u = new Map<BedId, RoomId>([
+      [`beds.${state.weather}` as BedId, "study"], ["beds.fire", "study"],
+      [`beds.${BED_WEATHER_BUF[state.bed.weather]}`, "bed"], [`scenes.${state.out.scene}`, "out"],
+    ]);
+    ([["study", state.items], ["bed", state.bed.items]] as const).forEach(([room, items]) => items.forEach(d => {
+      const k = ITEM_BED[d.type]; if (k && !u.has(`beds.${k}`)) u.set(`beds.${k}`, room);
+    }));
+    return u;
+  }
+  /** Xin dựng các âm nền đang dùng còn thiếu (âm của phòng `cur` dựng trước), rút khỏi hàng chờ âm không còn dùng */
+  function requestBeds(cur: RoomId = E.ROOM.cur): void {
+    if (!ctx || !audioWanted) return;
+    const u = bedsInUse();
+    builder.prune(id => u.has(id));
+    u.forEach((room, id) => {
+      if (bedCache.has(id)) return;
+      const p = builder.build(id, room === cur ? 1 : 0);
+      if (bedPending.has(id)) return;   // đang chờ: build() chỉ nâng ưu tiên
+      bedPending.add(id);
+      p.then(r => {
+        bedPending.delete(id);
+        if (!r) return;
+        bedCache.set(id, bedFrom(r)!);
+        const keep = keepSet(bedsInUse().keys(), bedRecent, k => bedCache.has(k));
+        bedCache.forEach((_, k) => { if (!keep.has(k)) bedCache.delete(k); });
+        applyBeds();
+      }, () => bedPending.delete(id));   // lỗi đã báo ở onError
+    });
   }
 
   /* Bài Lo-fi dựng khi cần (bài đang chọn), không dựng cả 6 bài một lúc để tiết kiệm bộ nhớ.
@@ -80,8 +113,8 @@ export function createSounds(E: Engine) {
       renderTrackBusy();
       if (!b) return;
       lofiCache[kind][i] = b;
-      const u = lofiInUse(), keep = lofiRecent.find(k => !u.has(k) && lofiCache[k.slice(0, -1) as LofiKind][+k.slice(-1)]);   // bỏ bài không còn dùng khỏi bộ nhớ, trừ 1 bài vừa nghe
-      (["lofi", "sleep"] as const).forEach(k => lofiCache[k].forEach((x, j) => { if (x && !u.has(k + j) && k + j !== keep) lofiCache[k][j] = null; }));
+      const keep = keepSet(lofiInUse(), lofiRecent, k => !!lofiCache[k.slice(0, -1) as LofiKind][+k.slice(-1)]);   // bỏ bài không còn dùng khỏi bộ nhớ, trừ 1 bài vừa nghe
+      (["lofi", "sleep"] as const).forEach(k => lofiCache[k].forEach((x, j) => { if (x && !keep.has(k + j)) lofiCache[k][j] = null; }));
       applyHeadphone(); applyRadio(); E.itemsById.forEach(o => { if (o.data.type === "vinyl") applyItemAudio(o); });
     }).catch(() => { delete lofiPending[key]; renderTrackBusy(); });
     return null;
@@ -110,15 +143,17 @@ export function createSounds(E: Engine) {
   sceneEm.scale = SCENE_GAIN;
   const outHeadEm = new Emitter(g, 160, 100, false, roomOut.out, LISTENERS.out);           // tai nghe của người ngồi xích đu (dùng chung cài đặt với tai nghe phòng học)
 
-  function applyWindow(): void { windowEm.play(BUF.clear && BUF[state.weather]); windowEm.setLevel(state.windowOn, state.windowVol); }
-  function applyBedWindow(): void { bedWindowEm.play(BUF.stars && BUF[BED_WEATHER_BUF[state.bed.weather]]); bedWindowEm.setLevel(state.bed.windowOn, state.bed.windowVol); }
-  function applyFire(): void { FS.fireplace.x = state.fireSide === "left" ? 6 : 272; fireEm.setPos(FS.fireplace.x + 23, 90); fireEm.play(BUF.fire); fireEm.setLevel(state.fireOn, state.fireVol); }
+  function applyWindow(): void { requestBeds(); windowEm.play(bed(`beds.${state.weather}` as BedId)); windowEm.setLevel(state.windowOn, state.windowVol); }
+  function applyBedWindow(): void { requestBeds(); bedWindowEm.play(bed(`beds.${BED_WEATHER_BUF[state.bed.weather]}`)); bedWindowEm.setLevel(state.bed.windowOn, state.bed.windowVol); }
+  function applyFire(): void { requestBeds(); FS.fireplace.x = state.fireSide === "left" ? 6 : 272; fireEm.setPos(FS.fireplace.x + 23, 90); fireEm.play(bed("beds.fire")); fireEm.setLevel(state.fireOn, state.fireVol); }
   function applyHeadphone(): void {
     const h = state.headphone, b = lofiBuf("lofi", h.track);
     headEm.play(b, LOFI_XF); headEm.setLevel(h.on, h.vol);
     outHeadEm.play(b, LOFI_XF); outHeadEm.setLevel(h.on, h.vol);   // cùng một tai nghe, nghe được cả trong nhà lẫn ngoài sân
   }
-  function applyScene(): void { const so = state.out; sceneEm.play(sceneBuf(so.scene)); sceneEm.setLevel(so.on, so.vol); }
+  function applyScene(): void { requestBeds(); const so = state.out; sceneEm.play(bed(`scenes.${so.scene}`)); sceneEm.setLevel(so.on, so.vol); }
+  /** Một âm nền vừa dựng xong: gắn vào các nguồn đang chờ nó */
+  function applyBeds(): void { applyWindow(); applyFire(); applyBedWindow(); applyScene(); E.itemsById.forEach(o => { if (ITEM_BED[o.data.type]) applyItemAudio(o); }); }
   function applyRadio(): void { E.itemsById.forEach(o => { if (o.data.type === "radio") applyItemAudio(o); }); }
   function applyWallClock(): void { wallClockEm.setLevel(state.bed.clock.on, state.bed.clock.vol); }   // tiếng tích tắc phát từng giây (xem vòng lặp đồng hồ treo tường)
   /** Phát một lần thẳng vào Master (tiếng bấm công tắc đèn, chuông hết giờ Pomodoro) */
@@ -155,12 +190,12 @@ export function createSounds(E: Engine) {
     switch (d.type) {
       case "headphone": case "radio": return lofiBuf("lofi", d.track);
       case "vinyl": return lofiBuf("sleep", d.track);
-      case "diffuser": return BUF.bubble;
-      default: return BUF[d.type];
+      default: { const k = ITEM_BED[d.type]; return k ? bed(`beds.${k}`) : null; }
     }
   }
   function applyItemAudio(o: ItemObj): void {
     if (!ctx || !o.em) return;
+    if (ITEM_BED[o.data.type]) requestBeds();
     o.em.play(itemBuffer(o.data), ["radio", "vinyl"].includes(o.data.type) ? LOFI_XF : 0.3);
     o.em.setLevel(o.data.on, o.data.vol);
     if (o.data.type === "cat") {   // rù rù theo lượt: vừa bật (hoặc vừa có âm thanh) thì rù rù ngay, tắt thì dừng lịch
@@ -187,10 +222,10 @@ export function createSounds(E: Engine) {
     applyWindow(); applyFire(); applyBedWindow(); applyHeadphone(); applyWallClock(); applyScene();   // chỉ đặt mức âm; bộ đệm dựng sau cú nhấp đầu (startAudio)
     (["study", "bed", "out"] as const).forEach(k => { roomOut[k]!.gain.value = E.ROOM.cur === k ? 1 : 0; });
   }
-  function startAudio(): void {   // sau cú nhấp đầu: dựng và gắn âm thanh, mỗi nguồn một tác vụ riêng để không chặn luồng chính lâu
+  function startAudio(): void {   // sau cú nhấp đầu: xin dựng mọi âm nền đang dùng một lượt (phòng đang đứng trước), rồi gắn âm thanh, mỗi nguồn một tác vụ riêng
+    requestBeds();
     const steps = [() => E.itemsById.forEach(applyItemAudio), applyHeadphone, applyWindow, applyFire, applyBedWindow, applyWallClock, applyScene];
     steps.forEach((f, i) => setTimeout(f, i * 50));
-    SCENE_IDS.forEach((id, i) => setTimeout(() => sceneBuf(id), 1500 + 400 * i));   // dựng sẵn âm các khung cảnh còn lại, mỗi cảnh một nhịp
   }
   /** Tiếng tích tắc đồng hồ treo tường (Phòng ngủ), mỗi giây */
   function startWallClock(): void {
@@ -212,7 +247,7 @@ export function createSounds(E: Engine) {
   /** Âm lượng tổng (bảng âm lượng) */
   function applyMaster(): void { if (ctx) ramp(g.master!.gain, masterGainOf(), 0.1); }
   /** Cross-fade âm thanh nền khi đổi phòng */
-  function crossfadeRoom(from: RoomId, to: RoomId): void { if (ctx) { ramp(roomOut[from]!.gain, 0, 0.3); ramp(roomOut[to]!.gain, 1, 0.3); } }
+  function crossfadeRoom(from: RoomId, to: RoomId): void { if (ctx) { ramp(roomOut[from]!.gain, 0, 0.3); ramp(roomOut[to]!.gain, 1, 0.3); requestBeds(to); } }   // âm phòng mới chưa dựng xong thì dựng trước
   /** Hẹn giờ ngủ: âm tổng về mức v trong t giây */
   function fadeTo(v: number, t: number): void { if (ctx) ramp(g.fade!.gain, v, t); }
   /** Hết giờ ngủ: tắt hẳn âm thanh, chờ chạm để bật lại (AC-06.1) */
@@ -226,7 +261,7 @@ export function createSounds(E: Engine) {
   }
 
   return {
-    ctx, graph: g, BUF, SHOT, lofiCache, sceneBuf, renderTrackBusy,
+    ctx, graph: g, SHOT, lofiCache, bedCache, bedIdle: builder.idle, renderTrackBusy,
     windowEm, fireEm, headEm, bedWindowEm, sceneEm, outHeadEm,
     applyWindow, applyBedWindow, applyFire, applyHeadphone, applyScene, applyRadio, applyWallClock, applyItemAudio, applyMaster,
     playClick, playBell, itemEmitter, catPurrStart, catPurrStop, catPurrSpeed, scheduleCityExtras, startWallClock,
