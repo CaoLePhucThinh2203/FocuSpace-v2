@@ -129,7 +129,7 @@ Hai khối lớn: **ứng dụng trong trình duyệt** chịu toàn bộ trải
 | BoLuuTruCucBo / DongBoClient | `areas/study/roomSync.ts` + `lib/api.ts` + `shared/src/migrate.ts` |
 | TelemetryQueue | `areas/garden/telemetry.ts` |
 | TrangChu, TrangThuVien, TrangTaiKhoan, TrangGioiThieu | `areas/study/pages/` (Home, Library, Account, About, NotFound) |
-| Xưởng vẽ (v6.1, chưa có lớp trong biểu đồ) | `areas/study/pages/Studio.tsx`, trình vẽ dùng chung `areas/study/components/PixelEditor.tsx`, hàm thuần `areas/study/engine/character.ts`, `pixelEdit.ts` |
+| Xưởng vẽ (v6.1, chưa có lớp trong biểu đồ) | `areas/study/pages/Studio.tsx` (bố cục ba cột v6.20, khối giao diện `components/studio/`), logic trình vẽ `components/pixel/usePixelEditor.ts` (giao diện cũ `components/PixelEditor.tsx` còn cho `/dev/pixel`), phần lưu `components/useStudioCharacter.ts`, hàm thuần `areas/study/engine/character.ts`, `pixelEdit.ts` |
 | TrangThongKe | `areas/bedroom/pages/Stats.tsx` |
 | AuthService, StatsService | `backend/src/areas/bedroom/` (authService, statsService, routes) |
 | RoomStateService | `backend/src/areas/study/roomStateService.ts` |

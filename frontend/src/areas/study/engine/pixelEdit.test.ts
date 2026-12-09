@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ItemArt } from "../../../engine/data/types";
 import { ITEM_ART } from "../../../engine/data/items";
-import { addColor, artStamp, colorsUsed, isStaleDraft, nextFreeChar, parseArtSource, setPixel, toSource } from "./pixelEdit";
+import { addColor, artStamp, colorsUsed, fitCell, floodFill, isStaleDraft, nextFreeChar, paintPixel, parseArtSource, setPixel, toSource } from "./pixelEdit";
 
 const tiny: ItemArt = {
   type: "tiny",
@@ -53,5 +53,34 @@ describe("Trình vẽ pixel (/dev/pixel) — hàm thuần", () => {
     expect(isStaleDraft(base, tiny)).toBe(false);
     expect(isStaleDraft(base, { ...tiny, palette: { ...tiny.palette, a: "#000000" } })).toBe(true);
     expect(isStaleDraft(undefined, tiny)).toBe(true);
+  });
+
+  it("floodFill đổ màu vùng liền (4 hướng) cùng ký tự, không lan qua đường chéo", () => {
+    const rows = ["aa.b", "a..b", "bb.a", "..ba"];
+    expect(floodFill(rows, 1, 1, "c")).toEqual(["aacb", "accb", "bbca", "..ba"]);
+    expect(floodFill(rows, 0, 0, "c")).toEqual(["cc.b", "c..b", "bb.a", "..ba"]);
+    expect(floodFill(rows, 0, 3, "c")).toEqual(["aa.b", "a..b", "bb.a", "ccba"]);
+  });
+
+  it("floodFill trả lại đúng mảng cũ khi cùng ký tự hoặc ngoài khung", () => {
+    const rows = ["ab", ".a"];
+    expect(floodFill(rows, 0, 0, "a")).toBe(rows);
+    expect(floodFill(rows, 5, 0, "c")).toBe(rows);
+  });
+
+  it("paintPixel vẽ đối xứng trái phải khi bật mirror", () => {
+    expect(paintPixel(["....", "...."], 0, 1, "a", false)).toEqual(["....", "a..."]);
+    expect(paintPixel(["....", "...."], 0, 1, "a", true)).toEqual(["....", "a..a"]);
+    expect(paintPixel([".....", "....."], 2, 0, "a", true)).toEqual(["..a..", "....."]);   // cột giữa chỉ tô một lần
+    const rows = ["a..a"];
+    expect(paintPixel(rows, 3, 0, "a", true)).toBe(rows);
+  });
+
+  it("fitCell chọn cỡ ô lớn nhất để cả hình vừa khung, trong khoảng cho phép", () => {
+    expect(fitCell(38, 44, 900, 700)).toBe(15);     // 44 × 15 = 660 ≤ 700
+    expect(fitCell(38, 44, 300, 2000)).toBe(7);     // 38 × 7 = 266 ≤ 300
+    expect(fitCell(10, 10, 5000, 5000)).toBe(32);   // không quá cỡ lớn nhất
+    expect(fitCell(38, 68, 100, 100)).toBe(4);      // không nhỏ hơn cỡ nhỏ nhất
+    expect(fitCell(38, 44, 900, 700, 2, 12)).toBe(12);
   });
 });
