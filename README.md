@@ -54,7 +54,7 @@ npm run dev                         # Web: http://localhost:5173 · API: http://
 
 Kiểm thử: `npm test` (unit và integration, tự tạo cơ sở dữ liệu tạm `focuspace_test`), `npm run test:e2e` (Playwright), `npm run lint`, `npm run typecheck`, `npm run build`.
 
-Trang dành cho phát triển (chỉ có ở `npm run dev`): `/dev/audio` nghe A/B và đo âm thanh, `/dev/sprites` xem từng đồ vật, `/dev/pixel` vẽ, sửa hình đồ vật rồi chép ra file TS.
+Trang dành cho phát triển (chỉ có ở `npm run dev`): `/dev/audio` nghe A/B và đo âm thanh, `/dev/sprites` xem từng đồ vật, `/dev/pixel` vẽ, sửa hình đồ vật rồi chép ra file TS, `/design` so sánh phương án hình (bóng, tán cây lớn Sân vườn).
 
 ## Cấu trúc
 

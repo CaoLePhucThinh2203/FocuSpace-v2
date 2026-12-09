@@ -132,6 +132,8 @@ Lấy từ bộ mèo Mochi miễn phí (`Idle.png`), gộp còn 7 màu: viền `
     - **Thành phố:** hoàng hôn chuyển tối (tím → hồng cam ở chân trời), mặt trời / trăng nhỏ phía trên–trái.
     - **Bãi biển:** mặt trời giữa–trái, ánh vàng ấm phản chiếu mặt nước.
     - **Khu rừng, Núi băng, Đồi ven biển:** không thấy mặt trời; ánh trời tản đều từ trên, bóng râm mềm dưới tán cây lớn và xích đu.
+    - **Tán cây lớn** (`canopyShade.ts`, PRD v6.18): cả tán là MỘT khối, ánh sáng chung cho cả khối (đỉnh, trên–trái sáng; lõi, mặt dưới tối) — không chia thành nhiều chùm / mảng tự có sáng tối riêng. Texture là nhúm lá rủ xuống, chỉ ở chỗ chuyển tông; không chấm lẻ. Màu lá theo cảnh (`CANOPY_LOOK`).
+    - **Bóng cây lớn** (`treeShadow.ts`, PRD v6.17): chiếu đúng hình tán xuống đất theo phối cảnh, mép mượt liền nét (không dither caro, không chấm lẻ), màu bóng theo nền từng cảnh (`SHADOW_LOOK`), có đốm nắng; bóng xích đu cùng màu.
     - Hàng rào chỉ có ở Khu rừng; táo trên cây lớn theo `drawApples`.
 - **Viền chọn lọc (Sel-out, độ dày 1 px):**
   - Không kẻ viền đen bao kín 4 cạnh đồ vật nhỏ (`6×12` đến `14×16`).

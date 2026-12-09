@@ -17,7 +17,7 @@ Engine không import React. Quy tắc nghiệp vụ (BR/AC) là **hàm thuần**
 | `data/characters/defaultCharacter.ts`, `layout.ts` | Nhân vật mặc định: 3 hình pixel Phòng học 38×44, Sân vườn 38×68, Phòng ngủ 26×24; `layout.ts`: vị trí trong phòng, mốc phòng cho Xưởng vẽ, đổi toạ độ phòng ↔ lưới (Phòng ngủ xoay 90°). Nhân vật người dùng tự vẽ ở Xưởng vẽ `/studio` lưu ở LocalStorage `focuspace.character.v2`, engine nạp lúc khởi động (`areas/study/engine/character.ts` `loadCharacter`, PRD FR-PAGE-09 v6.5) | Thịnh |
 | `data/rooms/study.ts`, `studyAnim.ts`, `character.ts` | Phòng học: lớp tĩnh, bàn, ánh sáng; cửa sổ theo thời tiết, lửa lò sưởi; nhân vật vẽ từ hình pixel theo phòng (`drawStudyCharacter`, `drawGardenCharacter`, `drawSleepHead`, `setCharacter`), code chỉ vẽ trang sách lật, nốt nhạc | Thịnh |
 | `data/rooms/bed.ts`, `bedAnim.ts` | Phòng ngủ: lớp tĩnh, ánh sáng; bầu trời đêm, dây đèn, người ngủ, đèn ngủ, đồng hồ treo tường | Lộc |
-| `data/rooms/out.ts`, `outAnim.ts` | Sân vườn: trời, khung cảnh, nhà, cây, ánh sáng; mây, xe, sóng, chim, xích đu | Nhiên |
+| `data/rooms/out.ts`, `outAnim.ts`, `treeShadow.ts`, `canopyShade.ts` | Sân vườn: trời, khung cảnh, nhà, cây, ánh sáng; mây, xe, sóng, chim, xích đu; bóng cây lớn chiếu theo hình tán; tô tán cây lớn một khối, màu theo cảnh | Nhiên |
 | `data/rooms/curtains.ts` | Rèm hai phòng trong nhà (hình học có test + hàm vẽ) | Thịnh |
 | `data/rooms/bedBody.ts` | Dáng người nằm dưới chăn ở Phòng ngủ theo độ dài thân Ngắn / Trung / Dài chọn ở Xưởng vẽ (hàm thuần có test, PRD v6.8) | Thịnh |
 | `systems/particles.ts` | Mưa, giọt nước trên kính, sao, tuyết, lá rơi, khói | Thịnh |
