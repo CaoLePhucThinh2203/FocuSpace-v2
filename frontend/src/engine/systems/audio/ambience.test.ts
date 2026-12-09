@@ -62,7 +62,7 @@ const REAL: Record<string, Range> = {
   storm: { centroid: [600, 2200], onsets6: [1, 20], env2s: [0.5, 4], corrLR: [0.1, 0.97] },
   roof: { centroid: [1300, 2200], onsets6: [0.4, 5], env2s: [0.3, 2], corrLR: [0.2, 0.8] },   // mưa trên mái ngói thu từ gác: trọng tâm ~1,7 kHz, tương quan 0,47
   fire: { centroid: [900, 4500], onsets6: [8, 25], onsets10: [2, 10], env2s: [0.3, 2.5], corrLR: [0.5, 1] },   // lửa trại, lò sưởi thật: 15–20 / 3,6–7,5 tiếng tách mỗi giây
-  sunset: { centroid: [500, 1800], env2s: [1, 5], corrLR: [0.1, 0.8] },   // sóng biển thật: trọng tâm 850–1400 Hz (bản thật có thêm tiếng xèo 8 kHz), lên xuống theo con sóng, tương quan 0,1–0,6
+  sunset: { centroid: [850, 1400], env2s: [1, 5], corrLR: [0.1, 0.8] },   // sóng biển thật: trọng tâm 850–1400 Hz, lên xuống theo con sóng, tương quan 0,1–0,6
   beach: { centroid: [500, 1800], env2s: [1, 5], corrLR: [0.1, 0.8] },
   forest: { centroid: [2500, 4500], onsets6: [0, 3], env2s: [1.5, 4] },   // gió qua rừng thật: tiếng lá trội, trọng tâm ~3,4 kHz, lên xuống theo cơn (env2s 2,6), gần như không tiếng gõ
   glacier: { centroid: [300, 900], env2s: [0.8, 4], corrLR: [0, 0.5] },   // gió nơi trống trải (Abisko): trọng tâm ~460 Hz, tương quan hai tai ~0,2
@@ -76,6 +76,22 @@ describe("âm thật — số đo khớp bản ghi thật (PRD v6.12)", () => {
     // nền (mưa, gió…) không lặp lộ; tiếng sấm (mono, vài giây mỗi tiếng) không tính
     const bed: BedSpec = { ...ALL[k], events: ALL[k].events?.filter(p => !p.mono) };
     expect(repetition(mixBed(bed, SR, 40, rng(2))[0], SR).score).toBeLessThan(0.5);
+  });
+});
+
+/** Độ lên xuống theo con sóng (dB): mức to (90 %) trừ mức nhỏ (10 %) của độ to theo khung 0,5 giây. */
+function waveSwing(x: Float32Array, SR: number): number {
+  const f = SR / 2, lv: number[] = [];
+  for (let i = 0; i + f <= x.length; i += f) { let s = 0; for (let j = i; j < i + f; j++) s += x[j] * x[j]; lv.push(10 * Math.log10(s / f + 1e-12)); }
+  lv.sort((a, b) => a - b);
+  return lv[Math.floor(lv.length * 0.9)] - lv[Math.floor(lv.length * 0.1)];
+}
+describe("Hoàng hôn — biển ngoài cửa sổ (hotfix PRD v6.15)", () => {
+  it("nghe rõ từng con sóng: lên xuống 7–14 dB như sóng thật, nền ì ầm không lấp mất", () => {
+    for (const seed of [1, 2]) {
+      const swing = waveSwing(mixBed(ALL.sunset, SR, 60, rng(seed))[0], SR);
+      expect(swing).toBeGreaterThanOrEqual(7); expect(swing).toBeLessThanOrEqual(14);
+    }
   });
 });
 
