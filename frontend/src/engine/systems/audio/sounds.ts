@@ -9,6 +9,7 @@ import type { Engine, ItemObj } from "../../core/engine";
 import type { ItemData } from "../../core/state";
 import type { OutScene } from "../../data/rooms/out";
 import { ambience } from "./ambience";
+import { BELL_SEC } from "./bell";
 import type { BedSpec } from "./bed";
 import { Emitter, LOFI_XF, createAudioGraph, type Sound } from "./graph";
 import { LOFI, SLEEP_LOFI, renderLofi } from "./lofi";
@@ -42,7 +43,7 @@ export function createSounds(E: Engine) {
   lazy(BUF, Object.fromEntries(Object.entries(AMB.beds).map(([k, spec]: [string, BedSpec]) => [k, () => mkBed(spec)])));
   lazy(SHOT, {
     meow: () => mkBuf(0.75, syn.meowFill), tick: () => mkBuf(0.06, syn.softTickFill(1150)), tock: () => mkBuf(0.06, syn.softTickFill(950)),
-    click: () => mkBuf(0.05, syn.clickFill), bell: () => mkBuf(3.2, syn.bellFill, 1),
+    click: () => mkBuf(0.05, syn.clickFill), bell: () => mkBuf(BELL_SEC, syn.bell.fill, 1),
     horn: () => mkBuf(0.8, syn.hornFill),   // Sân vườn
   });
   /* Âm nền khung cảnh */
