@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { HookWindow } from "./focuspaceHook";
 
 // AC-12.x, AC-NF.3 — khung E2E; thêm test cho từng UC theo docs/PLAN.md Phase 0.
-const pages = ["/", "/library", "/stats", "/account", "/about"];
+const pages = ["/", "/library", "/account", "/about"];
 
 for (const path of pages) {
   test(`${path} hiển thị, không cuộn ngang`, async ({ page }) => {

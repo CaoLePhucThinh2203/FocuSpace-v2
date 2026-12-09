@@ -1,8 +1,16 @@
-import { lazy } from "react";
+import { createElement } from "react";
+import { Navigate } from "react-router-dom";
 import type { AreaModule } from "../../lib/areas";
 
-/** Cắm khu vực Phòng ngủ (Tuấn Lộc) vào base: thêm trang /stats và mục "Thống kê" trên thanh điều hướng. */
+/**
+ * Cắm khu vực Phòng ngủ (Tuấn Lộc) vào base. Thống kê nằm trong trang Tài khoản từ v6.19 (StatsPanel);
+ * /stats cũ chuyển sang /account#thong-ke để liên kết, dấu trang cũ vẫn dùng được.
+ */
+function StatsRedirect() {
+  return createElement(Navigate, { to: "/account#thong-ke", replace: true });
+}
+
 export const area: AreaModule = {
   name: "bedroom",
-  routes: [{ path: "/stats", element: lazy(() => import("./pages/Stats")), nav: { label: "Thống kê", order: 30 } }],
+  routes: [{ path: "/stats", element: StatsRedirect }],
 };
