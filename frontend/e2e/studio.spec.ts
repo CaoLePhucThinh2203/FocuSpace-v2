@@ -204,8 +204,18 @@ test.describe("Xưởng vẽ nhân vật", () => {
       expect(code).toContain("export const character: CharacterSet = ");
 
       await page.getByRole("button", { name: "Bỏ thay đổi" }).click();
+      // Hộp thoại dùng được bằng bàn phím: Esc đóng và trả focus về nút ⋯; Tab đi vòng trong hộp thoại
+      await menu(page, "Nhập code nhân vật…");
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Thêm tuỳ chọn" })).toBeFocused();
       await menu(page, "Nhập code nhân vật…");
       const box = page.getByLabel("Nhập code nhân vật");
+      await expect(box).toBeFocused();
+      await box.fill("x");
+      for (let k = 0; k < 3; k++) await page.keyboard.press("Tab");   // ô code → Đóng → Nhập code → quay lại ô code
+      await expect(box).toBeFocused();
       const importBtn = page.getByRole("button", { name: "Nhập code", exact: true });
       await box.fill("alert(1)");
       await importBtn.click();

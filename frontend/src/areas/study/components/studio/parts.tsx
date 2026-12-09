@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from "react";
 import { RoomCanvas, SpriteCanvas, shownFrame } from "../pixel/canvases";
 import { GUIDE_COLORS, isColor, type Editor, type Tool } from "../pixel/usePixelEditor";
 import { BACKGROUNDS } from "../backgrounds";
@@ -255,9 +255,24 @@ export function BedLengthPicker({ studio }: { studio: Studio }) {
 /** Trạng thái + Dùng cho phòng + Bỏ thay đổi + menu (Chép code, Nhập code, Về mặc định); hộp thoại nhập code. */
 export function SaveBar({ studio, act, compact = false }: { studio: Studio; act: StudioActions; compact?: boolean }) {
   const [dialog, setDialog] = useState<string | null>(null);   // nội dung ô code khi hộp thoại mở
+  const wrap = useRef<HTMLDivElement>(null);
+  /** Đóng hộp thoại, trả focus về nút ⋯ đã mở nó (mục menu đã bấm không còn trên trang). */
+  const closeDialog = () => {
+    setDialog(null);
+    requestAnimationFrame(() => wrap.current?.querySelector<HTMLButtonElement>('button[aria-label="Thêm tuỳ chọn"]')?.focus());
+  };
+  /** Esc đóng hộp thoại; Tab, Shift+Tab chỉ đi vòng trong hộp thoại. */
+  const onDialogKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") { e.preventDefault(); closeDialog(); return; }
+    if (e.key !== "Tab") return;
+    const f = [...e.currentTarget.querySelectorAll<HTMLElement>("textarea, button:not(:disabled)")];
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
   const status = act.changed ? "Có thay đổi chưa đưa vào phòng" : act.usingDefault ? "Phòng đang dùng nhân vật mặc định" : "Phòng đang dùng nhân vật của bạn";
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div ref={wrap} className="flex shrink-0 items-center gap-2">
       <span data-testid="room-head" className={`hidden items-center gap-1.5 text-xs md:flex ${act.changed ? "text-amber" : "text-muted"}`}>
         <span className={`h-2 w-2 rounded-full ${act.changed ? "bg-amber" : "bg-ok"}`} />{status}
       </span>
@@ -273,15 +288,15 @@ export function SaveBar({ studio, act, compact = false }: { studio: Studio; act:
         </>}
       </Menu>
       {dialog !== null && (
-        <div role="dialog" aria-modal="true" aria-labelledby="code-title" className="fixed inset-0 z-[60] grid place-items-center bg-black/60 p-4" onClick={(e) => { if (e.target === e.currentTarget) setDialog(null); }}>
-          <form className="card grid w-full max-w-lg gap-3 p-5 text-sm" onSubmit={(e) => { e.preventDefault(); if (act.importCode(dialog)) setDialog(null); }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="code-title" className="fixed inset-0 z-[60] grid place-items-center bg-black/60 p-4" onKeyDown={onDialogKey} onClick={(e) => { if (e.target === e.currentTarget) closeDialog(); }}>
+          <form className="card grid w-full max-w-lg gap-3 p-5 text-sm" onSubmit={(e) => { e.preventDefault(); if (act.importCode(dialog)) closeDialog(); }}>
             <h2 id="code-title" className="font-display text-lg font-bold">Code nhân vật</h2>
             <p className="text-muted">Dán code đã chép từ Xưởng vẽ (cả 3 hình và độ dài thân trên giường). Trang chỉ đọc dữ liệu, không chạy code.</p>
             <textarea aria-label="Nhập code nhân vật" className="field h-40 font-mono text-xs" value={dialog} spellCheck={false} autoFocus
               onChange={(e) => setDialog(e.target.value)} placeholder={'export const character: CharacterSet = { "study": … };'} />
             {studio.codeErrors.length > 0 && <ul role="alert" className="list-disc pl-5 text-danger">{studio.codeErrors.map((e) => <li key={e}>{e}</li>)}</ul>}
             <div className="flex justify-end gap-2">
-              <button type="button" className="btn" onClick={() => setDialog(null)}>Đóng</button>
+              <button type="button" className="btn" onClick={closeDialog}>Đóng</button>
               <button className="btn btn-primary" disabled={!dialog.trim()}>Nhập code</button>
             </div>
           </form>
