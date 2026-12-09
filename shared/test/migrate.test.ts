@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RoomStateSchema } from "../src/roomState";
 import { flatToV4, v4ToFlat } from "../src/migrate";
+import { MAX_ITEMS_PER_ROOM } from "../src/constants";
 
 /** L4 — Tuấn Lộc: dữ liệu prototype (dạng phẳng ver 3) ↔ RoomState v4. */
 const flat = {
@@ -27,7 +28,18 @@ describe("migrate (L4)", () => {
     expect(v.bed.items[0].coat).toBe(2);
     expect(v4ToFlat(v).bed.items[0].coat).toBe(2);
   });
-  it.todo("LocalStorage rỗng hoặc JSON hỏng trả trạng thái mặc định");
-  it.todo("bản cũ có “ngăn” (shelf, slot) đổi thành đồ vật trên giá");
-  it.todo("quá 25 đồ thì cắt bớt");
+  it("bản lưu rỗng chuyển sang v4 hợp lệ với giá trị mặc định", () => {
+    const v = flatToV4({});
+    expect(RoomStateSchema.safeParse(v).success).toBe(true);
+    expect(v.room).toBe("study");
+    expect(v.study.weather).toBe("rain");
+  });
+  it("quá 25 đồ mỗi phòng thì cắt bớt, vẫn hợp lệ để đồng bộ (BR-06)", () => {
+    const many = (type: string, n: number) => Array.from({ length: n }, (_, k) => ({ id: `${type}${k}`, type, x: 10, y: 100, on: true, vol: 0.5, track: 0 }));
+    const v = flatToV4({ ...flat, items: many("plant", 40), bed: { ...flat.bed, items: many("radio", 30) } });
+    expect(v.study.items).toHaveLength(MAX_ITEMS_PER_ROOM);
+    expect(v.bed.items).toHaveLength(MAX_ITEMS_PER_ROOM);
+    expect(RoomStateSchema.safeParse(v).success).toBe(true);
+  });
+  // Đọc LocalStorage hỏng và đổi "ngăn" (shelf, slot) cũ thành đồ vật nằm ở engine: frontend/src/engine/core/state.test.ts
 });

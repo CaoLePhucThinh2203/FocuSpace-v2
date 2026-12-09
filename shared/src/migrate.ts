@@ -1,3 +1,4 @@
+import { MAX_ITEMS_PER_ROOM } from "./constants";
 import type { RoomState } from "./roomState";
 
 /**
@@ -26,7 +27,7 @@ export function flatToV4(s: Flat): RoomState {
       fireSide: s.fireSide === "left" ? "left" : "right",
       rug: s.rug ?? 0,
       lampOn: s.lampOn !== false,
-      items: (s.items ?? []).map(cleanItem),
+      items: cleanItems(s.items),
     },
     bed: {
       weather: bed.weather ?? "stars",
@@ -36,7 +37,7 @@ export function flatToV4(s: Flat): RoomState {
       lampOn: bed.lampOn !== false,
       wallClock: { on: !!bed.clock?.on, vol: bed.clock?.vol ?? 0.4 },
       rug: bed.rug ?? s.studyRug ?? 0,
-      items: (bed.items ?? []).map(cleanItem),
+      items: cleanItems(bed.items),
     },
     out: { scene: s.out?.scene ?? "forest", on: s.out?.on !== false, vol: s.out?.vol ?? 0.6 },
   };
@@ -72,6 +73,11 @@ export function v4ToFlat(v: RoomState): Flat {
     },
     out: v.out,
   };
+}
+
+/** BR-06: tối đa 25 đồ mỗi phòng; bản lưu cũ (thời giới hạn 40 đồ) thừa thì cắt phần cuối để vẫn đồng bộ được. */
+function cleanItems(items: Flat[] | undefined) {
+  return (items ?? []).slice(0, MAX_ITEMS_PER_ROOM).map(cleanItem);
 }
 
 function cleanItem(i: Flat) {
