@@ -7,6 +7,7 @@
  */
 import type { OutScene } from "../../data/rooms/out";
 import type { BedSpec, LoopSpec, PoolSpec } from "./bed";
+import { TUNE_SEC } from "./musicbox";
 import type { SurfaceMix } from "./rain";
 import { THUNDER_SEC } from "./thunder";
 import type { createSynth } from "./synth";
@@ -154,7 +155,7 @@ export function ambience(syn: Synth): { beds: Record<BedKey, BedSpec>; scenes: R
       },
       roof: roofSpec(syn.rain),
       bubble: { loops: [], events: [pool(0.4, 16, syn.bubbleBurst, 218)] },
-      musicbox: { loops: [{ sec: 12, fill: syn.musicboxFill, seam: "exact" }] },   // giai điệu 12 giây, nốt cuối ngân vắt sang đầu
+      musicbox: { loops: [{ sec: TUNE_SEC, fill: syn.musicbox.fill, seam: "exact" }] },   // cả bài 36 giây (A – B – A'), nốt cuối ngân vắt sang đầu
       fan: { loops: [{ sec: 6, fill: syn.fanFill }] },
     },
     scenes: {

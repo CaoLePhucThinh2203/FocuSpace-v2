@@ -4,8 +4,10 @@
  */
 import { rng } from "../../core/pixel";
 import type { Fill } from "./bed";
+import { createBell } from "./bell";
 import { createBirds } from "./birds";
 import { createFire } from "./fire";
+import { createMusicbox } from "./musicbox";
 import { createRain } from "./rain";
 import { createThunder } from "./thunder";
 import { createWaves } from "./waves";
@@ -73,12 +75,6 @@ export function createSynth(SR: number) {
     };
   }
   const clickFill: Fill = (d, len) => { for (let i = 0; i < len; i++) { const t = i / SR; d[i] = Math.sin(2 * Math.PI * 1800 * t) * 0.25 * Math.exp(-t / 0.004); } };
-  const bellFill: Fill = (d, len) => {
-    [[0, 1], [0.9, 0.8]].forEach(([at, a]) => {
-      const s0 = Math.floor(at * SR);
-      for (let i = s0; i < len; i++) { const t = (i - s0) / SR; d[i] += a * Math.exp(-t / 0.9) * (0.25 * Math.sin(2 * Math.PI * 784 * t) + 0.1 * Math.sin(2 * Math.PI * 784 * 2.76 * t) * Math.exp(-t / 0.3) + 0.05 * Math.sin(2 * Math.PI * 784 * 5.4 * t) * Math.exp(-t / 0.15)); }
-    });
-  };
 
   /* ---------- Phòng ngủ ---------- */
   const cricketsFill: Fill = (d, len, c) => {   // tự tuần hoàn (seam "exact"): chu kỳ mỗi con làm tròn cho vừa khít vòng lặp, tiếng kêu vắt qua chỗ nối thì quay về đầu
@@ -126,18 +122,6 @@ export function createSynth(SR: number) {
       }
     };
   }
-  const musicboxFill: Fill = (d, len, c) => {              // giai điệu ru ngủ tự soạn, âm chuông ngân dài
-    const mel = [76, 79, 81, 79, 76, 74, 72, 74, 76, 79, 76, 72, 74, 76, 74, 72], bass = [48, 53, 55, 48];
-    const note = (m: number, at: number, a: number) => {
-      const f = 440 * Math.pow(2, (m - 69) / 12), s0 = Math.floor(at * SR);
-      for (let j = 0; j < 3.5 * SR; j++) {
-        const t = j / SR;
-        d[(s0 + j) % len] += (Math.sin(2 * Math.PI * f * t) * Math.exp(-t / 1.6) + 0.35 * Math.sin(2 * Math.PI * f * 2.76 * t) * Math.exp(-t / 0.6) + 0.12 * Math.sin(2 * Math.PI * f * 5.4 * t) * Math.exp(-t / 0.25)) * a * (c ? 0.9 : 1);
-      }
-    };
-    mel.forEach((m, i) => note(m, i * 0.75, 0.12));
-    bass.forEach((m, i) => note(m, i * 3, 0.09));
-  };
   const fanFill: Fill = (d, len, c) => {                    // gió quạt nhẹ: lọc thấp, êm, không rè
     const r = rng(101 + c); let a = 0, b = 0;
     for (let i = 0; i < len; i++) {
@@ -179,8 +163,8 @@ export function createSynth(SR: number) {
 
   return {
     rain: createRain(SR), thunder: createThunder(SR), birds: createBirds(SR), fire: createFire(SR), wind: createWind(SR),
-    staticFill, meowFill, softPurrFill, softTickFill, clickFill, bellFill,
-    cricketsFill, snowCityFill, slushCar, bubbleBurst, musicboxFill, fanFill, waves: createWaves(SR),
+    staticFill, meowFill, softPurrFill, softTickFill, clickFill, bell: createBell(SR),
+    cricketsFill, snowCityFill, slushCar, bubbleBurst, musicbox: createMusicbox(SR), fanFill, waves: createWaves(SR),
     cityFill, hornFill, glacierFill,
   };
 }
