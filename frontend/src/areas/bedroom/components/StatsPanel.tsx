@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { api } from "../../../lib/api";
-import { useTitle } from "../../../lib/useTitle";
-import { useAuth } from "../../../store/auth";
 import { flushPending } from "../../garden/telemetry";
 
 interface StatsRes {
@@ -15,17 +12,17 @@ const RANGES: [string, string][] = [["7d", "7 ngày"], ["30d", "30 ngày"], ["al
 const OUTCOME: Record<string, string> = { completed: "Hoàn thành", reset: "Đặt lại", abandoned: "Bỏ dở" };
 const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Ho_Chi_Minh";
 
-/** Thống kê học tập — trang động đọc CSDL (UC.10, FR-STAT-01→06). */
-export default function Stats() {
-  useTitle("Thống kê học tập — FocuSpace", "Số phút tập trung, số Pomodoro hoàn thành và các phiên học gần nhất của bạn trên FocuSpace.");
-  const { user, ready } = useAuth();
+/**
+ * Thống kê học tập — đọc CSDL qua GET /me/stats (UC.10, FR-STAT-01→06). Từ v6.19 nằm trong trang Tài khoản
+ * (chỉ hiện khi đã đăng nhập), không còn trang /stats riêng.
+ */
+export function StatsPanel() {
   const [range, setRange] = useState("7d");
   const [data, setData] = useState<StatsRes | null>(null);
   const [err, setErr] = useState(false);
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    if (!user) return;
     setErr(false);
     // FR-STAT-06: gửi ngay lô telemetry còn chờ (lỗi thì bỏ qua) rồi mới tải số liệu
     flushPending()
@@ -33,28 +30,14 @@ export default function Stats() {
       .then(() => api<StatsRes>(`/me/stats?range=${range}&tz=${encodeURIComponent(tz)}`))
       .then(setData)
       .catch(() => setErr(true));
-  }, [user, range, retry]);
-
-  if (!ready) return <main className="mx-auto max-w-6xl px-4 py-10" aria-busy="true" />;
-  if (!user) {
-    return (
-      <main className="mx-auto grid max-w-xl gap-4 px-4 py-20 text-center">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">Thống kê học tập</h1>
-        <p className="text-muted">Đăng nhập để xem số phút tập trung và các phiên Pomodoro của bạn.</p>
-        <Link to="/account" className="btn btn-primary mx-auto">Đăng nhập</Link>
-      </main>
-    );
-  }
+  }, [range, retry]);
 
   const max = Math.max(1, ...(data?.daily.map((d) => d.focusMinutes) ?? [1]));
   const n = data?.daily.length ?? 0;
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold sm:text-3xl">Thống kê học tập</h1>
-          <p className="mt-2 text-muted">Chào {user.displayName}, đây là kết quả của bạn.</p>
-        </div>
+    <section id="thong-ke" className="scroll-mt-24" aria-labelledby="h-stats">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 id="h-stats" className="flex min-h-9 items-center font-display text-xl font-bold">Thống kê học tập</h2>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Khoảng thời gian">
           {RANGES.map(([v, l]) => (
             <button key={v} type="button" className={`btn px-3 py-1.5 ${range === v ? "border-amber text-amber" : ""}`} aria-pressed={range === v} onClick={() => setRange(v)}>{l}</button>
@@ -76,7 +59,7 @@ export default function Stats() {
         </div>
       ) : (
         <>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
               ["Phút tập trung", data.totals.focusMinutes],
               ["Pomodoro hoàn thành", data.totals.pomodoroCompleted],
@@ -91,7 +74,7 @@ export default function Stats() {
           </ul>
 
           <section className="card mt-6 p-4" aria-labelledby="h-chart">
-            <h2 id="h-chart" className="font-display text-lg font-bold">Phút tập trung theo ngày</h2>
+            <h3 id="h-chart" className="font-display text-lg font-bold">Phút tập trung theo ngày</h3>
             <svg viewBox={`0 0 ${Math.max(n, 1) * 20} 120`} className="mt-4 h-48 w-full" preserveAspectRatio="none" role="img" aria-label="Biểu đồ cột phút tập trung theo ngày">
               {data.daily.map((d, i) => {
                 const h = (d.focusMinutes / max) * 100;
@@ -108,7 +91,7 @@ export default function Stats() {
           </section>
 
           <section className="card mt-6 overflow-x-auto" aria-labelledby="h-recent">
-            <h2 id="h-recent" className="p-4 font-display text-lg font-bold">10 phiên gần nhất</h2>
+            <h3 id="h-recent" className="p-4 font-display text-lg font-bold">10 phiên gần nhất</h3>
             <table className="w-full min-w-[480px] text-left text-sm">
               <thead className="text-xs uppercase text-muted">
                 <tr><th className="p-3">Bắt đầu</th><th className="p-3">Chế độ</th><th className="p-3">Thời lượng</th><th className="p-3">Kết quả</th></tr>
@@ -127,6 +110,6 @@ export default function Stats() {
           </section>
         </>
       ))}
-    </main>
+    </section>
   );
 }

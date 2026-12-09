@@ -37,13 +37,13 @@ async function roomShot(page: Page, room: Room = "study") {
 }
 
 test.describe("Xưởng vẽ nhân vật", () => {
-  test("có trên menu, bên phải Giới thiệu & Liên hệ", async ({ page }) => {
+  test("có trên menu, bên phải Tài khoản", async ({ page }) => {
     await page.goto("/");
     const width = page.viewportSize()!.width;
     if (width < 768) await page.getByRole("button", { name: "Mở menu các trang" }).click();
     const links = page.locator(width < 768 ? "#site-menu a" : "header ul[aria-label='Các trang'] a");
     await expect(links.last()).toHaveText("Xưởng vẽ");
-    await expect(links.nth(-2)).toHaveText("Giới thiệu & Liên hệ");
+    await expect(links.nth(-2)).toHaveText("Tài khoản");
     await links.last().click();
     await expect(page).toHaveURL(/\/studio$/);
     await expect(page.getByRole("heading", { name: "Xưởng vẽ", level: 1 })).toBeVisible();

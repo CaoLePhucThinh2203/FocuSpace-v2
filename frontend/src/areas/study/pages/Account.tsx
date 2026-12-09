@@ -1,4 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useLocation } from "react-router-dom";
+import { StatsPanel } from "../../bedroom/components/StatsPanel";
 import { ApiError } from "../../../lib/api";
 import { track } from "../../../lib/analytics";
 import { useTitle } from "../../../lib/useTitle";
@@ -19,12 +21,31 @@ function Field(props: { label: string; type?: string; value: string; onChange: (
   );
 }
 
-/** Tài khoản: đăng nhập/đăng ký (UC.08), đổi tên, đăng xuất, xóa tài khoản (UC.11). */
+/**
+ * Tài khoản: đăng nhập/đăng ký (UC.08), đổi tên, đăng xuất, xóa tài khoản (UC.11) và — từ v6.19 — thống kê học tập
+ * (UC.10) ngay bên cạnh khi đã đăng nhập. /stats cũ chuyển về /account#thong-ke.
+ */
 export default function Account() {
-  useTitle("Tài khoản — FocuSpace", "Đăng nhập hoặc đăng ký tài khoản FocuSpace để đồng bộ căn phòng giữa các thiết bị và xem thống kê.");
+  useTitle("Tài khoản — FocuSpace", "Đăng nhập hoặc đăng ký tài khoản FocuSpace để đồng bộ căn phòng giữa các thiết bị và xem thống kê học tập.");
   const { user, ready } = useAuth();
+  const { hash } = useLocation();
+  useEffect(() => {   // mở /account#thong-ke (hoặc /stats cũ) thì cuộn tới phần thống kê
+    if (user && hash === "#thong-ke") document.getElementById("thong-ke")?.scrollIntoView();
+  }, [user, hash]);
   if (!ready) return <main className="mx-auto max-w-md px-4 py-10" aria-busy="true" />;
-  return <main className="mx-auto max-w-md px-4 py-10">{user ? <Profile /> : <AuthForm />}</main>;
+  if (!user) return <main className="mx-auto max-w-md px-4 py-10"><AuthForm /></main>;
+  return (
+    <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-10">
+      <div>
+        <h1 className="font-display text-2xl font-bold sm:text-3xl">Tài khoản</h1>
+        <p className="mt-2 text-muted">Chào {user.displayName}, đây là thông tin và kết quả học tập của bạn.</p>
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <Profile />
+        <StatsPanel />
+      </div>
+    </main>
+  );
 }
 
 function AuthForm() {
@@ -100,8 +121,8 @@ function Profile() {
   }
 
   return (
-    <section className="grid gap-6">
-      <h1 className="font-display text-2xl font-bold">Tài khoản</h1>
+    <section className="grid gap-6" aria-labelledby="h-profile">
+      <h2 id="h-profile" className="flex min-h-9 items-center font-display text-xl font-bold">Hồ sơ</h2>
       <div className="card grid gap-1 p-4">
         <p className="text-xs text-muted">Email</p><p>{user!.email}</p>
         <p className="mt-2 text-xs text-muted">Ngày tạo</p><p>{new Date(user!.createdAt).toLocaleDateString("vi-VN")}</p>

@@ -4,7 +4,7 @@
 
 ## Thư mục này (frontend)
 
-- `pages/Stats.tsx` — trang Thống kê (L13)
+- `components/StatsPanel.tsx` — phần Thống kê học tập (L13), nằm trong trang Tài khoản từ PRD v6.19; `index.ts` chuyển /stats cũ về /account#thong-ke
 - `engine/sleepTimer.ts` — Hẹn giờ ngủ Tắt/15/30/60 phút, Bắt đầu/Tạm dừng, giảm dần 2 phút cuối (L3, có test)
 
 ## Phần trong engine Căn phòng (`frontend/src/engine/`)

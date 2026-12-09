@@ -1,12 +1,14 @@
 import { areaRoutes } from "./areas";
 
-/** Trang của base (Thịnh). Trang của khu vực khác (ví dụ /stats) được thêm qua areas/<khu-vực>/index.ts. */
+/**
+ * Trang hiện trên thanh điều hướng. Trang của khu vực khác được thêm qua areas/<khu-vực>/index.ts.
+ * Giới thiệu & Liên hệ (/about) không có trên thanh điều hướng — vào từ liên kết "Liên hệ" ở chân trang (v6.19).
+ */
 const BASE_PAGES = [
   { path: "/", label: "Trang chủ", order: 0 },
   { path: "/room", label: "Căn phòng", order: 10 },
   { path: "/library", label: "Thư viện", order: 20 },
   { path: "/account", label: "Tài khoản", order: 40 },
-  { path: "/about", label: "Giới thiệu & Liên hệ", order: 50 },
   { path: "/studio", label: "Xưởng vẽ", order: 60 },
 ];
 

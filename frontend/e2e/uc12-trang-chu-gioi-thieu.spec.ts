@@ -25,21 +25,29 @@ test.describe("UC.12 Trang chủ, Giới thiệu (Thịnh)", () => {
     await page.goto("/");
   });
 
-  test("AC-12.4 từ 768 px menu 6 mục nằm 1 hàng; dưới 768 px thu thành nút ☰", async ({ page }) => {
+  test("AC-12.4 từ 768 px menu 4 mục nằm 1 hàng; dưới 768 px thu thành nút ☰", async ({ page }) => {
     await page.goto("/");
     const width = page.viewportSize()!.width;
     const menuBtn = page.getByRole("button", { name: "Mở menu các trang" });
     const links = page.locator("header ul[aria-label='Các trang'] a");
     if (width >= 768) {
       await expect(menuBtn).toBeHidden();
-      await expect(links).toHaveCount(6);
+      await expect(links).toHaveText(["Căn phòng", "Thư viện", "Tài khoản", "Xưởng vẽ"]);
       const tops = await links.evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
       expect(new Set(tops).size).toBe(1);   // cùng một hàng
     } else {
       await expect(menuBtn).toBeVisible();
       await menuBtn.click();
-      await expect(page.locator("#site-menu a")).toHaveCount(6);
+      await expect(page.locator("#site-menu a")).toHaveText(["Căn phòng", "Thư viện", "Tài khoản", "Xưởng vẽ"]);
     }
+  });
+
+  test("AC-12.12 Giới thiệu & Liên hệ không có trên menu, vào từ liên kết Liên hệ ở chân trang (v6.19)", async ({ page }) => {
+    await page.goto("/library");
+    await expect(page.locator("header").getByRole("link", { name: "Giới thiệu & Liên hệ" })).toHaveCount(0);
+    await page.locator("footer").getByRole("link", { name: "Liên hệ" }).click();
+    await expect(page).toHaveURL(/\/about#lien-he$/);
+    await expect(page.getByRole("heading", { name: "Liên hệ", level: 2 })).toBeVisible();
   });
 
   test("AC-12.5 trang chủ: không còn ô Pixel art, tiêu đề Tính năng chính, không còn nút cuối trang", async ({ page }) => {
