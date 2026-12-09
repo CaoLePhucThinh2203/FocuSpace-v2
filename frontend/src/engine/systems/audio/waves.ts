@@ -13,7 +13,7 @@ import { rng } from "../../core/pixel";
 import type { Fill } from "./bed";
 import { addNoise, filterInPlace, slowNoise } from "./dsp";
 
-export interface WaveOpts { gain: number; dist: number; sand: number; corr: number }
+export interface WaveOpts { gain: number; dist: number; sand: number; corr: number; low?: number }
 /** Đỉnh một con sóng nén mềm về dưới mức này để âm đủ to mà không vượt ngưỡng. */
 const LIMIT = 0.55;
 /** Nhịp điều khiển: đường bao tính mỗi K mẫu một lần. */
@@ -49,7 +49,7 @@ export function createWaves(SR: number) {
         const eLow = new Float32Array(nc), eCrash = new Float32Array(nc), eWash = new Float32Array(nc);
         for (let j = 0; j < nc; j++) {
           const t = j / CR, rise = t < T0 ? Math.pow(t / T0, 2) * 0.35 : 0;
-          eLow[j] = 8 * (rise + size * env(t, T0, 0.25, crashTau * 1.4)); eCrash[j] = 1.5 * size * env(t, T0, 0.2 + 0.2 * size, crashTau);
+          eLow[j] = 8 * (o.low ?? 1) * (rise + size * env(t, T0, 0.25, crashTau * 1.4)); eCrash[j] = 1.5 * size * env(t, T0, 0.2 + 0.2 * size, crashTau);
           eWash[j] = 0.45 * near * (size * env(t, T0 + 0.3, 0.6, washTau) * (0.7 + 0.3 * fizz[j]) + o.sand * size * 0.35 * env(t, T0 + 2.8, 1, 1.2) * (0.6 + 0.4 * fizz[nc - 1 - j]));
         }
         out = [0, 1].map(ch => {

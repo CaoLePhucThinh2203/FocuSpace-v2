@@ -80,14 +80,16 @@ function fireSpec(F: Synth["fire"]): BedSpec {
 /**
  * Biển (GĐ2 âm thật, PRD v6.12): sóng đổ cách bờ `dist` mét (waves.ts). Nền ì ầm ở hai vòng lặp lệch độ dài (11,3 / 14,7 giây);
  * mỗi con sóng là một tiếng lẻ (12 con khác nhau), trung bình 8 giây một con, lệch ±30% (bản ghi thật: 5,7–11 giây); `sand`: tiếng nước rút qua cát;
- * `extra`, `extraLoops`: tiếng lẻ, vòng lặp thêm (hải âu ở Bãi biển, gió trên đồi ở Đồi).
+ * `extra`, `extraLoops`: tiếng lẻ, vòng lặp thêm (hải âu ở Bãi biển, gió trên đồi ở Đồi);
+ * `mix`: độ to nền ì ầm, tiếng ầm trầm của con sóng (`low`), độ to con sóng.
  */
-function seaSpec(W: Synth["waves"], dist: number, sand: number, extra: PoolSpec[] = [], extraLoops: LoopSpec[] = []): BedSpec {
-  const o = { gain: 1.6, dist, sand, corr: 0.4 };
+type SeaMix = { roar: number; low: number; wave: number };
+function seaSpec(W: Synth["waves"], dist: number, sand: number, extra: PoolSpec[] = [], extraLoops: LoopSpec[] = [], mix: SeaMix = { roar: 1.2, low: 1, wave: 1.6 }): BedSpec {
+  const o = { gain: mix.wave, dist, sand, corr: 0.4, low: mix.low };
   return {
     loops: [
-      { sec: 11.3, fill: W.roar({ seed: 1, gain: 1.2, lp: 350, corr: 0.4 }) },
-      { sec: 14.7, fill: W.roar({ seed: 2, gain: 1.2, lp: 350, corr: 0.4 }) },
+      { sec: 11.3, fill: W.roar({ seed: 1, gain: mix.roar, lp: 350, corr: 0.4 }) },
+      { sec: 14.7, fill: W.roar({ seed: 2, gain: mix.roar, lp: 350, corr: 0.4 }) },
       ...extraLoops,
     ],
     events: [pool(9, 12, k => W.wave(k, o), 7.5, 0.3), ...extra],
@@ -140,7 +142,9 @@ export function ambience(syn: Synth): { beds: Record<BedKey, BedSpec>; scenes: R
       rain: rainSpec(syn.rain),
       storm: stormSpec(syn.rain, syn.thunder),
       fire: fireSpec(syn.fire),
-      sunset: seaSpec(syn.waves, 25, 0.6),   // thời tiết Hoàng hôn: biển ngoài cửa sổ
+      // thời tiết Hoàng hôn: biển ngoài cửa sổ. Hotfix PRD v6.15: nền ì ầm dưới 350 Hz cũ to quá, át con sóng, nghe như núi lửa phun —
+      // giảm nền và tiếng ầm, tăng con sóng: trọng tâm ~1,2 kHz, lên xuống ~10 dB theo con sóng (bản ghi thật: 850–1400 Hz)
+      sunset: seaSpec(syn.waves, 25, 0.6, [], [], { roar: 0.8, low: 0.8, wave: 3.3 }),
       tv: { loops: [{ sec: 3, fill: syn.staticFill }] },
       cat: { loops: [{ sec: 7.2, fill: syn.softPurrFill }] },
       // Phòng ngủ
