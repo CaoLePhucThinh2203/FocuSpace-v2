@@ -8,6 +8,7 @@ import { W } from "../../core/config";
 import { drawSmoke, stepLeaves, stepSnow, type Particles } from "../../systems/particles";
 import { drawGardenCharacter, drawHeadNotes } from "./character";
 import { CARS, CITY, CLOUDS, HZ, cloud, drawApples, ety, hillTop, type OutScene } from "./out";
+import { SHADOW_LOOK } from "./treeShadow";
 
 export interface OutAnimEnv {
   scene: OutScene;
@@ -209,8 +210,8 @@ function drawBeachReader(c: Ctx, f: number, e: OutAnimEnv) {
 
 function drawSwing(c: Ctx, f: number, e: OutAnimEnv) {
   const dx = Math.round(Math.sin(f * 0.1) * 3);
-  // Bóng xích đu đung đưa nhẹ trên mặt đất
-  disc(c, 160 + dx, 162, 20, 3, "rgba(18,22,30,.18)");
+  // Bóng xích đu đung đưa nhẹ trên mặt đất, cùng màu bóng tán cây của cảnh (PRD v6.17)
+  disc(c, 160 + dx, 162, 20, 3, `rgba(${SHADOW_LOOK[e.scene as Exclude<OutScene, "beach">].rgb},.22)`);
   // Dây thừng treo vào đúng 2 điểm neo trên cành cây (x = 140, 179)
   [140, 179].forEach(x => {
     const ay = x < 160 ? 57 : 59;
