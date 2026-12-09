@@ -31,6 +31,9 @@ export const EVENT_LOOKAHEAD = 10;
 /** Bao lâu đặt lịch thêm một lần (giây) */
 export const EVENT_PUMP = 2;
 
+/** Nhường luồng một nhịp (MessageChannel: không bị trình duyệt hãm như setTimeout) — dựng âm dài ở luồng chính chia thành nhiều phần */
+export const yieldMain = () => new Promise<void>(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+
 /** Dựng một bộ đệm phát một lần, `ch` kênh. */
 export function renderOnce(sec: number, fill: Fill, SR: number, ch = 2): Float32Array[] {
   const len = Math.floor(sec * SR);

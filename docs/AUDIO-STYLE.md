@@ -94,7 +94,9 @@ Số đầy đủ dùng khi viết test; bản rút gọn hiện dưới tên â
 
 ## 7. Bẫy hiệu năng đã gặp
 
-- **Dựng nặng chạy trên luồng chính:** chia việc thành đoạn, nhường luồng chính mỗi ~30 ms. Dùng `MessageChannel` để nhường, không dùng `setTimeout` (bị trình duyệt giãn tới ~1 giây khi tab ẩn).
+- **Dựng âm nền trên luồng chính (trước v6.16):** mỗi âm 0,2–1,6 giây làm đứng hình. Âm nền mới khai báo trong `ambience.ts` là đủ: `bedRender.ts` dựng ở Web Worker (`bedWorker.ts`, hàng đợi `bedBuilder.ts`). Công thức âm (`Fill`) phải là hàm thuần, không đụng DOM, Web Audio, `Math.random` (dùng `rng`) để chạy được trong worker.
+- **Dựng sẵn âm chưa dùng:** tốn bộ nhớ (5 khung cảnh ~320 MB) và CPU. Chỉ dựng âm đang dùng, giữ thêm 1 âm vừa nghe (`cacheKeep.ts`). Không giữ bảng `ambience()` sau khi dựng: vài công thức giữ bộ đệm trung gian trong closure.
+- **Dựng nặng khác chạy trên luồng chính** (nhạc Lo-fi, cần OfflineAudioContext — không có trong worker): chia việc thành đoạn, nhường luồng chính mỗi ~30 ms. Dùng `MessageChannel` để nhường, không dùng `setTimeout` (bị trình duyệt giãn tới ~1 giây khi tab ẩn).
 - **OfflineAudioContext chậm khi có nhiều nút:** mỗi nốt một `BufferSource` + `GainNode` làm bài 90 giây mất ~20 giây. Trộn nốt bằng JS vào `Float32Array`, chỉ đưa chuỗi xử lý chung (bão hoà, chao, lọc theo đoạn) qua OfflineAudioContext: ~3 giây.
 - **Hàm tốn kém mỗi mẫu:** dùng dao động đệ quy (`addMode`), wavetable (sáo) thay cho `sin`/`exp` từng mẫu; viết thẳng vòng lặp bộ lọc thay cho gọi hàm từng mẫu (`filterInPlace` nhanh ~3 lần).
 - **Tiếng vang:** bộ lược + all-pass viết thẳng (kiểu Freeverb) rẻ hơn `ConvolverNode` nhiều lần.

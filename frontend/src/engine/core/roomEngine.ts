@@ -203,7 +203,7 @@ export function startRoomEngine(): void {
   (window as TestWindow).__focuspace = {
     tel, spatial, state, D_MAX, W_HALF, LISTENERS, itemsById,
     windowEm: S.windowEm, bedWindowEm: S.bedWindowEm, sceneEm: S.sceneEm, outHeadEm: S.outHeadEm, fireEm: S.fireEm,
-    setScene: E.nav.setScene, sceneBuf: S.sceneBuf, roomOut: S.graph.roomOut, fade: S.graph.fade, sleep, ROOM, switchRoom: E.nav.switchRoom,
+    setScene: E.nav.setScene, bedCache: S.bedCache, bedIdle: S.bedIdle, roomOut: S.graph.roomOut, fade: S.graph.fade, sleep, ROOM, switchRoom: E.nav.switchRoom,
     sleepRemaining: (s: number) => { sleep.running = true; sleep.endAt = Date.now() + s * 1000; },
     pomo, get pomoCfg() { return E.pomoCfg; },
     pomoSetRhythm: pomoUI.pomoSetRhythm, pomoSetCustom: pomoUI.pomoSetCustom, pomoSkip: pomoUI.pomoSkip, pomoReset: pomoUI.pomoReset,
