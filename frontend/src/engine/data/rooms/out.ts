@@ -6,6 +6,8 @@
  * - drawOutLight: lớp ánh sáng 160×90 mỗi nhịp
  */
 import { R, disc, rng, type Ctx } from "../../core/pixel";
+import { paintTreeShadow, type TreeScene } from "./treeShadow";
+import { CANOPY_LOOK, LEAF_CLASSIC, canopyTones } from "./canopyShade";
 
 export type OutScene = "city" | "forest" | "beach" | "glacier" | "hill";
 export interface OutLightEnv { scene: OutScene; frame: number }
@@ -490,7 +492,7 @@ function drawHillGround(c: Ctx) {   // đồi cỏ cao nhìn ra biển
     if (x % 5 === 0) R(c, x, top - 3, 1, 2, "#76bd68");
     if (x % 11 === 3) R(c, x, top - 4, 1, 3, "#b4e08a");
   }
-  [[262, 140, 46, 11], [150, 163, 40, 9]].forEach(([x, y, rx, ry]) => {
+  [[262, 140, 46, 11]].forEach(([x, y, rx, ry]) => {   // vệt tối dưới xích đu đã thay bằng bóng tán cây (PRD v6.17)
     disc(c, x, y, rx, ry, "#68a674");
     disc(c, x + 2, y + 1, rx * 0.6, ry * 0.55, "#57927b");
   });
@@ -1215,12 +1217,35 @@ function getTreeArt() {
   return (treeArt = { cv, top });
 }
 
-function drawTreeFg(c: Ctx, sc: OutScene) {
-  // Bóng tán cây & bóng tiếp đất sâu dưới gốc rễ
-  disc(c, 208, 162, 42, 7, "rgba(16,22,18,.18)");
-  disc(c, 207, 165, 22, 4, "rgba(16,22,18,.22)");
+/** Hình cây lớn (canvas 320×180 theo toạ độ gốc) và độ dời khi đặt vào cảnh — trang /design dùng để thử bóng đổ. */
+export function treeSilhouette(): { cv: HTMLCanvasElement; dx: number; dy: number } {
+  return { cv: getTreeArt().cv, dx: TREE_DX, dy: TREE_DY };
+}
+
+/** Cây lớn với tán tô theo cảnh (PRD v6.18): một khối, texture nhúm lá, màu theo CANOPY_LOOK — cache theo cảnh. */
+const sceneTree = new Map<TreeScene, HTMLCanvasElement>();
+function treeArtFor(sc: TreeScene): HTMLCanvasElement {
+  const hit = sceneTree.get(sc);
+  if (hit) return hit;
+  const src = getTreeArt().cv, cv = document.createElement("canvas");
+  cv.width = src.width; cv.height = src.height;
+  const ctx = cv.getContext("2d")!, h = 72;
+  ctx.drawImage(src, 0, 0);
+  const img = ctx.getImageData(0, 0, W, h), d = img.data;
+  const hex = (i: number) => "#" + [0, 1, 2].map(k => d[i * 4 + k].toString(16).padStart(2, "0")).join("");
+  const leaf = new Uint8Array(W * h), solid = new Uint8Array(W * h);
+  for (let i = 0; i < W * h; i++) if (d[i * 4 + 3] === 255) { solid[i] = 1; if (LEAF_CLASSIC.includes(hex(i))) leaf[i] = 1; }
+  const look = CANOPY_LOOK[sc], tone = canopyTones(leaf, solid, W, h, look);
+  const rgb = look.palette.map(c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)));
+  for (let i = 0; i < W * h; i++) if (tone[i] >= 0) [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]] = rgb[tone[i]];
+  ctx.putImageData(img, 0, 0);
+  sceneTree.set(sc, cv);
+  return cv;
+}
+
+function drawTreeFg(c: Ctx, sc: TreeScene, art?: HTMLCanvasElement) {
   const t = getTreeArt();
-  c.drawImage(t.cv, TREE_DX, TREE_DY);
+  c.drawImage(art ?? treeArtFor(sc), TREE_DX, TREE_DY);
   if (sc === "glacier") {
     t.top.forEach((y, x) => {
       if (y >= 0) {
@@ -1251,7 +1276,7 @@ export function drawApples(c: Ctx) {   // táo chín to (8×7) trên tán cây �
   });
 }
 
-function drawForegroundOut(c: Ctx, sc: OutScene) {
+function drawForegroundOut(c: Ctx, sc: OutScene, treeShadow?: TreeShadow, treeArt?: HTMLCanvasElement) {
   if (sc === "beach") {
     palm(c, 24, 131, 74, 1, 1.4, true);
     palm(c, 66, 139, 112, -1, 1.7, true);
@@ -1271,8 +1296,9 @@ function drawForegroundOut(c: Ctx, sc: OutScene) {
       disc(c, x - 0.5, y - 0.5, rx - 1.2, 1.8, "#c7b79a");
     });
   }
+  if (sc !== "beach") (treeShadow ?? ((cc, s) => paintTreeShadow(cc, s as Exclude<OutScene, "beach">, treeSilhouette())))(c, sc);   // bóng tán cây (PRD v6.17), trước nhà để nhà che
   drawHouseFg(c, sc);
-  if (sc !== "beach") drawTreeFg(c, sc);
+  if (sc !== "beach") drawTreeFg(c, sc, treeArt);
   else drawSurfboard(c);
 }
 
@@ -1284,9 +1310,15 @@ export function drawOutStatic(c: Ctx, { scene }: { scene: OutScene }): void {
   drawSceneFront(c, scene);
 }
 
-/** Tiền cảnh tĩnh: lối đi, nhà gỗ, cây lớn (hoặc dừa, lâu đài cát, ván lướt ở bãi biển). */
-export function drawOutForeground(c: Ctx, { scene }: { scene: OutScene }): void {
-  drawForegroundOut(c, scene);
+/** Vẽ bóng cây lớn thay cho bóng mặc định treeShadow.ts (vẽ trước nhà gỗ, sau lối đi) — trang /design dùng để so sánh. */
+export type TreeShadow = (c: Ctx, sc: OutScene) => void;
+
+/**
+ * Tiền cảnh tĩnh: lối đi, nhà gỗ, cây lớn (hoặc dừa, lâu đài cát, ván lướt ở bãi biển).
+ * treeShadow, treeArt: thay bóng / hình cây mặc định — chỉ trang /design dùng để so sánh phương án.
+ */
+export function drawOutForeground(c: Ctx, { scene, treeShadow, treeArt }: { scene: OutScene; treeShadow?: TreeShadow; treeArt?: HTMLCanvasElement }): void {
+  drawForegroundOut(c, scene, treeShadow, treeArt);
 }
 
 export function drawOutLight(c: Ctx, { scene, frame: f }: OutLightEnv): void {
