@@ -18,7 +18,7 @@ FocuSpace v2 là bản **phát triển tiếp** từ đồ án cuối kỳ môn 
   - Mưa, sấm, lửa, chim, sóng, gió dựng theo số đo bản ghi thật; âm nền nhiều lớp, tiếng lẻ phát ngẫu nhiên nên không nghe ra vòng lặp; ánh chớp khớp tiếng sấm.
   - 6 bài Lo-fi (3 cho tai nghe và radio, 3 cho đĩa than), mỗi bài ~1,5 phút: phím Rhodes, bass, sáo, trống có swing, tiếng băng từ hoặc tiếng rè đĩa than.
   - Âm nền dựng ở Web Worker và chỉ dựng âm đang dùng, nên bật âm thanh hay đổi thời tiết không làm đứng hình.
-- **Xưởng vẽ** (`/studio`): tự vẽ nhân vật theo từng phòng (đầu, thân, chân; thân trên giường Ngắn / Trung / Dài), chép / dán bản vẽ bằng code.
+- **Xưởng vẽ** (`/studio`): tự vẽ nhân vật theo từng phòng (đầu, thân, chân; thân trên giường Ngắn / Trung / Dài) với bút, tẩy, đổ màu, vẽ đối xứng, hoàn tác / làm lại; chép / dán bản vẽ bằng code.
 - **Đồng hồ Pomodoro** 4 nhịp học, chuông báo hết giai đoạn; **Hẹn giờ ngủ** 15/30/60 phút, giảm âm dần 2 phút cuối.
 - **Tài khoản:** đăng ký, đăng nhập, đổi tên, xóa tài khoản; tự lưu và đồng bộ trạng thái phòng lên máy chủ.
 - **Thư viện** 18 đồ vật và 5 khung cảnh từ cơ sở dữ liệu, lọc theo phòng và nhóm.
