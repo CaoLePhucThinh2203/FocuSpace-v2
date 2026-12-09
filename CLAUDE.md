@@ -13,7 +13,7 @@ Developer lâu năm. Việc lớn (tính năng mới, đổi kiến trúc, đổ
 1. **Nhánh.** Làm trên nhánh `feat/<mô-tả>`, `fix/<mô-tả>`, `docs/<mô-tả>`…, không commit thẳng vào `main`. Issue và Pull Request không bắt buộc; dùng khi việc cần theo dõi lâu hoặc cần ghi lại quyết định.
 2. **Commit.** Nhỏ, đúng Conventional Commits: `<type>(<phạm vi>): <mô tả>`; có số issue `(#n)` nếu việc có issue.
 3. **Test.** Quy tắc nghiệp vụ mới viết test trước (đỏ) rồi code (xanh). Đủ 3 loại khi phù hợp: unit (Vitest), integration (Vitest + Supertest, DB `focuspace_test`), E2E (Playwright, `frontend/e2e/`). Trước khi merge chạy lại `npm test`, `npm run lint`, `npm run typecheck`; lỗi thì tự sửa trước khi báo xong.
-4. **Căn phòng.** Engine TypeScript ở `frontend/src/engine/` (bảng module: `frontend/src/engine/README.md`): điều phối `core/roomEngine.ts`, hình đồ vật `data/items/`, hình phòng `data/rooms/`, âm thanh `systems/audio/`, giao diện `ui/`. Đổi hình theo `docs/ENGINE-REFACTOR.md` (mục 4, 4b, Bước 5). Quy tắc nghiệp vụ viết thành hàm thuần TypeScript trong `frontend/src/areas/<khu-vực>/engine/` (hoặc `shared/`) kèm unit test. Được phép đổi hình, âm thanh so với prototype; mỗi thay đổi ghi vào PRD (phiên bản mới, ghi rõ khác prototype).
+4. **Căn phòng.** Engine TypeScript ở `frontend/src/engine/` (bảng module: `frontend/src/engine/README.md`): điều phối `core/roomEngine.ts`, hình đồ vật `data/items/`, hình phòng `data/rooms/`, âm thanh `systems/audio/`, giao diện `ui/`. Đổi hình theo `docs/ENGINE-REFACTOR.md` (mục 4, 4b, Bước 5); đổi âm thanh theo `docs/AUDIO-STYLE.md` (đo bản ghi thật trước, nghe A/B ở `/dev/audio`). Quy tắc nghiệp vụ viết thành hàm thuần TypeScript trong `frontend/src/areas/<khu-vực>/engine/` (hoặc `shared/`) kèm unit test. Được phép đổi hình, âm thanh so với prototype; mỗi thay đổi ghi vào PRD (phiên bản mới, ghi rõ khác prototype).
 5. **Đồng bộ tài liệu.** Đổi hành vi thì cập nhật PRD (FR, AC), API, DATABASE trong cùng nhánh. Biểu đồ trong `docs/analysis/` không bắt buộc cập nhật; nếu không cập nhật thì ghi chú trong PRD.
 6. **Báo trước.** Chỉ commit, push đúng phạm vi đã thống nhất; việc phát sinh thêm thì nói rõ và hỏi trước.
 
@@ -31,7 +31,7 @@ Developer lâu năm. Việc lớn (tính năng mới, đổi kiến trúc, đổ
 | Phần | Tài liệu |
 |---|---|
 | Sản phẩm | `docs/PRD.md` (FR, BR, AC) |
-| Frontend | `frontend/src/engine/README.md` · `docs/ENGINE-REFACTOR.md` · `docs/ARCHITECTURE.md` · `docs/API.md` · `prototype/FocuSpace-Semi-Sandbox.html` (tham khảo hình, màu) |
+| Frontend | `frontend/src/engine/README.md` · `docs/ENGINE-REFACTOR.md` · `docs/AUDIO-STYLE.md` (âm thanh) · `docs/ARCHITECTURE.md` · `docs/API.md` · `prototype/FocuSpace-Semi-Sandbox.html` (tham khảo hình, màu) |
 | Backend | `docs/ARCHITECTURE.md` · `docs/DATABASE.md` · `docs/API.md` |
 | Lưu trữ đồ án | `docs/bao-cao-do-an.md` · `docs/PLAN.md` · `docs/TASKS.md` · `docs/analysis/` · `docs/reviews/` · `docs/self-reports/` · `docs/sprint-reports/` · `docs/meetings/` · `docs/references/` |
 
@@ -75,3 +75,4 @@ Developer lâu năm. Việc lớn (tính năng mới, đổi kiến trúc, đổ
 | 12–17/11/2026 | Bản dùng cho đồ án (xem lịch sử commit của file này ở repo nộp bài). |
 | 05/12/2026 | Chuyển sang FocuSpace v2: bỏ phân vai 4 khu vực, bỏ giới hạn P0/P1 và đề bài; quy trình gọn (nhánh + Conventional Commits, issue/PR không bắt buộc); cho phép đổi hình, âm thanh so với prototype; các tài liệu đồ án chuyển thành lưu trữ. |
 | 05/12/2026 | Engine Căn phòng tách xong thành module TypeScript (ENGINE-REFACTOR Bước 4), xoá `engine/legacy/`; mục Căn phòng và bảng tài liệu trỏ tới `frontend/src/engine/README.md`. |
+| 09/12/2026 | Thêm `docs/AUDIO-STYLE.md` (quy chuẩn âm thanh, tổng kết GĐ0–GĐ4); mục Căn phòng và bảng tài liệu trỏ tới. |

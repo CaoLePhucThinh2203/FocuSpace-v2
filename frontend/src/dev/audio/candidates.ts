@@ -1,6 +1,6 @@
 /**
  * Bản ứng viên âm nền đang chờ nghe chọn ở /dev/audio (hiện chưa có bản nào: GĐ2 mỗi âm làm một bản, đưa thẳng vào engine).
- * REFERENCE: số đo bản ghi thật để đối chiếu, hiện dưới tên âm.
+ * REFERENCE: số đo bản ghi thật để đối chiếu, hiện dưới tên âm (bản rút gọn; số đầy đủ ở docs/AUDIO-STYLE.md mục 4).
  */
 import type { BedSpec } from "../../engine/systems/audio/bed";
 
