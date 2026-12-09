@@ -19,6 +19,11 @@ export interface FocuspaceHook {
   windowEm: { sp: SpatialInfo };
   outHeadEm: { cur: { s: { buffer: AudioBuffer | null }; g: { gain: { value: number } } } | null };
   lofiCache: { lofi: (AudioBuffer | null)[]; sleep: (AudioBuffer | null)[] };
+  /** Âm nền đã dựng, theo tên ("beds.rain", "scenes.beach") — PRD v6.16 */
+  bedCache: Map<string, unknown>;
+  /** Chờ tới khi không còn âm nền nào đang dựng hay đang chờ dựng */
+  bedIdle(): Promise<void>;
+  setScene(id: string): void;
   setCatPurrSpeed(on: number, off?: number): void;
   renderFrames(n?: number, fromStart?: boolean): number;
   resumeLoop(): void;
