@@ -2,6 +2,7 @@
  * Trạng thái Căn phòng lưu ở LocalStorage khóa "focuspace.room.v4" (đọc, chuyển bản lưu cũ, mặc định).
  * Chép từ engine cũ (roomEngine.js, đã xoá ở Bước 4e), khối "TRẠNG THÁI" (Bước 4e). areas/study/roomSync.ts đồng bộ khóa này với /room-state.
  */
+import { MAX_ITEMS_PER_ROOM } from "@focuspace/shared";
 import type { OutScene } from "../data/rooms/out";
 import type { FireSide } from "../data/rooms/study";
 import { ART_N, BED_ITEM_TYPES, CAT_COATS, DESK, SCENE_IDS, SHELF_SLOTS, SLOTS, STORAGE_KEY, STUDY_TYPES, TYPES, WEATHERS, clamp, type RoomId } from "./config";
@@ -60,6 +61,7 @@ function loadBed(b: Raw, d: BedState): BedState {
     if (t && BED_ITEM_TYPES.has(v) && !(v === "clock" && items.some(x => x.type === "clock"))) items.push({ id: uid(), type: v, x: sl.cx - t.w / 2, y: sl.bottom - t.h, on: v !== "clock", vol: t.vol ?? 0.5, track: 0 });
   });
   fixArt(items);
+  items.length = Math.min(items.length, MAX_ITEMS_PER_ROOM);   // BR-06: bản lưu cũ (thời giới hạn 40 đồ) thừa thì cắt phần cuối
   return {
     weather: ["stars", "rain", "wind"].includes(b.weather) ? b.weather : "stars",
     curtain: ["open", "half", "closed"].includes(b.curtain) ? b.curtain : "open",
@@ -107,6 +109,7 @@ export function loadState(): RoomState {
         items.push({ id: uid(), type: v, x: SHELF_SLOTS[i].cx - t.w / 2, y: SHELF_SLOTS[i].bottom - t.h, on: v !== "clock" || !s.clock || s.clock.on !== false, vol: v === "clock" ? clamp(num(s.clock && s.clock.vol, 0.4), 0, 1) : 0.5, track: 0 });
     });
     fixArt(items);
+    items.length = Math.min(items.length, MAX_ITEMS_PER_ROOM);   // BR-06: như trên
     return {
       room: s.room === "bed" || s.room === "out" ? s.room : "study", lastIndoor: s.lastIndoor === "bed" ? "bed" : "study",
       out: loadOut(s.out, d.out), bed: loadBed(s.bed, d.bed), headphone: loadAud(s.headphone, d.headphone),

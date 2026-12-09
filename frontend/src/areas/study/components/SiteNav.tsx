@@ -44,7 +44,7 @@ export function SiteNav({ current, fullReload = false }: { current: string; full
         aria-label="Mở menu các trang"
         onClick={() => setOpen((o) => !o)}
       >
-        <svg viewBox="0 0 12 10" width="16" height="14" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h12v2H0zM0 4h12v2H0zM0 8h12v2H0z" /></svg>
+        <svg viewBox="0 0 12 10" width="16" height="14" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true"><path d="M0 0h12v2H0zM0 4h12v2H0zM0 8h12v2H0z" /></svg>
       </button>
       {open && (
         <ul id="site-menu" className="absolute top-[calc(100%+8px)] right-0 z-[700] grid min-w-[210px] border border-line bg-panel p-1 shadow-[3px_3px_0_var(--color-shadow),0_10px_24px_rgba(0,0,0,.45)] md:hidden">
