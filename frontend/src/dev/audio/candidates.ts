@@ -18,6 +18,8 @@ export const REFERENCE: Record<string, string> = {
   wind: "Gió ngoài trời (Abisko): phổ ~460 Hz · nghe từ trong phòng đục hơn (kính cửa hút tiếng cao).",
   musicbox: "Hộp nhạc gỗ thật: họa âm bậc 2 kém 3–14 dB · nốt 350–900 Hz ngân 3–4,5 giây, 2 kHz ~1,1 giây · tiếng \"tíc\" của chốt +10–15 dB trên 5 kHz · nhịp lệch ~±10 ms, mỗi vòng nhanh chậm 1–2 %.",
   bell: "Chuông xoay Tây Tạng thật (4,5 inch): ~360 Hz, mode 1 : 2,8 : 5,3 : 8,2 : 11,6 · nốt gốc ngân 25–55 giây, mode cao tắt nhanh hơn · rung rinh 1–3 lần/giây, sâu tới ~6 dB · lúc gõ sáng (~3,6 kHz), 2 giây sau ~0,8 kHz.",
+  "lofi:0": "Lo-fi thật (8 bài Purrple Cat, CC BY 4.0): 2,5–3,5 phút · 73–90 BPM, swing 0,5–0,67 · phổ 180–430 Hz, dải 8 kHz kém 25–39 dB · L/R 0,51–0,98 (giữa ~0,76) · kick nén nhạc ~1–2 dB · cao độ chao ~5 cent, 1,5–2,6 lần/giây.",
+  "sleep:0": "Như lo-fi thật, thêm tiếng rè đĩa than: 0,4–8 tiếng lách tách mỗi giây, vết bụi lặp mỗi vòng quay (1,8 giây ở 33⅓ vòng/phút).",
 };
 
 export function candidates(_SR: number): Record<string, Candidate[]> {

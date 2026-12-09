@@ -4,6 +4,7 @@ import { rng } from "../engine/core/pixel";
 import { ambience } from "../engine/systems/audio/ambience";
 import { mixBed, renderLoop, type BedSpec } from "../engine/systems/audio/bed";
 import { BELL_SEC } from "../engine/systems/audio/bell";
+import { LOFI, SLEEP_LOFI, renderLofi } from "../engine/systems/audio/lofi";
 import { peak, profile, repetition, rmsDb, seamJump } from "../engine/systems/audio/metrics";
 import { createSynth } from "../engine/systems/audio/synth";
 import { candidates, REFERENCE, type Candidate } from "./audio/candidates";
@@ -13,12 +14,15 @@ import { encodeWav } from "./audio/wav";
  * /dev/audio — chỉ có ở bản dev. Nghe so sánh âm nền đang dùng ("Hiện tại") với các bản ứng viên (dev/audio/candidates.ts), kèm số đo:
  * độ to, đỉnh, cú nhảy ở chỗ nối vòng lặp, mức lặp lộ, trọng tâm phổ, giọt/tiếng lẻ nổi rõ, độ dao động theo cơn, tương quan hai tai.
  * Âm được trộn sẵn N giây đúng như lúc chạy (các vòng lặp nối nhau + tiếng lẻ ngẫu nhiên), các bản phát cùng lúc, bấm chỉ đổi bản đang nghe.
+ * Bài lo-fi (khoá "lofi:i" / "sleep:i") dựng cả bài đúng như lúc chạy (renderLofi), không theo "Độ dài trộn".
  */
 const LABELS: [string, string][] = [
   ["clear", "Phòng học · Trời quang"], ["sunset", "Phòng học · Hoàng hôn"], ["rain", "Phòng học · Mưa"], ["storm", "Phòng học · Giông"],
   ["fire", "Phòng học · Lò sưởi"], ["tv", "Đồ vật · Tivi cũ"], ["cat", "Đồ vật · Mèo rù rù"], ["fan", "Đồ vật · Quạt bàn"], ["bubble", "Đồ vật · Máy xông"],
   ["musicbox", "Đồ vật · Hộp nhạc"], ["bell", "Đồ vật · Chuông Pomodoro"], ["stars", "Phòng ngủ · Đêm sao"], ["roof", "Phòng ngủ · Mưa trên mái"], ["wind", "Phòng ngủ · Gió tuyết"],
   ["city", "Sân vườn · Thành phố"], ["forest", "Sân vườn · Rừng"], ["beach", "Sân vườn · Bãi biển"], ["glacier", "Sân vườn · Núi băng"], ["hill", "Sân vườn · Đồi biển"],
+  ...LOFI.map((d, i): [string, string] => [`lofi:${i}`, `Lo-fi (radio, tai nghe) · ${d.name}`]),
+  ...SLEEP_LOFI.map((d, i): [string, string] => [`sleep:${i}`, `Lo-fi (đĩa than) · ${d.name}`]),
 ];
 const LENGTHS = [30, 60, 120];
 const NOW = "now";
@@ -28,8 +32,11 @@ interface Version { id: string; label: string; note?: string; spec: BedSpec }
 
 function measure(spec: BedSpec, SR: number, sec: number): Mixed {
   const t0 = performance.now(), chs = mixBed(spec, SR, sec, rng(1)), ms = performance.now() - t0;
-  const db = 10 * Math.log10(chs.reduce((s, x) => s + Math.pow(10, rmsDb(x) / 10), 0) / chs.length);
   const seam = Math.max(0, ...spec.loops.map(l => Math.max(...renderLoop(l, SR).map(seamJump))));
+  return measureChs(chs, SR, seam, ms);
+}
+function measureChs(chs: Float32Array[], SR: number, seam: number, ms: number): Mixed {
+  const db = 10 * Math.log10(chs.reduce((s, x) => s + Math.pow(10, rmsDb(x) / 10), 0) / chs.length);
   const r = repetition(chs[0], SR), p = profile(chs[0], chs[1], SR);
   return { chs, m: { db, peak: Math.max(...chs.map(peak)), seam, rep: r.score, lag: r.lagSec, cen: p.centroid, on6: p.onsets6, on10: p.onsets10, swell: p.env2s, corr: p.corrLR, ms } };
 }
@@ -65,8 +72,11 @@ export default function AudioLabPage() {
     if (hit) return hit;
     setBusy(key);
     await new Promise(r => setTimeout(r, 30));   // cho giao diện kịp hiện "Đang trộn…"
-    const SR = ctx().sampleRate, v: Record<string, Mixed> = {};
-    for (const ver of versions(key, SR)) v[ver.id] = measure(ver.spec, SR, sec);
+    const SR = ctx().sampleRate, v: Record<string, Mixed> = {}, [kind, i] = key.split(":");
+    if (i !== undefined) {   // bài lo-fi: dựng cả bài; "ms" là tổng thời gian dựng (trộn trên luồng chính + OfflineAudioContext)
+      const t0 = performance.now(), b = await renderLofi((kind === "sleep" ? SLEEP_LOFI : LOFI)[+i], (kind === "sleep" ? 10 : 0) + +i, kind === "sleep", SR);
+      if (b) v[NOW] = measureChs([b.getChannelData(0), b.getChannelData(1)], SR, 0, performance.now() - t0);
+    } else for (const ver of versions(key, SR)) v[ver.id] = measure(ver.spec, SR, sec);
     cache.current.set(key, v); setRows(r => ({ ...r, [key]: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x.m])) })); setBusy("");
     return v;
   }
@@ -109,7 +119,7 @@ export default function AudioLabPage() {
     ["Giọt", "Tiếng lẻ nổi rõ trên 2 kHz mỗi giây: vượt nền ≥ 6 dB / ≥ 10 dB", m => `${m.on6.toFixed(1)} / ${m.on10.toFixed(1)}`],
     ["Cơn", "Độ to lên xuống chậm (độ lệch chuẩn dB theo khung 2 giây)", m => m.swell.toFixed(2)],
     ["L/R", "Tương quan hai tai (1 = mono)", m => m.corr.toFixed(2)],
-    ["ms", "Thời gian trộn trên luồng chính", m => m.ms.toFixed(0)],
+    ["ms", "Thời gian trộn trên luồng chính (bài lo-fi: tổng thời gian dựng cả bài)", m => m.ms.toFixed(0)],
   ];
 
   return (
