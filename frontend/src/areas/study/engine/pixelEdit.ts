@@ -13,6 +13,32 @@ export function setPixel(rows: string[], x: number, y: number, ch: string): stri
   return out;
 }
 
+/** Tô ô (x, y); `mirror` thì tô cả ô đối xứng qua trục dọc giữa hình (vẽ hai nửa mặt, thân cân đối). */
+export function paintPixel(rows: string[], x: number, y: number, ch: string, mirror: boolean): string[] {
+  const out = setPixel(rows, x, y, ch);
+  return mirror ? setPixel(out, (rows[y]?.length ?? 0) - 1 - x, y, ch) : out;
+}
+
+/** Đổ màu: đổi cả vùng liền (4 hướng) cùng ký tự với ô (x, y) thành `ch`; không đổi gì thì trả lại đúng mảng cũ. */
+export function floodFill(rows: string[], x: number, y: number, ch: string): string[] {
+  if (y < 0 || y >= rows.length || x < 0 || x >= rows[y].length) return rows;
+  const from = rows[y][x];
+  if (from === ch) return rows;
+  const grid = rows.map((r) => [...r]), stack: [number, number][] = [[x, y]];
+  while (stack.length) {
+    const [cx, cy] = stack.pop()!;
+    if (grid[cy]?.[cx] !== from) continue;
+    grid[cy][cx] = ch;
+    stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+  }
+  return grid.map((r) => r.join(""));
+}
+
+/** Cỡ ô lớn nhất (pixel màn hình cho 1 pixel hình) để hình w×h vừa khung availW×availH, giới hạn trong [min, max]. */
+export function fitCell(w: number, h: number, availW: number, availH: number, min = 4, max = 32): number {
+  return Math.max(min, Math.min(max, Math.floor(Math.min(availW / w, availH / h))));
+}
+
 /** Ký tự đầu tiên trong CHARS chưa có trong bảng màu. */
 export function nextFreeChar(palette: Palette): string {
   const ch = [...CHARS].find((c) => !(c in palette));
