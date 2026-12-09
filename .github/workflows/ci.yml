@@ -24,5 +24,6 @@ jobs:
         run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
       - run: npx prisma generate --schema backend/prisma/schema.prisma
       - run: npm run lint
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build -w frontend
