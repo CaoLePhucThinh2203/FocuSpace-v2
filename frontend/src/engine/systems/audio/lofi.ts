@@ -7,6 +7,7 @@
  *   (cùng vang phòng nhỏ) OfflineAudioContext để thêm bão hoà nhẹ, băng chạy không đều (cao độ chao ~4 cent), mở đầu và đoạn nghỉ trống
  *   lọc đục hơn, rồi tiếng xì băng / rè đĩa than. Trộn nốt bằng JS thay cho mỗi nốt một nguồn phát: nhanh hơn nhiều lần.
  */
+import { yieldMain } from "./bed";
 import { filterInPlace } from "./dsp";
 import { arrangeLofi, type Arrangement, type Ev, type Inst } from "./lofiArrange";
 import { VINYL_LOOPS, bass, brush, flute, glock, hat, hissLoop, kick, rhodes, createRoomReverb, satCurve, snare, vinylLoop, wowCurve } from "./lofiInstruments";
@@ -47,8 +48,6 @@ const LEAD_GAIN: Record<string, number> = { keys: 1, flute: 0.6, bell: 0.75 };
 /** Tremolo trái–phải của phím (Rhodes Suitcase): tần số (Hz), độ sâu (pan). Nén theo kick: độ sâu (theo độ mạnh kick), giữ, nhả (giây). */
 const TREM = { f: 3.5, depth: 0.5 }, DUCK = { depth: 0.16, att: 0.004, hold: 0.04, rel: 0.12 };
 const CR = 22050;   // tần số mẫu của đường cong băng chao (Safari cũ cần ≥ 22050)
-/** Nhường luồng chính một nhịp (MessageChannel: không bị trình duyệt giãn như setTimeout khi tab ẩn). */
-const yieldMain = () => new Promise<void>(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
 const panGains = (p: number): [number, number] => [Math.cos((p + 1) * Math.PI / 4), Math.sin((p + 1) * Math.PI / 4)];
 
 /** Bản trộn: L, R; send: đường gửi tiếng vang (mono, dùng tạm). Cùng độ dài a.dur giây. */
