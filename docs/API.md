@@ -26,7 +26,7 @@ API phục vụ frontend FocuSpace (ứng dụng web chạy trong trình duyệt
 
 - **Thu thập số liệu** (phiên dùng, Pomodoro, lỗi âm thanh) để đo KPI — dùng được cả khi chưa đăng nhập.
 
-- **Nội dung trang động:** danh mục đồ vật, khung cảnh cho trang Thư viện và thống kê học tập của người dùng cho trang Thống kê.
+- **Nội dung trang động:** danh mục đồ vật, khung cảnh cho trang Thư viện và thống kê học tập của người dùng cho phần Thống kê trong trang Tài khoản.
 
 14 endpoint (và 1 endpoint vận hành 4.1b chỉ bật tạm khi thử Sentry), kèm use case và phương thức service (theo Chương 1 Phân tích hệ thống, biểu đồ lớp Hình 1.27):
 

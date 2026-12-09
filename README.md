@@ -22,7 +22,7 @@ FocuSpace v2 là bản **phát triển tiếp** từ đồ án cuối kỳ môn 
 - **Đồng hồ Pomodoro** 4 nhịp học, chuông báo hết giai đoạn; **Hẹn giờ ngủ** 15/30/60 phút, giảm âm dần 2 phút cuối.
 - **Tài khoản:** đăng ký, đăng nhập, đổi tên, xóa tài khoản; tự lưu và đồng bộ trạng thái phòng lên máy chủ.
 - **Thư viện** 18 đồ vật và 5 khung cảnh từ cơ sở dữ liệu, lọc theo phòng và nhóm.
-- **Thống kê** số phút tập trung, số phiên Pomodoro theo 7 ngày, 30 ngày hoặc toàn bộ.
+- **Thống kê** số phút tập trung, số phiên Pomodoro theo 7 ngày, 30 ngày hoặc toàn bộ, ngay trong trang Tài khoản.
 
 ## Công nghệ
 
