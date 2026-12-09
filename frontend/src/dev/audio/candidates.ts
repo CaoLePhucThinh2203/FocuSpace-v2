@@ -16,6 +16,8 @@ export const REFERENCE: Record<string, string> = {
   forest: "Gió qua rừng thật: tiếng lá trội, phổ ~3,4 kHz · cơn gió 10–20 giây, lên xuống ~10 dB (cơn 2 giây: 2,6 dB) · gần như không tiếng gõ.",
   glacier: "Gió nơi trống trải (Abisko, đêm có tuyết): phổ ~460 Hz, tắt nhanh trên 2 kHz · cơn mạnh thì sáng hơn · L/R ~0,2.",
   wind: "Gió ngoài trời (Abisko): phổ ~460 Hz · nghe từ trong phòng đục hơn (kính cửa hút tiếng cao).",
+  musicbox: "Hộp nhạc gỗ thật: họa âm bậc 2 kém 3–14 dB · nốt 350–900 Hz ngân 3–4,5 giây, 2 kHz ~1,1 giây · tiếng \"tíc\" của chốt +10–15 dB trên 5 kHz · nhịp lệch ~±10 ms, mỗi vòng nhanh chậm 1–2 %.",
+  bell: "Chuông xoay Tây Tạng thật (4,5 inch): ~360 Hz, mode 1 : 2,8 : 5,3 : 8,2 : 11,6 · nốt gốc ngân 25–55 giây, mode cao tắt nhanh hơn · rung rinh 1–3 lần/giây, sâu tới ~6 dB · lúc gõ sáng (~3,6 kHz), 2 giây sau ~0,8 kHz.",
 };
 
 export function candidates(_SR: number): Record<string, Candidate[]> {

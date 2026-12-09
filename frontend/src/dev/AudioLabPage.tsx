@@ -3,6 +3,7 @@ import { useTitle } from "../lib/useTitle";
 import { rng } from "../engine/core/pixel";
 import { ambience } from "../engine/systems/audio/ambience";
 import { mixBed, renderLoop, type BedSpec } from "../engine/systems/audio/bed";
+import { BELL_SEC } from "../engine/systems/audio/bell";
 import { peak, profile, repetition, rmsDb, seamJump } from "../engine/systems/audio/metrics";
 import { createSynth } from "../engine/systems/audio/synth";
 import { candidates, REFERENCE, type Candidate } from "./audio/candidates";
@@ -16,7 +17,7 @@ import { encodeWav } from "./audio/wav";
 const LABELS: [string, string][] = [
   ["clear", "Phòng học · Trời quang"], ["sunset", "Phòng học · Hoàng hôn"], ["rain", "Phòng học · Mưa"], ["storm", "Phòng học · Giông"],
   ["fire", "Phòng học · Lò sưởi"], ["tv", "Đồ vật · Tivi cũ"], ["cat", "Đồ vật · Mèo rù rù"], ["fan", "Đồ vật · Quạt bàn"], ["bubble", "Đồ vật · Máy xông"],
-  ["musicbox", "Đồ vật · Hộp nhạc"], ["stars", "Phòng ngủ · Đêm sao"], ["roof", "Phòng ngủ · Mưa trên mái"], ["wind", "Phòng ngủ · Gió tuyết"],
+  ["musicbox", "Đồ vật · Hộp nhạc"], ["bell", "Đồ vật · Chuông Pomodoro"], ["stars", "Phòng ngủ · Đêm sao"], ["roof", "Phòng ngủ · Mưa trên mái"], ["wind", "Phòng ngủ · Gió tuyết"],
   ["city", "Sân vườn · Thành phố"], ["forest", "Sân vườn · Rừng"], ["beach", "Sân vườn · Bãi biển"], ["glacier", "Sân vườn · Núi băng"], ["hill", "Sân vườn · Đồi biển"],
 ];
 const LENGTHS = [30, 60, 120];
@@ -47,7 +48,9 @@ export default function AudioLabPage() {
   const cands = useRef<Record<string, Candidate[]> | null>(null);
   /** Các bản của một âm: "Hiện tại" (ambience.ts) rồi các ứng viên. */
   const versions = (key: string, SR: number): Version[] => {
-    const a = ambience(createSynth(SR)), now = ({ ...a.beds, ...a.scenes } as Record<string, BedSpec>)[key];
+    const syn = createSynth(SR), a = ambience(syn);
+    const bell: BedSpec = { loops: [{ sec: BELL_SEC, fill: syn.bell.fill, seam: "exact" }] };   // chuông phát một lần: ở đây lặp lại mỗi BELL_SEC giây để nghe
+    const now = ({ ...a.beds, ...a.scenes, bell } as Record<string, BedSpec>)[key];
     cands.current ??= candidates(SR);
     return [{ id: NOW, label: "Hiện tại", spec: now }, ...(cands.current[key] ?? [])];
   };
