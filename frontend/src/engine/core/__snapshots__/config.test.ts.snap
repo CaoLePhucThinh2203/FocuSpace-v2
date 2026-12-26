@@ -1,0 +1,146 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`hằng số Căn phòng > Spatial Audio: gain theo khoảng cách, pan theo vị trí, mặc định nghe ở Phòng học 1`] = `
+[
+  [
+    {
+      "d": 0,
+      "gain": 1,
+      "pan": 0,
+    },
+    {
+      "d": 126.25371281669305,
+      "gain": 0.6561261013681943,
+      "pan": -0.4405594405594406,
+    },
+  ],
+  [
+    {
+      "d": 188.67962264113206,
+      "gain": 0.48609830172530644,
+      "pan": -1,
+    },
+    {
+      "d": 300.4330208216134,
+      "gain": 0.1817185265857857,
+      "pan": -1,
+    },
+  ],
+  [
+    {
+      "d": 178.88543819998318,
+      "gain": 0.5127744628659041,
+      "pan": 1,
+    },
+    {
+      "d": 94.33981132056604,
+      "gain": 0.7430491508626531,
+      "pan": 0.85,
+    },
+  ],
+  [
+    {
+      "d": 126.25371281669305,
+      "gain": 0.6561261013681943,
+      "pan": 0.7875,
+    },
+    {
+      "d": 0,
+      "gain": 1,
+      "pan": 0,
+    },
+  ],
+  [
+    {
+      "d": 138.92443989449805,
+      "gain": 0.6216151771225804,
+      "pan": -0.75,
+    },
+    {
+      "d": 258.06975801127885,
+      "gain": 0.2971022251428662,
+      "pan": -0.8601398601398601,
+    },
+  ],
+]
+`;
+
+exports[`hằng số Căn phòng > giữ nguyên cỡ, âm lượng, kiểu âm thanh của từng đồ vật 1`] = `
+[
+  "bigplant | decor | Chậu cây lớn | 24×50 | vol - | gain 1 | floorOnly",
+  "books | decor | Chồng sách | 14×10 | vol - | gain 1",
+  "cactus | decor | Xương rồng | 10×14 | vol - | gain 1",
+  "candle | decor | Nến | 6×12 | vol - | gain 1",
+  "cat | sound | Mèo ngủ | Tiếng mèo rù rù | 24×13 | vol 0.6 | gain 0.06666666666666667 | sound",
+  "catbed | decor | Giường mèo | 30×10 | vol - | gain 1",
+  "catsit | decor | Mèo ngồi | 32×28 | vol - | gain 1",
+  "clock | sound | Đồng hồ Pomodoro | Đếm giờ học, có tiếng tích tắc | 24×12 | vol 0.4 | gain 1 | sound | bg",
+  "cup | desk | Ly cà phê | Đồ trang trí trên bàn | 12×14 | vol - | gain 1 | deskOnly | fixed",
+  "diffuser | sound | Máy xông tinh dầu | Tiếng bọt nước | 14×16 | vol 0.4 | gain 0.1 | sound",
+  "fan | sound | Quạt bàn | Tiếng quạt gió | 18×22 | vol 0.35 | gain 1 | sound",
+  "frame | decor | Khung ảnh | 14×12 | vol - | gain 1",
+  "lamp | desk | Đèn bàn | Chiếu sáng bàn học | 20×24 | vol - | gain 1 | deskOnly | fixed",
+  "musicbox | sound | Hộp nhạc | Nhạc chuông nhẹ | 14×16 | vol 0.45 | gain 1 | sound | bg",
+  "plant | decor | Chậu cây | 12×16 | vol - | gain 1",
+  "radio | sound | Radio | Nhạc Lo-fi | 20×12 | vol 0.5 | gain 1 | sound | bg",
+  "tv | sound | Tivi cũ | Tiếng rè nhiễu sóng | 26×26 | vol 0.35 | gain 1 | sound | hp",
+  "vinyl | sound | Đĩa than | Nhạc chậm, có tiếng rè đĩa | 26×16 | vol 0.5 | gain 1 | sound | bg",
+]
+`;
+
+exports[`hằng số Căn phòng > giữ nguyên hằng số phòng và khung cảnh 1`] = `
+{
+  "DESK": {
+    "front": 158,
+    "top": 115,
+    "x0": 92,
+    "x1": 228,
+  },
+  "D_MAX": 367.1511950137164,
+  "H": 180,
+  "LISTENERS": {
+    "bed": {
+      "x": 286,
+      "y": 92,
+    },
+    "out": {
+      "x": 160,
+      "y": 100,
+    },
+    "study": {
+      "x": 160,
+      "y": 100,
+    },
+  },
+  "SCENES": [
+    {
+      "id": "city",
+      "label": "Thành phố",
+      "sub": "Tiếng xe cộ buổi tối",
+    },
+    {
+      "id": "forest",
+      "label": "Khu rừng",
+      "sub": "Tiếng gió và chim hót",
+    },
+    {
+      "id": "beach",
+      "label": "Bãi biển",
+      "sub": "Tiếng sóng biển và hải âu",
+    },
+    {
+      "id": "glacier",
+      "label": "Núi băng",
+      "sub": "Tiếng suối chảy",
+    },
+    {
+      "id": "hill",
+      "label": "Đồi ven biển",
+      "sub": "Tiếng gió và sóng xa",
+    },
+  ],
+  "STORAGE_KEY": "focuspace.room.v4",
+  "W": 320,
+  "W_HALF": 160,
+}
+`;
