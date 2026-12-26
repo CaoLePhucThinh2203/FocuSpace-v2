@@ -6,7 +6,8 @@ import { canPlaceIn } from "../../areas/items-audio/engine/placement";
 import { BED_WEATHERS, H, LISTENERS, SCENES, TRAYS, TYPES, W, WEATHERS, spatial, type TrayKind } from "../core/config";
 import type { Engine } from "../core/engine";
 import { $, pt } from "../core/viewport";
-import { drawApples, drawOutForeground, drawOutStatic, type OutScene } from "../data/rooms/out";
+import { drawOutForeground, drawOutStatic, type OutScene } from "../data/rooms/out";
+import { drawApples } from "../data/rooms/outTree";
 import { paintType } from "../systems/sprites";
 
 interface MixRow { label: string; master?: boolean; get(): [boolean, number]; set(on: boolean, v: number): void }

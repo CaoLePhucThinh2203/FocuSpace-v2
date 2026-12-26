@@ -4,14 +4,14 @@
  * Vẽ một lần vào tiền cảnh (fgCache), trước nhà gỗ để nhà che phần bóng phía sau.
  * Phần tính mặt nạ là hàm thuần (projectCanopy, smoothMask, sunSpots) để test được không cần canvas.
  */
+import { H, W } from "../../core/config";
 import { rng, type Ctx } from "../../core/pixel";
 import type { OutScene } from "./out";
 
-const W = 320, H = 180;
 export type TreeScene = Exclude<OutScene, "beach">;
 
 /** Màu bóng (rgb), độ đậm, hệ số ép dọc theo phối cảnh mặt đất, độ lệch ngang theo độ cao, tâm bóng trên đất. */
-export interface ShadowLook { rgb: string; a: number; k: number; kx: number; gy: number }
+interface ShadowLook { rgb: string; a: number; k: number; kx: number; gy: number }
 export const SHADOW_LOOK: Record<TreeScene, ShadowLook> = {
   city:    { rgb: "12,16,44",  a: 0.36, k: 0.42, kx: 0.16, gy: 163 },   // trăng / nắng chiều trên–trái → bóng lệch phải
   forest:  { rgb: "18,48,42",  a: 0.38, k: 0.42, kx: 0.05, gy: 162 },   // cỏ xanh: xanh rêu ngả lam
@@ -68,7 +68,7 @@ export function smoothMask(m: Uint8Array, passes = 2): Uint8Array {
   return a;
 }
 
-export interface Spot { x: number; y: number; w: number; h: number }
+interface Spot { x: number; y: number; w: number; h: number }
 
 /** Đốm nắng: ~11 đốm rải trong lòng bóng (cách mép ≥ 2 px), không chạm gốc cây, không sát nhau. */
 export function sunSpots(m: Uint8Array, seed = 707): Spot[] {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTitle } from "../lib/useTitle";
-import { drawOutForeground, drawOutLight, drawOutStatic, treeSilhouette, type TreeShadow } from "../engine/data/rooms/out";
+import { drawOutForeground, drawOutLight, drawOutStatic, type TreeShadow } from "../engine/data/rooms/out";
+import { treeSilhouette } from "../engine/data/rooms/outTree";
 import { drawOutAnim } from "../engine/data/rooms/outAnim";
 import { createParticles } from "../engine/systems/particles";
 import type { TreeScene } from "../engine/data/rooms/treeShadow";

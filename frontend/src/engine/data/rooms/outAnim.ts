@@ -7,10 +7,12 @@ import { R, disc, pline, type Ctx } from "../../core/pixel";
 import { W } from "../../core/config";
 import { drawSmoke, stepLeaves, stepSnow, type Particles } from "../../systems/particles";
 import { drawGardenCharacter, drawHeadNotes } from "./character";
-import { CARS, CITY, CLOUDS, HZ, cloud, drawApples, ety, hillTop, type OutScene } from "./out";
+import { CARS, CITY, CLOUDS, HZ, ety, hillTop, type OutScene } from "./outBack";
+import { cloud } from "./outShapes";
+import { drawApples } from "./outTree";
 import { SHADOW_LOOK } from "./treeShadow";
 
-export interface OutAnimEnv {
+interface OutAnimEnv {
   scene: OutScene;
   headphoneOn: boolean;   // nốt nhạc bay quanh tai nghe
   flipFrame: number;      // trang sách đang lật (-1 = không lật)
@@ -34,7 +36,7 @@ function birdFly(c: Ctx, x: number, y: number, f: number) {
 }
 
 function drawCityAnim(c: Ctx, f: number) {
-  // Cửa sổ nhà bật/tắt xen kẽ đồng bộ với out.ts
+  // Cửa sổ nhà bật/tắt xen kẽ đồng bộ với outBack.ts, outHouse.ts
   CITY.wins.forEach((w, i) => {
     if (i % 9 === 0 && ((f >> 3) + w.ph) % 7 === 0) {
       if (w.lit) {
