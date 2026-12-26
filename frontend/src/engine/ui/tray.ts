@@ -2,10 +2,12 @@
  * Thanh công cụ nổi + khay (UC.03, UC.04): khay đồ vật phát âm thanh / trang trí (kéo thẻ vào phòng), bảng âm lượng, khay Khung cảnh.
  * Chép từ engine cũ, phần "Floating Icon Toolbar + khay đồ vật" (Bước 4d).
  */
+import { canPlaceIn } from "../../areas/items-audio/engine/placement";
 import { BED_WEATHERS, H, LISTENERS, SCENES, TRAYS, TYPES, W, WEATHERS, spatial, type TrayKind } from "../core/config";
 import type { Engine } from "../core/engine";
 import { $, pt } from "../core/viewport";
-import { drawApples, drawOutForeground, drawOutStatic, type OutScene } from "../data/rooms/out";
+import { drawOutForeground, drawOutStatic, type OutScene } from "../data/rooms/out";
+import { drawApples } from "../data/rooms/outTree";
 import { paintType } from "../systems/sprites";
 
 interface MixRow { label: string; master?: boolean; get(): [boolean, number]; set(on: boolean, v: number): void }
@@ -15,7 +17,11 @@ export function createTray(E: Engine) {
   const toolbar = $("toolbar"), tray = $("tray");
   let trayKind: TrayKind | null = null;
 
-  function trayDef(kind: "sound" | "decor") { const d = TRAYS[kind]; return kind === "sound" ? { ...d, types: E.ROOMCFG[E.ROOM.cur].sound } : { ...d, types: d.types.filter(t => !TYPES[t].bedOnly || E.ROOM.cur === "bed") }; }
+  /** Đồ vật trong khay của phòng hiện tại */
+  function trayTypes(kind: "sound" | "decor"): string[] {
+    const room = E.ROOM.cur;
+    return kind === "sound" ? E.ROOMCFG[room].sound : Object.keys(TYPES).filter(t => TYPES[t].group === "decor" && canPlaceIn(t, room));
+  }
   function closeTray(): void {
     trayKind = null; tray.hidden = true; toolbar.classList.remove("tray-open");
     toolbar.querySelectorAll(".tb-btn").forEach(b => b.setAttribute("aria-pressed", "false"));
@@ -75,10 +81,10 @@ export function createTray(E: Engine) {
     if (kind === "mixer") renderMixer();
     else if (kind === "scene") renderSceneTray();
     else {
-      const def = trayDef(kind);
+      const def = TRAYS[kind];
       tray.innerHTML = `<h3>${def.title}</h3><p class="note">${def.note}</p><div class="cards"></div>`;
       const cards = tray.querySelector(".cards")!;
-      def.types.forEach(type => cards.appendChild(makeCard(type)));
+      trayTypes(kind).forEach(type => cards.appendChild(makeCard(type)));
     }
   }
   /** Thẻ đồ vật trong khay: kéo vào phòng, hoặc bấm / Enter để đặt vào chỗ mặc định */

@@ -1,14 +1,15 @@
 /**
  * Đồ vật trong phòng và tương tác trên khung phòng (UC.02, UC.04): tỷ lệ hiển thị, vùng bấm cố định, thêm / đặt / xoá đồ,
- * kéo thả (chuột, cảm ứng, phím mũi tên), đồng hồ đo Trái/Phải khi kéo, bấm mèo. Quy tắc đặt đồ BR-03→06 là hàm thuần ở
+ * bấm mèo; kéo thả ở drag.ts. Quy tắc đặt đồ BR-03→06 là hàm thuần ở
  * areas/items-audio/engine/placement.ts. Chép từ engine cũ, khối "KHUNG PHÒNG + TỶ LỆ HIỂN THỊ" (Bước 4d).
  */
 import * as Placement from "../../areas/items-audio/engine/placement";
 import { CAT_MEOW_AT, CAT_WAKE_END } from "../../areas/items-audio/engine/catPose";
-import { ART_N, H, TYPES, W, clamp, type Spatial } from "../core/config";
+import { ART_N, H, TYPES, W } from "../core/config";
 import type { Engine, FixedSpot, ItemObj } from "../core/engine";
 import { uid, type ItemData } from "../core/state";
-import { $, box, isRot, pt, vp } from "../core/viewport";
+import { $, box, isRot } from "../core/viewport";
+import { createDrag } from "./drag";
 import { paintSprite } from "./sprites";
 
 type HotButton = HTMLButtonElement & { _d: FixedSpot; _key: string };
@@ -16,7 +17,6 @@ type HotButton = HTMLButtonElement & { _d: FixedSpot; _key: string };
 export function createItems(E: Engine) {
   const { itemsById } = E;
   const room = $("room"), itemsEl = $("items"), stageWrap = $("stageWrap");
-  const toolbar = $("toolbar"), tray = $("tray");
 
   function layout(): void {
     const r = box(stageWrap);
@@ -62,6 +62,10 @@ export function createItems(E: Engine) {
       d.x = b.x + 3; d.y = b.y + 8 - TYPES.cat.h;
       const o = itemsById.get(d.id); if (o) { placeObj(o); if (o.em) o.em.setPos(...emCenter(d)); }
     });
+  }
+  function moveTo(o: ItemObj, x: number, y: number): void {
+    o.data.x = x; o.data.y = y; clampPos(o.data); placeObj(o); syncCats(o);
+    if (o.em) o.em.setPos(...emCenter(o.data));
   }
   function drawItemSprite(o: ItemObj): void { paintSprite(o.ctx, o.data.type, o.data, E.frame, E.sprite); }
   function spawn(d: ItemData): ItemObj {
@@ -121,62 +125,13 @@ export function createItems(E: Engine) {
     }, CAT_MEOW_AT * 100);
   }
 
-  /* ---------- Kéo thả ---------- */
-  const meter = document.createElement("div"); meter.className = "drag-meter"; meter.hidden = true;
-  meter.innerHTML = `<div class="meter-row"><span>Trái</span><span id="mtxt"></span><span>Phải</span></div><div class="meter"><i id="mdot"></i></div>`;
-  document.body.appendChild(meter);
-  function toLogical(e: PointerEvent): [number, number] { const r = box(room), p = pt(e); return [(p.x - r.left) / E.S, (p.y - r.top) / E.S]; }
-  function inRect(el: HTMLElement, e: PointerEvent): boolean { if (el.hidden) return false; const r = box(el), p = pt(e); return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom; }
-  function overTrash(e: PointerEvent): boolean { return inRect(toolbar, e) || inRect(tray, e); }   // thả đồ lên thanh công cụ = xóa
-  function panLabel(p: number): string { return Math.abs(p) < 0.05 ? "Chính giữa" : (p < 0 ? "Trái " : "Phải ") + Math.round(Math.abs(p) * 100) + "%"; }
-  function showMeter(e: PointerEvent, sp: Spatial): void {
-    meter.hidden = false;
-    const p = pt(e), v = vp();
-    meter.style.left = clamp(p.x + 16, 8, v.w - 170) + "px";
-    meter.style.top = clamp(p.y + 20, 8, v.h - 50) + "px";
-    $("mdot").style.left = ((sp.pan + 1) / 2 * 100) + "%";
-    $("mtxt").textContent = sp.bg ? "Âm nền · nghe đều hai tai" : panLabel(sp.pan) + " · gain " + sp.gain.toFixed(2);
-  }
-  function hideMeter(): void { meter.hidden = true; }
-  function bindDrag(o: ItemObj): void {
-    const t = TYPES[o.data.type];
-    let start: [number, number] | null = null, off = [0, 0], moved = false;
-    o.el.addEventListener("pointerdown", e => {
-      if (e.button !== 0) return;
-      e.preventDefault(); o.el.setPointerCapture(e.pointerId); o.el.focus({ preventScroll: true });
-      const [lx, ly] = toLogical(e); start = [e.clientX, e.clientY]; off = [lx - o.data.x, ly - o.data.y]; moved = false;
-    });
-    o.el.addEventListener("pointermove", e => {
-      if (!start) return;
-      if (!moved && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 4) return;
-      if (!moved) { moved = true; o.el.classList.add("dragging"); E.pop.closePop(); }
-      const [lx, ly] = toLogical(e);
-      o.data.x = lx - off[0]; o.data.y = ly - off[1]; clampPos(o.data); placeObj(o); syncCats(o);
-      toolbar.classList.toggle("is-drop", !t.fixed && overTrash(e));
-      if (o.em) { o.em.setPos(...emCenter(o.data)); showMeter(e, o.em.sp); }
-    });
-    const end = (e: PointerEvent) => {
-      if (!start) return;
-      start = null; o.el.classList.remove("dragging"); meter.hidden = true;
-      if (!moved) { if (o.data.type === "cat") wakeCat(o); E.pop.openPop(o.data.id, o.el); return; }
-      const del = !t.fixed && overTrash(e); toolbar.classList.remove("is-drop");
-      if (del) removeItem(o.data.id); else E.save(); // tự lưu mỗi khi thả chuột
-    };
-    o.el.addEventListener("pointerup", end);
-    o.el.addEventListener("pointercancel", end);
-    o.el.addEventListener("click", e => { if (e.detail === 0) E.pop.openPop(o.data.id, o.el); }); // kích hoạt bằng bàn phím
-    o.el.addEventListener("keydown", e => {
-      const step = e.shiftKey ? 8 : 2, k = ({ ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] } as Record<string, number[]>)[e.key];
-      if (k) { e.preventDefault(); o.data.x += k[0]; o.data.y += k[1]; clampPos(o.data); placeObj(o); syncCats(o); if (o.em) o.em.setPos(...emCenter(o.data)); E.save(); }
-      if ((e.key === "Delete" || e.key === "Backspace") && !t.fixed) removeItem(o.data.id);
-    });
-  }
-
   /** Dọn đồ vật của phòng đang rời */
   function clear(): void {
     itemsById.forEach(o => { o.el.remove(); if (o.em) o.em.destroy(); });
     itemsById.clear(); E.lampObj = null;
   }
+
+  const { bindDrag, toLogical, showMeter, hideMeter } = createDrag(E, { moveTo, wakeCat, removeItem });
 
   return { layout, buildHotspots, spawn, addItem, removeItem, drawItemSprite, clear, toLogical, showMeter, hideMeter };
 }

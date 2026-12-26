@@ -8,7 +8,7 @@
 export type Fill = (d: Float32Array, len: number, c: number) => void;
 
 /** xfade: trộn đuôi vào đầu 0,4 giây (âm nhiễu); exact: âm đã tự tuần hoàn đúng độ dài vòng lặp (nhịp đều, giai điệu) — không trộn. */
-export type Seam = "xfade" | "exact";
+type Seam = "xfade" | "exact";
 export interface LoopSpec { sec: number; fill: Fill; seam?: Seam }
 /**
  * Một nhóm tiếng lẻ: mỗi lần phát chọn ngẫu nhiên một biến thể, trung bình perMin lần mỗi phút, độ to nhân ngẫu nhiên trong gain.
@@ -24,7 +24,7 @@ export interface PoolSpec {
 export interface Swell { db: number; every: number }
 export interface BedSpec { loops: LoopSpec[]; events?: PoolSpec[]; swell?: Swell }
 
-export const XFADE_SEC = 0.4;
+const XFADE_SEC = 0.4;
 /** Tiếng lẻ đặt lịch trước bao xa (giây). Thẻ đang phát tiếng không bị trình duyệt hãm hẹn giờ; nếu bị hãm (thẻ nền lâu, trình duyệt khác)
     thì chỉ thưa tiếng lẻ, nền vẫn chạy. Đặt trước ít để bọt nước (218 lần/phút) không giữ hàng trăm nút chờ. */
 export const EVENT_LOOKAHEAD = 10;
@@ -60,7 +60,7 @@ export function nextGap(rand: () => number, perMin: number, regular?: number): n
 }
 
 /** Một tiếng lẻ đã lên lịch: lúc t (giây), biến thể v, độ to gain. */
-export interface PlannedEvent { t: number; v: number; gain: number }
+interface PlannedEvent { t: number; v: number; gain: number }
 /** Lên lịch tiếng lẻ của một nhóm từ lúc `from` (tiếng đầu tiên) tới trước `to`. Trả về lịch và thời điểm tiếng kế tiếp (để đặt tiếp). */
 export function planEvents(pool: { variants: ArrayLike<unknown>; perMin: number; gain?: readonly [number, number]; regular?: number }, from: number, to: number, rand: () => number): { events: PlannedEvent[]; next: number } {
   const [g0, g1] = pool.gain ?? [1, 1], events: PlannedEvent[] = [];
@@ -71,7 +71,7 @@ export function planEvents(pool: { variants: ArrayLike<unknown>; perMin: number;
 }
 
 /** Một điểm cơn: lúc t (giây) độ to cả âm đạt g (đi thẳng từ điểm trước tới). */
-export interface SwellPoint { t: number; g: number }
+interface SwellPoint { t: number; g: number }
 /** Lên lịch cơn từ lúc `from` (điểm đầu) tới hết `to`: mỗi điểm cách nhau every × 0,6–1,4, độ to ngẫu nhiên trong ±db dB. */
 export function planSwell(s: Swell, from: number, to: number, rand: () => number): { points: SwellPoint[]; next: number } {
   const points: SwellPoint[] = [];

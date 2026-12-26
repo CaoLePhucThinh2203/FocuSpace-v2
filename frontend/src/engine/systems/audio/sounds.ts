@@ -13,10 +13,9 @@ import type { BedId } from "./bedRender";
 import { BELL_SEC } from "./bell";
 import { keepSet } from "./cacheKeep";
 import { Emitter, LOFI_XF, createAudioGraph, type Bed, type Sound } from "./graph";
-import { LOFI, SLEEP_LOFI, renderLofi } from "./lofi";
+import { LOFI, SLEEP_LOFI, renderLofi, type LofiKind } from "./lofi";
 import { createSynth } from "./synth";
 
-type LofiKind = "lofi" | "sleep";
 /** Mọi tiếng của khung cảnh sân vườn còn 50% */
 const SCENE_GAIN = 0.5;
 const BED_WEATHER_BUF: Record<string, BedKey> = { stars: "stars", rain: "roof", wind: "wind" };
@@ -188,7 +187,7 @@ export function createSounds(E: Engine) {
   /* ---------- Âm thanh đồ vật ---------- */
   function itemBuffer(d: ItemData): Sound | null {
     switch (d.type) {
-      case "headphone": case "radio": return lofiBuf("lofi", d.track);
+      case "radio": return lofiBuf("lofi", d.track);
       case "vinyl": return lofiBuf("sleep", d.track);
       default: { const k = ITEM_BED[d.type]; return k ? bed(`beds.${k}`) : null; }
     }

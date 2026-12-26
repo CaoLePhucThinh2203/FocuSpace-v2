@@ -4,8 +4,8 @@ import type { ArtState, ItemArt, Palette } from "../data/types";
  * Chuyển hình đã vẽ (RGBA) thành dữ liệu ItemArt (docs/ENGINE-REFACTOR.md, Bước 2). Hàm thuần, chạy được trong Node:
  * e2e/capture-items.spec.ts lấy điểm ảnh từ hàm vẽ trong trình duyệt rồi gọi các hàm ở đây để viết file dữ liệu.
  */
-export interface Shot { width: number; height: number; data: ArrayLike<number> }
-export interface ShotState { ticks: number; frames: Shot[] }
+interface Shot { width: number; height: number; data: ArrayLike<number> }
+interface ShotState { ticks: number; frames: Shot[] }
 /** Biến thể → trạng thái → khung hình. Biến thể đầu tiên là bảng màu gốc. */
 export type Shots = Record<string, Record<string, ShotState>>;
 

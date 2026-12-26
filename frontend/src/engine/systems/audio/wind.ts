@@ -16,7 +16,7 @@ import type { Fill } from "./bed";
 import { addNoise, filterInPlace, slowNoise } from "./dsp";
 
 /** Tiếng lá (cỏ) xào xạc theo gió: độ to rustle (so với tiếng ù), dải leaf Hz. */
-export interface LeafOpts { rustle: number; leaf: readonly [number, number] }
+interface LeafOpts { rustle: number; leaf: readonly [number, number] }
 /** Nền gió: dải thông lo…hi Hz (tâm chạy theo độ mạnh), độ to lên xuống ±db/2 dB, đổi hướng mỗi ~step giây; có thể kèm tiếng lá. */
 export interface AirOpts extends Partial<LeafOpts> { seed: number; gain: number; lo: number; hi: number; q: number; corr: number; step: number; db: number }
 /** Một cơn gió: tiếng ù lo…hi Hz (cơn mạnh lên cao), tiếng lá (rustle 0 = nơi không cây); lp: lọc qua kính cửa sổ. */

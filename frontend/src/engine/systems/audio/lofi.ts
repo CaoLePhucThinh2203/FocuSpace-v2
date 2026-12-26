@@ -13,6 +13,8 @@ import { arrangeLofi, type Arrangement, type Ev, type Inst } from "./lofiArrange
 import { VINYL_LOOPS, bass, brush, flute, glock, hat, hissLoop, kick, rhodes, createRoomReverb, satCurve, snare, vinylLoop, wowCurve } from "./lofiInstruments";
 
 /** chords: vòng hợp âm đoạn A; chordsB: vòng hợp âm đoạn B; lead: tiếng giai điệu; drums: kiểu trống; seed: giai điệu riêng của bài. */
+/** "lofi": tai nghe, radio (không rè); "sleep": đĩa than (có tiếng rè) */
+export type LofiKind = "lofi" | "sleep";
 export interface LofiDef { name: string; bpm: number; seed: number; lead: string; drums: string; chords: number[][]; chordsB: number[][] }
 
 export const LOFI: LofiDef[] = [
@@ -51,13 +53,13 @@ const CR = 22050;   // tần số mẫu của đường cong băng chao (Safari 
 const panGains = (p: number): [number, number] => [Math.cos((p + 1) * Math.PI / 4), Math.sin((p + 1) * Math.PI / 4)];
 
 /** Bản trộn: L, R; send: đường gửi tiếng vang (mono, dùng tạm). Cùng độ dài a.dur giây. */
-export interface Stems { L: Float32Array; R: Float32Array; send: Float32Array }
+interface Stems { L: Float32Array; R: Float32Array; send: Float32Array }
 
 /**
  * Trộn mọi nốt của bài (hàm thuần; ghi vào `st`, các mảng phải bằng 0 sẵn). pause: gọi định kỳ để nhường luồng chính.
  * Thứ tự: phím (mono) → tremolo trái–phải → giai điệu, bass → nén theo kick → trống → tiếng vang phòng.
  */
-export async function mixLofi(def: LofiDef, a: Arrangement, SR: number, st: Stems, pause: () => Promise<void> = async () => {}): Promise<void> {
+async function mixLofi(def: LofiDef, a: Arrangement, SR: number, st: Stems, pause: () => Promise<void> = async () => {}): Promise<void> {
   const { L, R, send } = st, n = L.length, cache = new Map<string, Float32Array>();
   let t0 = Date.now();
   const tick = async () => { if (Date.now() - t0 > 30) { await pause(); t0 = Date.now(); } };

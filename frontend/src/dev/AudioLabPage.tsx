@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { toggleBtn } from "../lib/toggleBtn";
 import { useTitle } from "../lib/useTitle";
 import { rng } from "../engine/core/pixel";
 import { ambience } from "../engine/systems/audio/ambience";
@@ -108,7 +109,7 @@ export default function AudioLabPage() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  const btn = (active: boolean) => `border px-2 py-1 text-sm ${active ? "border-amber bg-amber text-[#2a1606]" : "border-line hover:border-amber"}`;
+  const btn = (active: boolean) => toggleBtn(active, "px-2");
   const fmt = (m: Measure | undefined, f: (m: Measure) => string) => (m ? f(m) : "—");
   const COLS: [string, string, (m: Measure) => string][] = [
     ["dB", "Độ to trung bình (dBFS, hai kênh)", m => m.db.toFixed(1)],

@@ -4,7 +4,7 @@
  */
 import type { RoomId } from "@focuspace/shared";
 
-export type Indoor = Exclude<RoomId, "out">;
+type Indoor = Exclude<RoomId, "out">;
 export interface NavLink { d?: "l" | "r"; door?: true; to: RoomId; label: string }
 
 /** Mũi tên / cửa nhà của từng phòng: Phòng ngủ ← Phòng học → Sân vườn; ở Sân vườn bấm cửa nhà luôn vào Phòng học (Q-07). */

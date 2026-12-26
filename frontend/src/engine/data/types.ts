@@ -17,7 +17,7 @@ export interface ArtState {
  * Nguồn sáng của đồ vật trên lớp ánh sáng 160×90 (systems/lighting.ts): đục một lỗ tròn trong bóng tối của phòng
  * rồi phủ một quầng màu. Đồ có ánh sáng khai báo ở đây, không vẽ quầng sáng vào khung hình.
  */
-export interface ItemLight {
+interface ItemLight {
   /** Tâm nguồn sáng, pixel logic tính từ góc trên trái của đồ vật. */
   x: number;
   y: number;

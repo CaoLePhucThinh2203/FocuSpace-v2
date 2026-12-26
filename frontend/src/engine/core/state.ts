@@ -13,12 +13,12 @@ export interface ItemData {
   art?: number; coat?: number; bedId?: string | null;
   fx?: boolean;   // chỉ hook paintItem: false = bỏ phần vẽ theo giờ / ngẫu nhiên
 }
-export interface AudState { on: boolean; vol: number; track: number }
-export interface BedState {
+interface AudState { on: boolean; vol: number; track: number }
+interface BedState {
   weather: string; curtain: Curtain; windowOn: boolean; windowVol: number; lampOn: boolean;
   clock: { on: boolean; vol: number }; items: ItemData[];
 }
-export interface OutState { scene: OutScene; on: boolean; vol: number }
+interface OutState { scene: OutScene; on: boolean; vol: number }
 export interface RoomState {
   room: RoomId; lastIndoor: "study" | "bed"; out: OutState; bed: BedState; headphone: AudState;
   weather: string; curtain: Curtain; windowOn: boolean; windowVol: number;
@@ -33,7 +33,7 @@ type Raw = any;
 
 export function uid(): string { return Math.random().toString(36).slice(2, 9); }
 function num(v: unknown, d: number): number { return typeof v === "number" && isFinite(v) ? clamp(v, 0, 1000) : d; }
-export function fixArt(items: ItemData[]): ItemData[] {
+function fixArt(items: ItemData[]): ItemData[] {
   items.forEach(i => { if (i.type === "frame") i.art = Number.isInteger(i.art) ? clamp(i.art!, 0, ART_N - 1) : (Math.random() * ART_N | 0); });
   return items;
 }

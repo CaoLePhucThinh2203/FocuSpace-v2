@@ -20,7 +20,7 @@ export const THUNDER_SEC = 12;
 /** Đỉnh lớn nhất của một tiếng sấm */
 const LIMIT = 0.6;
 
-export interface Strike {
+interface Strike {
   fill: Fill;
   /** Giây từ lúc chớp tới lúc tiếng sấm (đầu bộ đệm) bắt đầu */
   delay: number;

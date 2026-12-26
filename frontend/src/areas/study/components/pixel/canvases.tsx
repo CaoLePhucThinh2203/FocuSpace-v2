@@ -1,18 +1,10 @@
 import { useEffect, useRef } from "react";
 import type { ItemArt } from "../../../../engine/data/types";
-import { decodeFrame, frameIndex } from "../../../../engine/core/pixelRenderer";
+import { frameCanvas, frameIndex } from "../../../../engine/core/pixelRenderer";
 import { GUIDE_COLORS, type Editor } from "./usePixelEditor";
 
 /** Canvas dùng chung cho các bố cục trình vẽ pixel: lưới vẽ, hình xem trước, khung "Như trong phòng". */
 
-/** Một khung hình thành canvas cỡ thật (1 pixel logic = 1 pixel). */
-export function frameCanvas(rows: string[], pal: ItemArt["palette"]): HTMLCanvasElement {
-  const img = decodeFrame(rows, pal);
-  const tmp = document.createElement("canvas");
-  tmp.width = img.width; tmp.height = img.height;
-  tmp.getContext("2d")!.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
-  return tmp;
-}
 /** Vẽ một khung lên canvas, mỗi pixel thành ô `cell`×`cell`. */
 function paintFrame(c: CanvasRenderingContext2D, rows: string[], pal: ItemArt["palette"], cell: number, alpha = 1) {
   const tmp = frameCanvas(rows, pal);

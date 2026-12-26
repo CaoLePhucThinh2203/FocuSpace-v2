@@ -327,7 +327,7 @@ export function drawStudyDesk(c: Ctx): void {
   }
 }
 
-export interface StudyLightEnv {
+interface StudyLightEnv {
   weather: string;                    // clear | sunset | rain | storm
   lampOn: boolean; fireOn: boolean; fireSide: FireSide;
   curtAmt: number;                    // độ kéo rèm hiện tại (0–1, chạy dần tới đích)

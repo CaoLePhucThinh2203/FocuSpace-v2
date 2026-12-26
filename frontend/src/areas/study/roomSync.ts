@@ -6,13 +6,14 @@ const META_KEY = "focuspace.sync";
 interface Meta { userId: string; revision: number; deviceId: string }
 interface Remote { data: RoomState; revision: number; updatedAt: string }
 
+const newDeviceId = () => "dev-" + Math.random().toString(36).slice(2, 10);
 const readMeta = (userId: string): Meta => {
   try {
     const m = JSON.parse(localStorage.getItem(META_KEY) || "null") as Meta | null;
     if (m && m.userId === userId) return m;
-    return { userId, revision: 0, deviceId: m?.deviceId ?? "dev-" + Math.random().toString(36).slice(2, 10) };
+    return { userId, revision: 0, deviceId: m?.deviceId ?? newDeviceId() };
   } catch {
-    return { userId, revision: 0, deviceId: "dev-" + Math.random().toString(36).slice(2, 10) };
+    return { userId, revision: 0, deviceId: newDeviceId() };
   }
 };
 const writeMeta = (m: Meta) => { try { localStorage.setItem(META_KEY, JSON.stringify(m)); } catch { /* chặn lưu */ } };

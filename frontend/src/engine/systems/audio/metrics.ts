@@ -86,7 +86,7 @@ function psd(x: Float32Array): Float64Array {
 }
 
 /** Tâm các dải octave dùng trong `profile`. */
-export const OCT = [125, 250, 500, 1000, 2000, 4000, 8000, 16000] as const;
+const OCT = [125, 250, 500, 1000, 2000, 4000, 8000, 16000] as const;
 
 /** Hồ sơ âm (so với bản ghi thật): xem `profile`. */
 export interface Profile {

@@ -34,7 +34,7 @@ const TEMPO = [1.01, 0.985, 1.005];
 export const JITTER = 0.012;
 
 /** Một nốt: lúc gảy (giây), cao độ, độ mạnh, thuộc bè trầm hay giai điệu. */
-export interface Note { t: number; midi: number; amp: number; bass: boolean }
+interface Note { t: number; midi: number; amp: number; bass: boolean }
 
 /** T60 (giây) của răng lược tần số f: ~3,6 giây tới 900 Hz, cao hơn thì ngắn dần theo f^-1,2. */
 export const tineT60 = (f: number): number => (f <= 900 ? 3.6 : 3.6 * Math.pow(900 / f, 1.2));

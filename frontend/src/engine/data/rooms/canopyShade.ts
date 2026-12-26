@@ -5,8 +5,9 @@
  * - Texture: nhúm lá bè ngang, đuôi rủ chéo ra ngoài tán, xếp so le — chỉ dùng làm ngưỡng chuyển giữa hai bậc màu
  *   (nhúm sáng hiện dần trên nền tối), không tạo khối riêng; bỏ chấm lẻ.
  * - Màu theo cảnh (CANOPY_LOOK): xanh dịu cho Khu rừng, Núi băng; màu cũ cho Đồi ven biển; màu đêm cho Thành phố.
- * canopyTones là hàm thuần (mặt nạ → bậc màu) để test không cần canvas; out.ts tô màu vào canvas cây.
+ * canopyTones là hàm thuần (mặt nạ → bậc màu) để test không cần canvas; outTree.ts tô màu vào canvas cây.
  */
+import { hash2, vnoise } from "../../core/pixel";
 import type { TreeScene } from "./treeShadow";
 
 /**
@@ -14,7 +15,7 @@ import type { TreeScene } from "./treeShadow";
  * vary: độ mạnh của mảng sáng tối lớn · R: độ phồng của khối (px) · bias: dịch cả khối tối / sáng hơn ·
  * rim: viền sáng ở đỉnh tán (ánh trăng ban đêm)
  */
-export interface CanopyLook { palette: string[]; tuft: number; contrast: number; vary: number; R: number; bias: number; rim: number }
+interface CanopyLook { palette: string[]; tuft: number; contrast: number; vary: number; R: number; bias: number; rim: number }
 
 /** Màu lá trước v6.18 (vẫn dùng cho Đồi ven biển). */
 export const LEAF_CLASSIC = ["#25573c", "#387846", "#569e4f", "#85c260", "#bde37d"];
@@ -30,19 +31,6 @@ export const CANOPY_LOOK: Record<TreeScene, CanopyLook> = {
     contrast: 1.4, vary: 0.35, bias: -0.12, rim: 0.4,
   },
 };
-
-function hash2(ix: number, iy: number, s: number) {
-  let n = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(s, 1442695041)) | 0;
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  n ^= n >>> 16;
-  return (n >>> 0) / 4294967295;
-}
-function vnoise(x: number, y: number, s: number) {
-  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
-  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-  const a = hash2(ix, iy, s), b = hash2(ix + 1, iy, s), c = hash2(ix, iy + 1, s), d = hash2(ix + 1, iy + 1, s);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
 
 /** Khoảng cách (chamfer 3-4, đơn vị px) từ mỗi pixel trong mặt nạ tới pixel ngoài gần nhất. */
 function distField(m: Uint8Array, w: number, h: number): Float32Array {

@@ -14,7 +14,7 @@ import type { PixelEntry, RoomView } from "./pixel/usePixelEditor";
  * chép / nhập code nhân vật (chỉ đọc như dữ liệu, không chạy).
  */
 export const STATE_LABELS = { open: "Mắt mở", blink: "Chớp mắt", sleep: "Ngủ" };
-export const PART_NOTES: Record<CharacterPart, string> = {
+const PART_NOTES: Record<CharacterPart, string> = {
   study: "Ngồi ở bàn học, gồm cả tai nghe, áo, tay và cuốn sách. Hình vẽ đè lên mặt bàn; trang sách lật và nốt nhạc do phòng tự vẽ thêm.",
   garden: "Ngồi trên xích đu (đung đưa theo xích đu) và ghế bãi biển, gồm cả chân. Trang sách lật và nốt nhạc do phòng tự vẽ thêm.",
   bed: "Đầu nằm trên gối, vẽ thẳng đứng: đỉnh đầu ở trên, cằm ở dưới (về phía chăn). Trong phòng hình được xoay 90°: xem khung Như trong phòng ở phần Xem trước.",
@@ -38,7 +38,7 @@ export const entryRoomView = (entry: PixelEntry): RoomView | null => entry.key !
 export { BED_LENGTHS, PART_NAMES, type BedLength };
 
 interface EditorParts { artOf(key: string): ItemArt; setArtOf(key: string, next: ItemArt): void; resetAll(): void }
-export interface StudioMsg { text: string; room?: boolean }
+interface StudioMsg { text: string; room?: boolean }
 
 export function useStudioCharacter() {
   const [saved, setSaved] = useState<CharacterSet>(() => loadCharacter(localStorage));
@@ -95,3 +95,5 @@ export function useStudioCharacter() {
   }
   return { saved, len, setLen, msg, setMsg, codeErrors, setCodeErrors, entries, actions };
 }
+export type Studio = ReturnType<typeof useStudioCharacter>;
+export type StudioActions = ReturnType<Studio["actions"]>;

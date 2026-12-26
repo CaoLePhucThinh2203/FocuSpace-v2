@@ -121,14 +121,14 @@ Hai khối lớn: **ứng dụng trong trình duyệt** chịu toàn bộ trải
 
 | **Lớp (Chương 1, Hình 1.26 – 1.28)** | **Module mã nguồn** (`frontend/src/`, `backend/src/`) |
 |---|---|
-| GiaoDienCanPhong | `areas/study/pages/Room.tsx` (header chung, hộp thoại hợp nhất, ô thông báo), `areas/study/engine/markup.ts` + `room.css` (khung Căn phòng); thanh công cụ, khay, popover, Bảng âm lượng, khay Khung cảnh, ô Hẹn giờ ngủ dựng trong `engine/ui/` (`tray.ts`, `popover.ts`, `pomodoro.ts`, `sleep.ts`, `roomNav.ts`) |
+| GiaoDienCanPhong | `areas/study/pages/Room.tsx` (header chung, hộp thoại hợp nhất, ô thông báo), `areas/study/engine/markup.ts` + `room.css` (khung Căn phòng); thanh công cụ, khay, popover, Bảng âm lượng, khay Khung cảnh, ô Hẹn giờ ngủ dựng trong `engine/ui/` (`tray.ts`, `popover.ts` + `popoverPanels.ts`, `pomodoro.ts`, `sleep.ts`, `roomNav.ts`) |
 | RoomEngine | `engine/core/roomEngine.ts` (vòng lặp, dựng / dọn phòng, khởi động) + `engine/data/rooms/` (vẽ ba không gian) + `areas/study/engine/rooms.ts` (bảng chuyển phòng, quy tắc chuyển) |
 | QuanLyDoVat | `areas/items-audio/engine/placement.ts` (+ `shared/src/spatial.ts`) |
 | AmThanhKhongGian | `engine/systems/audio/` (đồ thị Web Audio, `Emitter`, âm tổng hợp, Lo-fi, định tuyến theo phòng) + `shared/src/spatial.ts` (công thức gain/pan) |
 | BoDemPomodoro / HenGioNgu | `areas/study/engine/pomodoro.ts` / `areas/bedroom/engine/sleepTimer.ts` |
 | BoLuuTruCucBo / DongBoClient | `areas/study/roomSync.ts` + `lib/api.ts` + `shared/src/migrate.ts` |
 | TelemetryQueue | `areas/garden/telemetry.ts` |
-| TrangChu, TrangThuVien, TrangTaiKhoan, TrangGioiThieu | `areas/study/pages/` (Home, Library, Account, About, NotFound) |
+| TrangChu, TrangThuVien, TrangTaiKhoan, TrangGioiThieu | `areas/study/pages/` (Home, Library, Account, About, NotFound); form đăng nhập và hồ sơ ở `components/account/` |
 | Xưởng vẽ (v6.1, chưa có lớp trong biểu đồ) | `areas/study/pages/Studio.tsx` (bố cục ba cột v6.20, khối giao diện `components/studio/`), logic trình vẽ `components/pixel/usePixelEditor.ts` (giao diện cũ `components/PixelEditor.tsx` còn cho `/dev/pixel`), phần lưu `components/useStudioCharacter.ts`, hàm thuần `areas/study/engine/character.ts`, `pixelEdit.ts` |
 | TrangThongKe | `areas/bedroom/pages/Stats.tsx` |
 | AuthService, StatsService | `backend/src/areas/bedroom/` (authService, statsService, routes) |

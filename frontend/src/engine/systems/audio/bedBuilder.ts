@@ -13,14 +13,14 @@ export interface WorkerLike {
   onmessage: ((e: { data: BedReply }) => void) | null;
   onerror: ((e: unknown) => void) | null;
 }
-export interface BedBuilderOpts {
+interface BedBuilderOpts {
   makeWorker?: () => WorkerLike | null;
   /** Dựng ở luồng chính khi không có worker */
   renderMain?: (bed: BedId, SR: number) => Promise<RenderedBed>;
   onError?: (msg: string) => void;
 }
 /** null: âm bị rút khỏi hàng chờ trước khi dựng */
-export type BedResult = RenderedBed | null;
+type BedResult = RenderedBed | null;
 interface Entry { bed: BedId; pri: number; seq: number; promise: Promise<BedResult>; resolve: (r: BedResult) => void; reject: (e: Error) => void }
 
 function defaultWorker(): WorkerLike | null {
@@ -81,4 +81,3 @@ export function createBedBuilder(SR: number, opts: BedBuilderOpts = {}) {
 
   return { build, prune, idle, busy };
 }
-export type BedBuilder = ReturnType<typeof createBedBuilder>;

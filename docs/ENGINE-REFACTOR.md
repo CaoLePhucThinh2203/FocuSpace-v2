@@ -41,15 +41,15 @@ frontend/src/engine/
 │   └── pixel.ts             # hàm vẽ pixel dùng chung: R, disc, pline, tri, rng (Bước 4b)
 ├── data/
 │   ├── rooms/               # hình phòng bằng code (mục 4b): study.ts, studyAnim.ts, character.ts, bed.ts, bedAnim.ts,
-│   │                        #   out.ts, outAnim.ts, curtains.ts
+│   │                        #   out.ts (+ outBack, outGround, outHouse, outTree, outShapes), outAnim.ts, curtains.ts
 │   └── items/               # 1 file / đồ vật: hình (palette, frames, light) — mục 4
 ├── systems/
 │   ├── sprites.ts           # vẽ đồ vật lên canvas riêng + ITEM_FX (phần vẽ theo giờ / ngẫu nhiên)
 │   ├── lighting.ts          # nguồn sáng đồ vật cho lớp ánh sáng 160×90
 │   ├── particles.ts         # mưa, giọt nước trên kính, sao, tuyết, lá rơi, khói
-│   ├── interaction.ts       # tỷ lệ hiển thị, vùng bấm, thêm / đặt / xoá / kéo thả đồ (gọi placement.ts)
+│   ├── interaction.ts       # tỷ lệ hiển thị, vùng bấm, thêm / đặt / xoá đồ (gọi placement.ts); kéo thả ở drag.ts
 │   └── audio/               # graph.ts (AudioContext, Emitter), synth.ts (âm tổng hợp), lofi.ts, sounds.ts (bộ đệm, nguồn âm, áp mức)
-├── ui/                      # tray.ts, popover.ts, pomodoro.ts, sleep.ts, roomNav.ts (giao diện DOM quanh khung phòng)
+├── ui/                      # tray.ts, popover.ts, popoverPanels.ts, dragMeter.ts, pomodoro.ts, sleep.ts, roomNav.ts (giao diện DOM quanh khung phòng)
 └── tools/
     └── capture.ts           # chạy hàm vẽ cũ lên canvas phụ → palette + frames (chuyển đồ vật cũ sang dữ liệu)
 ```

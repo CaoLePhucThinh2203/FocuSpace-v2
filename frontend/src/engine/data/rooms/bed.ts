@@ -277,7 +277,7 @@ export function drawBedStatic(c: Ctx, o: { rug: number }): void {
   sh(14, 66, 92);
 }
 
-export interface BedLightEnv {
+interface BedLightEnv {
   weather: string;                    // stars | rain | wind
   lampOn: boolean;
   curtAmt: number;                    // độ kéo rèm hiện tại (0–1)

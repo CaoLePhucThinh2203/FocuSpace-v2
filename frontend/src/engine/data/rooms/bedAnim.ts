@@ -10,7 +10,7 @@ import { BW } from "./bed";
 import { bedLength, drawSleepHead } from "./character";
 import { bodyLump } from "./bedBody";
 
-export interface BedAnimEnv {
+interface BedAnimEnv {
   weather: string;     // "stars" | "rain" | "wind" (tuyết rơi)
   curtAmt: number;     // độ kéo rèm 0–1 (đang trượt dần)
   lampOn: boolean;

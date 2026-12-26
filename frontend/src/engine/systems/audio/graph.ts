@@ -32,7 +32,7 @@ const BG_GAIN = 0.8;
 /** Chuyển bài nhạc (giây) */
 export const LOFI_XF = 1.5;
 
-export interface AudioGraph {
+interface AudioGraph {
   ctx: AudioContext | null;
   master: GainNode | null;
   fade: GainNode | null;

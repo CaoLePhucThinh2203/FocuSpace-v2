@@ -1,17 +1,25 @@
+import { z } from "zod";
 import type { Db } from "../../lib/prisma";
 
-export interface Batch {
-  clientId: string;
-  sessions: {
-    id: string; startedAt: string; endedAt?: string | null; setupMs?: number | null; interactionCount: number;
-    visited: ("study" | "bed" | "out")[]; sleepTimerSet: boolean; sleepTimerCompleted: boolean;
-  }[];
-  pomodoros: {
-    id: string; sessionId: string; mode: "focus" | "break"; plannedSec: number; startedAt: string;
-    endedAt?: string | null; outcome: "completed" | "reset" | "abandoned";
-  }[];
-  errors: { sessionId: string; kind: "audio_context_create" | "audio_context_resume" | "storage_write"; message?: string | null; occurredAt: string }[];
-}
+/** Lô số liệu POST /telemetry/batch (API 4.11): schema kiểm tra đầu vào, kiểu Batch suy ra từ đây. */
+export const batchSchema = z.object({
+  clientId: z.string().min(1).max(64),
+  sessions: z.array(z.object({
+    id: z.string().uuid(), startedAt: z.string().datetime(), endedAt: z.string().datetime().nullish(),
+    setupMs: z.number().int().min(0).nullish(), interactionCount: z.number().int().min(0),
+    visited: z.array(z.enum(["study", "bed", "out"])), sleepTimerSet: z.boolean(), sleepTimerCompleted: z.boolean(),
+  })).max(50),
+  pomodoros: z.array(z.object({
+    id: z.string().uuid(), sessionId: z.string().uuid(), mode: z.enum(["focus", "break"]), plannedSec: z.number().int().positive(),
+    startedAt: z.string().datetime(), endedAt: z.string().datetime().nullish(), outcome: z.enum(["completed", "reset", "abandoned"]),
+  })).max(200),
+  errors: z.array(z.object({
+    sessionId: z.string().uuid(), kind: z.enum(["audio_context_create", "audio_context_resume", "storage_write"]),
+    message: z.string().max(500).nullish(), occurredAt: z.string().datetime(),
+  })).max(100),
+});
+
+export type Batch = z.infer<typeof batchSchema>;
 
 /** TelemetryService (Class C3): nhận lô số liệu, upsert theo id nên gửi trùng không nhân đôi (API 4.11). */
 export function telemetryService(db: Db) {

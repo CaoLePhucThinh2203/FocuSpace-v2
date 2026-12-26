@@ -8,18 +8,18 @@ import type { RoomId } from "@focuspace/shared";
 import { api, json } from "../../lib/api";
 
 export type Phase = "focus" | "short" | "long";
-export type Outcome = "completed" | "reset" | "abandoned";
-export type ErrorKind = "audio_context_create" | "audio_context_resume" | "storage_write";
-export type TrackEvent = "room_visit" | "interaction" | "sleep_timer_set" | "sleep_timer_completed";
+type Outcome = "completed" | "reset" | "abandoned";
+type ErrorKind = "audio_context_create" | "audio_context_resume" | "storage_write";
+type TrackEvent = "room_visit" | "interaction" | "sleep_timer_set" | "sleep_timer_completed";
 
-export interface SessionRow {
+interface SessionRow {
   id: string; startedAt: string; endedAt: string | null; setupMs: number | null; interactionCount: number;
   visited: RoomId[]; sleepTimerSet: boolean; sleepTimerCompleted: boolean;
 }
-export interface PomodoroRow {
+interface PomodoroRow {
   id: string; sessionId: string; mode: "focus" | "break"; plannedSec: number; startedAt: string; endedAt: string | null; outcome: Outcome;
 }
-export interface ErrorRow { sessionId: string; kind: ErrorKind; message: string | null; occurredAt: string }
+interface ErrorRow { sessionId: string; kind: ErrorKind; message: string | null; occurredAt: string }
 export interface Pending { sessions: SessionRow[]; pomodoros: PomodoroRow[]; errors: ErrorRow[] }
 export interface Batch extends Pending { clientId: string }
 

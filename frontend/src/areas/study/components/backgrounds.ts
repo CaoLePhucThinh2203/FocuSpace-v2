@@ -6,3 +6,5 @@ export const BACKGROUNDS: [string, string][] = [
   ["Sân vườn", "#3f7a3a"],
   ["Sáng", "#e8e0d0"],
 ];
+/** Nền bàn cờ: chỗ trong suốt của hình */
+export const CHECKER = BACKGROUNDS[0][1];

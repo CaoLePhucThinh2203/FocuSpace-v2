@@ -13,11 +13,11 @@ export const ROOM_FULL_MESSAGE = "Phòng đã đầy — hãy xóa bớt đồ �
 export interface Surface { x0: number; x1: number; top: number; snapBelow: number; front: number }
 /** Tầng giá / ngăn tủ: đồ cao ≤ 28 px có đáy cách top ≤ tol (mặc định 13 px) thì khớp vào. */
 export interface Shelf { x0: number; x1: number; top: number; tol?: number }
-export interface Geometry { surfaces: Surface[]; shelves: Shelf[] }
+interface Geometry { surfaces: Surface[]; shelves: Shelf[] }
 /** Kích thước và ràng buộc của một loại đồ (engine TYPES). */
 export interface ItemSpec { w: number; h: number; deskOnly?: boolean; floorOnly?: boolean }
 export interface Placed { id?: string; type: string; x: number; y: number }
-export interface Position { x: number; y: number; bedId?: string | null }
+interface Position { x: number; y: number; bedId?: string | null }
 
 /** 3 tầng giá treo tường Phòng học. */
 export const STUDY_SHELVES: Shelf[] = [{ x0: 226, x1: 268, top: 40 }, { x0: 214, x1: 262, top: 66 }, { x0: 236, x1: 270, top: 92 }];

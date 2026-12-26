@@ -13,7 +13,7 @@ import type { LofiDef } from "./lofi";
 export type Inst = "keys" | "bass" | "lead" | "kick" | "snare" | "hat" | "ohat" | "brush" | "swish";
 /** Một nốt/tiếng: t, len giây; vel 0–1; v: biến thể mẫu (trống mỗi lần đánh hơi khác). */
 export interface Ev { t: number; inst: Inst; midi: number; vel: number; len: number; v: number }
-export interface Section { name: string; t: number; bars: number; drums: 0 | 1 | 2 }
+interface Section { name: string; t: number; bars: number; drums: 0 | 1 | 2 }
 export interface Arrangement { beat: number; barLen: number; dur: number; swing: number; sections: Section[]; events: Ev[] }
 
 /** Theo kiểu trống: swing (vị trí móc sau trong phách) và độ trễ của snare (giây). */
@@ -41,7 +41,7 @@ const FORMS: Record<number, string[]> = {
   30: ["intro", "A", "B", "A2", "brk", "B2", "A3", "B3", "outro"],
 };
 /** Độ dài mong muốn (giây): chọn bố cục 22/26/30 ô nhịp cho gần nhất. */
-export const TARGET_SEC = 90;
+const TARGET_SEC = 90;
 export function formBars(bpm: number): number {
   return [22, 26, 30].reduce((a, b) => (Math.abs(b * 240 / bpm - TARGET_SEC) < Math.abs(a * 240 / bpm - TARGET_SEC) ? b : a));
 }

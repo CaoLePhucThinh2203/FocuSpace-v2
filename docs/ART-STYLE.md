@@ -83,7 +83,7 @@ Bảng 24 màu dành cho đồ vật và nội thất. Các phần dưới đây
 | Nhân vật (da, tóc, tai nghe, áo, sách) | Hình mặc định `data/characters/defaultCharacter.ts`: Phòng học 38×44, Sân vườn 38×68, Phòng ngủ 26×24; người dùng tự vẽ ở Xưởng vẽ `/studio` (PRD FR-PAGE-09, v6.5) | Hình mặc định giữ màu cũ; hình người dùng vẽ tự chọn màu, tối đa 48 màu mỗi hình (ngoại lệ của giới hạn 16 màu mục 1) |
 | Áo, tay nhân vật | `character.ts` (Phòng học, Sân vườn), người ngủ (`bedAnim.ts`) | Chưa chốt (5.6) |
 | Bầu trời theo thời tiết (quang, mưa, giông, hoàng hôn; đêm sao, mưa đêm, tuyết) | cửa sổ Phòng học, Phòng ngủ | Chưa chốt (5.6 / 5.7) |
-| Trời, nước, cát, băng, cỏ của từng khung cảnh | `out.ts`, `outAnim.ts` | Chưa chốt (5.8) |
+| Trời, nước, cát, băng, cỏ của từng khung cảnh | `outBack.ts`, `outGround.ts`, `outAnim.ts` | Chưa chốt (5.8) |
 
 #### Lửa (4 bậc — nối `#b85d43` và `#fff4d6`)
 | Vai trò | Hex | Ghi chú |

@@ -39,3 +39,19 @@ export function rng(seed: number): () => number {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
+
+/** Số giả ngẫu nhiên 0–1 theo ô lưới (ix, iy) và hạt s: cùng ô cho cùng số. */
+export function hash2(ix: number, iy: number, s: number): number {
+  let n = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(s, 1442695041)) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  n ^= n >>> 16;
+  return (n >>> 0) / 4294967295;
+}
+
+/** Nhiễu mượt 0–1: nội suy hash2 ở bốn góc ô. */
+export function vnoise(x: number, y: number, s: number): number {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = hash2(ix, iy, s), b = hash2(ix + 1, iy, s), c = hash2(ix, iy + 1, s), d = hash2(ix + 1, iy + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}

@@ -5,7 +5,7 @@
 export type Phase = "focus" | "short" | "long";
 export type RhythmId = "classic" | "deep" | "light" | "custom";
 
-export interface Rhythm { name: string; focus: number; short: number; long: number; rounds: number }
+interface Rhythm { name: string; focus: number; short: number; long: number; rounds: number }
 export interface PomoConfig { rhythm: RhythmId; custom: { focus: number; short: number; long: number } }
 
 /** Nhịp có sẵn, thời lượng tính bằng phút. */
@@ -15,9 +15,9 @@ export const RHYTHMS: Record<Exclude<RhythmId, "custom">, Rhythm> = {
   light: { name: "Nhẹ", focus: 15, short: 3, long: 10, rounds: 4 },
 };
 export const RHYTHM_IDS: RhythmId[] = ["classic", "deep", "light", "custom"];
-export const CUSTOM_ROUNDS = 4;
-export const MIN_MIN = 1;
-export const MAX_MIN = 120;
+const CUSTOM_ROUNDS = 4;
+const MIN_MIN = 1;
+const MAX_MIN = 120;
 export const DEFAULT_CONFIG: PomoConfig = { rhythm: "classic", custom: { focus: 25, short: 5, long: 15 } };
 
 const clampMin = (v: unknown, d: number) => {
