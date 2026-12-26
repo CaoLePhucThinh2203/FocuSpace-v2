@@ -16,7 +16,3 @@ export const SCENES: Scene[] = [
 ];
 
 export const SCENE_CODES = SCENES.map((s) => s.code);
-export const DEFAULT_SCENE = "forest";
-
-/** Trạng thái mặc định của Sân vườn (prototype DEFAULT_STATE.out). */
-export const DEFAULT_OUT = { scene: DEFAULT_SCENE, on: true, vol: 0.6 } as const;

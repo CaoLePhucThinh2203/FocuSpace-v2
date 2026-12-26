@@ -48,7 +48,7 @@ export function validateCharacter(x: unknown): string[] {
 }
 
 /** Chỉ giữ phần hình (type, palette, states) theo thứ tự trạng thái chuẩn. */
-export function pickPart(part: CharacterPart, x: ItemArt): ItemArt {
+function pickPart(part: CharacterPart, x: ItemArt): ItemArt {
   const states = Object.fromEntries(CHARACTER_PARTS[part].states.map((n) => [n, { ticks: x.states[n].ticks, frames: x.states[n].frames }]));
   return { type: CHARACTER_PARTS[part].type, palette: x.palette, states };
 }

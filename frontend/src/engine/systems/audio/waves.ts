@@ -13,7 +13,7 @@ import { rng } from "../../core/pixel";
 import type { Fill } from "./bed";
 import { addNoise, filterInPlace, slowNoise } from "./dsp";
 
-export interface WaveOpts { gain: number; dist: number; sand: number; corr: number; low?: number }
+interface WaveOpts { gain: number; dist: number; sand: number; corr: number; low?: number }
 /** Đỉnh một con sóng nén mềm về dưới mức này để âm đủ to mà không vượt ngưỡng. */
 const LIMIT = 0.55;
 /** Nhịp điều khiển: đường bao tính mỗi K mẫu một lần. */

@@ -5,7 +5,7 @@
  */
 export const CAT_MEOW_AT = 5;
 export const CAT_WAKE_END = 34;
-export type CatPose = "sleep" | "sleepZzz" | "wakeHalf" | "wakeOpen" | "wakeMeow";
+type CatPose = "sleep" | "sleepZzz" | "wakeHalf" | "wakeOpen" | "wakeMeow";
 
 /** @param wake số nhịp kể từ lúc được bấm, âm nếu đang ngủ. */
 export function catPose(tick: number, wake: number, on: boolean): CatPose {

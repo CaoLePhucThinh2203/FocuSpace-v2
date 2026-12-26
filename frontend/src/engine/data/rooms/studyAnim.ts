@@ -7,7 +7,7 @@ import { R, disc, type Ctx } from "../../core/pixel";
 import { stepWindowRain, type Particles } from "../../systems/particles";
 import { FY, fireDx, type FireSide } from "./study";
 
-export interface StudyWindowEnv {
+interface StudyWindowEnv {
   weather: string;
   /** Có chớp sáng ở nhịp này không (chỉ gọi khi đang sấm giông) */
   lightning: () => boolean;

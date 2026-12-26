@@ -10,7 +10,7 @@ import { createSynth } from "./synth";
 /** Tên một âm nền: thời tiết, đồ vật của ba phòng ("beds.rain") hoặc khung cảnh Sân vườn ("scenes.beach") */
 export type BedId = `beds.${BedKey}` | `scenes.${OutScene}`;
 /** Nhóm tiếng lẻ đã dựng: mỗi biến thể một bộ đệm (mỗi kênh một mảng), cùng thông tin lên lịch như PoolSpec */
-export type RenderedPool = Omit<PoolSpec, "variants" | "sec" | "mono"> & { variants: Float32Array[][] };
+type RenderedPool = Omit<PoolSpec, "variants" | "sec" | "mono"> & { variants: Float32Array[][] };
 /** Âm nền đã dựng: mỗi vòng lặp một bộ đệm (mỗi kênh một mảng) + các nhóm tiếng lẻ + cơn to/nhỏ */
 export interface RenderedBed { loops: Float32Array[][]; events: RenderedPool[]; swell?: Swell }
 
@@ -26,7 +26,7 @@ export function bedSpec(id: BedId, SR: number): BedSpec {
 }
 
 /** Dựng từng vòng lặp, từng biến thể tiếng lẻ; pause (nếu có) chạy giữa hai phần để nhường luồng chính. */
-export async function renderSpec(spec: BedSpec, SR: number, pause?: () => Promise<void>): Promise<RenderedBed> {
+async function renderSpec(spec: BedSpec, SR: number, pause?: () => Promise<void>): Promise<RenderedBed> {
   const loops: Float32Array[][] = [];
   for (const l of spec.loops) { loops.push(renderLoop(l, SR)); if (pause) await pause(); }
   const events: RenderedPool[] = [];

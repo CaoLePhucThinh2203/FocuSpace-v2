@@ -5,7 +5,7 @@
  */
 import { R, type Ctx } from "../../core/pixel";
 
-export interface CurtainGeo {
+interface CurtainGeo {
   rod: [number, number, number];   // thanh treo: x đầu, x cuối, y
   x0: number; x1: number;          // mép trái tấm trái, mép phải tấm phải
   top: number; bottom: number;

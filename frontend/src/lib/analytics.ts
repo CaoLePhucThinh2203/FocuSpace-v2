@@ -2,7 +2,7 @@
  * Điểm gọi GA4 dùng chung. Base chỉ phát sự kiện; khu vực garden (Nhiên) đăng ký nơi nhận
  * bằng registerAnalytics(). Chưa đăng ký thì các hàm này không làm gì.
  */
-export interface AnalyticsSink {
+interface AnalyticsSink {
   track(event: string, params?: Record<string, string | number>): void;
   trackPage(path: string, title: string): void;
 }

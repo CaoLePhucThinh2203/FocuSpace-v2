@@ -9,7 +9,7 @@
  *   d = 0,13 f + 0,0072 f^1,5 (1/s), cao độ trượt lên f(t) = f0 (1 + σ t), σ = ξ d khi bọt nổi gần mặt nước.
  */
 
-export type FilterType = "lp" | "bp" | "hp";
+type FilterType = "lp" | "bp" | "hp";
 
 /**
  * Bộ lọc trạng thái hai cực (SVF kiểu Simper/Cytomic): ổn định khi đổi tần số, cho cả thông thấp / thông dải / thông cao.

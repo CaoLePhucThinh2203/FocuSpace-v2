@@ -53,7 +53,7 @@ export function roomToGrid(part: CharacterPart, X: number, Y: number, size = CHA
   return [Y - p.y - o.x, p.x - 1 - X - o.y];
 }
 
-export interface Guide { label: string; x: number; y: number; w: number; h: number }
+interface Guide { label: string; x: number; y: number; w: number; h: number }
 
 /** Mốc phòng (hình chữ nhật pixel phòng) mà hình nhân vật cần khớp. */
 const ROOM_GUIDES: Record<CharacterPart, Guide[]> = {
