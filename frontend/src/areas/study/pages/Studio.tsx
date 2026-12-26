@@ -4,9 +4,10 @@ import { MAX_CHARACTER_COLORS } from "../engine/character";
 import { GridCanvas } from "../components/pixel/canvases";
 import { usePixelEditor } from "../components/pixel/usePixelEditor";
 import { entryGuides, entryRoomView, useStudioCharacter, validateEntry } from "../components/useStudioCharacter";
-import {
-  BedLengthPicker, FrameStrip, GuideLegend, Messages, Palette, Preview, StatePicker, Tools, TopBar, Zoom, useFitCell, useWide,
-} from "../components/studio/parts";
+import { FrameStrip, GuideLegend, StatePicker, Tools, Zoom } from "../components/studio/DrawTools";
+import { BedLengthPicker, Palette, Preview } from "../components/studio/SidePanels";
+import { Messages, TopBar } from "../components/studio/TopBar";
+import { useFitCell, useWide } from "../components/studio/hooks";
 
 /**
  * Xưởng vẽ (FR-PAGE-09, PRD v6.5): người dùng tự vẽ 3 hình nhân vật trong Căn phòng — Phòng học (đầu + thân), Sân vườn
