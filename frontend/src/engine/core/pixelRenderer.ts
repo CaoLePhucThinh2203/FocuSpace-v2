@@ -64,18 +64,23 @@ export function validateArt(art: ItemArt, size?: { width: number; height: number
   return err;
 }
 
+/** Một khung hình thành canvas cỡ thật (1 pixel logic = 1 pixel). */
+export function frameCanvas(rows: string[], palette: Palette): HTMLCanvasElement {
+  const img = decodeFrame(rows, palette), cv = document.createElement("canvas");
+  cv.width = img.width; cv.height = img.height;
+  cv.getContext("2d")!.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
+  return cv;
+}
+
 const cache = new WeakMap<ItemArt, Map<string, HTMLCanvasElement>>();
 
-function frameCanvas(art: ItemArt, state: string, i: number, variant: string): HTMLCanvasElement {
+function cachedFrame(art: ItemArt, state: string, i: number, variant: string): HTMLCanvasElement {
   let byArt = cache.get(art);
   if (!byArt) cache.set(art, (byArt = new Map()));
   const key = `${variant}:${state}:${i}`;
   let cv = byArt.get(key);
   if (!cv) {
-    const img = decodeFrame(art.states[state].frames[i], { ...art.palette, ...art.variants?.[variant] });
-    cv = document.createElement("canvas");
-    cv.width = img.width; cv.height = img.height;
-    cv.getContext("2d")!.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
+    cv = frameCanvas(art.states[state].frames[i], { ...art.palette, ...art.variants?.[variant] });
     byArt.set(key, cv);
   }
   return cv;
@@ -84,5 +89,5 @@ function frameCanvas(art: ItemArt, state: string, i: number, variant: string): H
 /** Vẽ đồ vật ở trạng thái `state` (không có thì trạng thái đầu), nhịp `tick`, lên ctx tại (x, y). Không xoá nền. */
 export function drawArt(ctx: CanvasRenderingContext2D, art: ItemArt, state: string, tick: number, variant = "", x = 0, y = 0): void {
   const name = art.states[state] ? state : Object.keys(art.states)[0];
-  ctx.drawImage(frameCanvas(art, name, frameIndex(art.states[name], tick), variant), x, y);
+  ctx.drawImage(cachedFrame(art, name, frameIndex(art.states[name], tick), variant), x, y);
 }

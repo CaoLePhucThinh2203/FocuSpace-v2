@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { ItemArt } from "../../../engine/data/types";
+import { toggleBtn } from "../../../lib/toggleBtn";
 import { BACKGROUNDS } from "./backgrounds";
 import { GridCanvas, RoomCanvas, SpriteCanvas, shownFrame } from "./pixel/canvases";
 import { GUIDE_COLORS, isColor, usePixelEditor, type EditorOptions, type PixelEntry } from "./pixel/usePixelEditor";
@@ -11,7 +12,7 @@ export type { GridGuide, PixelEntry, RoomView } from "./pixel/usePixelEditor";
  * Sửa dữ liệu ItemArt ô theo ô bằng đúng bảng màu và hàm giải mã của engine; trạng thái, bản nháp, hoàn tác ở usePixelEditor.
  * Phần lưu / xuất bên dưới do trang truyền vào qua `children`.
  */
-export interface EditorCtx {
+interface EditorCtx {
   entry: PixelEntry;
   art: ItemArt;          // bản đang vẽ (nháp nếu có, không thì entry.art)
   errors: string[];
@@ -37,7 +38,6 @@ export function PixelEditor({ pickerLabel = "Hình", stateLabels = {}, children,
   const [bg, setBg] = useState(0);
   const [newColor, setNewColor] = useState("#c4895d");
   const { entries, entry, art, st, fi, pal, v, variants, ch, tool, stateNames, stateName, gridGuides, view, hover } = ed;
-  const btn = (active: boolean) => `border px-3 py-1 text-sm ${active ? "border-amber bg-amber text-[#2a1606]" : "border-line hover:border-amber"}`;
   const row = "flex flex-wrap items-center gap-2";
   const label = "w-28 text-muted";
   const curColor = pal[ch] ?? null;
@@ -51,34 +51,34 @@ export function PixelEditor({ pickerLabel = "Hình", stateLabels = {}, children,
             {entries.map((x) => <option key={x.key} value={x.key}>{x.label}{ed.draftState(x.key) && ` · ${ed.draftState(x.key)}`}</option>)}
           </select></div>}
         <div className={row}><span className={label}>Trạng thái</span>
-          {stateNames.map((n) => <button key={n} type="button" className={btn(n === stateName)} onClick={() => ed.selectState(n)}>{stateLabels[n] ?? n}</button>)}</div>
+          {stateNames.map((n) => <button key={n} type="button" className={toggleBtn(n === stateName)} onClick={() => ed.selectState(n)}>{stateLabels[n] ?? n}</button>)}</div>
         <div className={row}><span className={label}>Khung</span>
-          {st.frames.map((_, i) => <button key={i} type="button" className={btn(i === fi)} onClick={() => ed.selectFrame(i)}>{i + 1}</button>)}
-          <button type="button" className={btn(false)} disabled={fi === 0} onClick={ed.copyPrevFrame}>Chép khung trước sang</button>
-          <button type="button" className={btn(false)} onClick={ed.addFrame}>Thêm khung (chép khung này)</button>
-          <button type="button" className={btn(false)} disabled={st.frames.length < 2} onClick={ed.deleteFrame}>Xoá khung</button>
+          {st.frames.map((_, i) => <button key={i} type="button" className={toggleBtn(i === fi)} onClick={() => ed.selectFrame(i)}>{i + 1}</button>)}
+          <button type="button" className={toggleBtn(false)} disabled={fi === 0} onClick={ed.copyPrevFrame}>Chép khung trước sang</button>
+          <button type="button" className={toggleBtn(false)} onClick={ed.addFrame}>Thêm khung (chép khung này)</button>
+          <button type="button" className={toggleBtn(false)} disabled={st.frames.length < 2} onClick={ed.deleteFrame}>Xoá khung</button>
           <label className="flex items-center gap-1 text-muted">Mỗi khung (× 0,1 giây)
             <input type="number" min={0} className="w-16 border border-line bg-transparent px-1" value={st.ticks}
               onChange={(e) => ed.setTicks(+e.target.value)} /></label></div>
         {variants.length > 1 && <div className={row}><span className={label}>Biến thể</span>
-          {variants.map((x) => <button key={x || "goc"} type="button" className={btn(x === v)} onClick={() => ed.setVariant(x)}>{x ? `Biến thể ${x}` : "Gốc"}</button>)}</div>}
+          {variants.map((x) => <button key={x || "goc"} type="button" className={toggleBtn(x === v)} onClick={() => ed.setVariant(x)}>{x ? `Biến thể ${x}` : "Gốc"}</button>)}</div>}
         {entry.note && <p className="text-muted">{entry.note}</p>}
         {ed.stale && <div data-testid="stale-draft" className={`${row} border border-amber p-2`}>
           <span>Bản nháp này vẽ từ hình cũ: hình gốc đã đổi sau khi bạn bắt đầu vẽ. Nét vẽ vẫn giữ nguyên; bỏ nháp để vẽ tiếp trên hình gốc mới.</span>
-          <button type="button" className={btn(false)} onClick={ed.resetDraft}>Bỏ bản nháp này</button></div>}
+          <button type="button" className={toggleBtn(false)} onClick={ed.resetDraft}>Bỏ bản nháp này</button></div>}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <section aria-label="Lưới vẽ" className="card grid gap-3 p-4 text-sm">
           <div className={row}>
-            <button type="button" className={btn(tool === "pen")} onClick={() => ed.setTool("pen")}>Bút (B)</button>
-            <button type="button" className={btn(tool === "erase")} onClick={() => ed.setTool("erase")}>Tẩy (E)</button>
-            <button type="button" className={btn(tool === "pick")} onClick={() => ed.setTool("pick")}>Hút màu (I)</button>
-            <button type="button" className={btn(false)} onClick={ed.undo}>Hoàn tác</button>
-            <button type="button" className={btn(ed.onion)} onClick={() => ed.setOnion((o) => !o)}>Lớp mờ khung trước</button>
-            {opts.guides && <button type="button" className={btn(ed.showGuides)} onClick={() => ed.setShowGuides((o) => !o)}>Đường mốc phòng</button>}
+            <button type="button" className={toggleBtn(tool === "pen")} onClick={() => ed.setTool("pen")}>Bút (B)</button>
+            <button type="button" className={toggleBtn(tool === "erase")} onClick={() => ed.setTool("erase")}>Tẩy (E)</button>
+            <button type="button" className={toggleBtn(tool === "pick")} onClick={() => ed.setTool("pick")}>Hút màu (I)</button>
+            <button type="button" className={toggleBtn(false)} onClick={ed.undo}>Hoàn tác</button>
+            <button type="button" className={toggleBtn(ed.onion)} onClick={() => ed.setOnion((o) => !o)}>Lớp mờ khung trước</button>
+            {opts.guides && <button type="button" className={toggleBtn(ed.showGuides)} onClick={() => ed.setShowGuides((o) => !o)}>Đường mốc phòng</button>}
             <span className="text-muted">Ô</span>
-            {CELLS.map((z) => <button key={z} type="button" className={btn(cell === z)} onClick={() => setCell(z)}>{z}px</button>)}
+            {CELLS.map((z) => <button key={z} type="button" className={toggleBtn(cell === z)} onClick={() => setCell(z)}>{z}px</button>)}
           </div>
           <p className="text-muted">Chuột trái (hoặc chạm) để tô, kéo để vẽ liền; chuột phải xoá; Alt + bấm hút màu. Phím B bút, E tẩy, I hút màu, Ctrl+Z hoàn tác.</p>
           <div className="overflow-auto">
@@ -113,7 +113,7 @@ export function PixelEditor({ pickerLabel = "Hình", stateLabels = {}, children,
             <div className={row}>
               <input type="color" aria-label="Màu mới" value={newColor.slice(0, 7)} onChange={(e) => setNewColor(e.target.value)} />
               <input aria-label="Mã màu mới" className="w-24 border border-line bg-transparent px-1" value={newColor} onChange={(e) => setNewColor(e.target.value)} />
-              <button type="button" className={btn(false)} disabled={!isColor(newColor)} onClick={() => ed.addNewColor(newColor)}>Thêm màu</button>
+              <button type="button" className={toggleBtn(false)} disabled={!isColor(newColor)} onClick={() => ed.addNewColor(newColor)}>Thêm màu</button>
             </div>
             <p className={ed.used > ed.maxColors ? "text-danger" : "text-muted"} data-testid="color-count">
               Số màu đang dùng: {ed.usedText} (tối đa {ed.maxColors})
@@ -133,9 +133,9 @@ export function PixelEditor({ pickerLabel = "Hình", stateLabels = {}, children,
               <figcaption className="text-muted">Như trong phòng (đã xoay), kèm mốc phòng nét đứt</figcaption>
             </figure>}
             <div className="flex flex-wrap gap-1">
-              {BACKGROUNDS.map(([n], i) => <button key={n} type="button" className={btn(bg === i)} onClick={() => setBg(i)}>{n}</button>)}
+              {BACKGROUNDS.map(([n], i) => <button key={n} type="button" className={toggleBtn(bg === i)} onClick={() => setBg(i)}>{n}</button>)}
             </div>
-            <button type="button" className={btn(ed.playing)} onClick={() => ed.setPlaying((p) => !p)}>{ed.playing ? "Đang chạy hoạt hoạ" : "Đang dừng (hiện khung đang sửa)"}</button>
+            <button type="button" className={toggleBtn(ed.playing)} onClick={() => ed.setPlaying((p) => !p)}>{ed.playing ? "Đang chạy hoạt hoạ" : "Đang dừng (hiện khung đang sửa)"}</button>
           </section>
         </aside>
       </div>

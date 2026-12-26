@@ -30,7 +30,7 @@ type Bases = Record<string, string>;   // mã hình → dấu hình gốc lúc b
 type Snap = { key: string; art: ItemArt | undefined };
 
 export const GUIDE_COLORS = ["#5ec8ff", "#ff7ab8", "#b6f06a", "#ffd25e"];
-export const TRANSPARENT = ".";
+const TRANSPARENT = ".";
 
 function loadJson<T>(key: string): T {
   try { return JSON.parse(localStorage.getItem(key) ?? "{}") as T; } catch { return {} as T; }

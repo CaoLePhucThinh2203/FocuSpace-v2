@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { toggleBtn } from "../lib/toggleBtn";
 import { useTitle } from "../lib/useTitle";
+import { H, W } from "../engine/core/config";
 import { drawOutForeground, drawOutLight, drawOutStatic, type TreeShadow } from "../engine/data/rooms/out";
 import { treeSilhouette } from "../engine/data/rooms/outTree";
 import { drawOutAnim } from "../engine/data/rooms/outAnim";
@@ -11,7 +13,6 @@ import type { TreeScene } from "../engine/data/rooms/treeShadow";
  * (lớp tĩnh, tiền cảnh, hoạt hoạ, ánh sáng). Thêm phương án: thêm mục vào OPTIONS với fg = hàm vẽ bóng thay bóng
  * mặc định, tree = hàm tạo hình cây thay hình mặc định.
  */
-const W = 320, H = 180;
 const SCENES: [TreeScene, string][] = [["forest", "Khu rừng"], ["hill", "Đồi ven biển"], ["glacier", "Núi băng"], ["city", "Thành phố"]];
 const VIEWS = {
   tan: { name: "Phóng tán lá", x: 66, y: 0, w: 248, h: 76 },
@@ -83,7 +84,6 @@ export default function DesignPage() {
     return () => window.clearInterval(id);
   }, [scene, view, playing]);
 
-  const btn = (active: boolean) => `border px-3 py-1 text-sm ${active ? "border-amber bg-amber text-[#2a1606]" : "border-line hover:border-amber"}`;
   const { w: vw, h: vh } = VIEWS[view];
 
   return (
@@ -97,11 +97,11 @@ export default function DesignPage() {
 
       <section aria-label="Tuỳ chọn" className="card grid gap-3 p-4 text-sm">
         <div className="flex flex-wrap items-center gap-2"><span className="w-28 text-muted">Khung cảnh</span>
-          {SCENES.map(([id, n]) => <button key={id} type="button" className={btn(scene === id)} onClick={() => setScene(id)}>{n}</button>)}</div>
+          {SCENES.map(([id, n]) => <button key={id} type="button" className={toggleBtn(scene === id)} onClick={() => setScene(id)}>{n}</button>)}</div>
         <div className="flex flex-wrap items-center gap-2"><span className="w-28 text-muted">Khung nhìn</span>
-          {(Object.keys(VIEWS) as View[]).map(k => <button key={k} type="button" className={btn(view === k)} onClick={() => setView(k)}>{VIEWS[k].name}</button>)}</div>
+          {(Object.keys(VIEWS) as View[]).map(k => <button key={k} type="button" className={toggleBtn(view === k)} onClick={() => setView(k)}>{VIEWS[k].name}</button>)}</div>
         <div className="flex flex-wrap items-center gap-2"><span className="w-28 text-muted">Hoạt hoạ</span>
-          <button type="button" className={btn(playing)} onClick={() => setPlaying(p => !p)}>{playing ? "Đang chạy" : "Đang dừng"}</button></div>
+          <button type="button" className={toggleBtn(playing)} onClick={() => setPlaying(p => !p)}>{playing ? "Đang chạy" : "Đang dừng"}</button></div>
       </section>
 
       <section aria-label="Phương án" className={`grid gap-6 ${view === "tan" ? "" : "lg:grid-cols-2"}`}>

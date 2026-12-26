@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { toggleBtn } from "../lib/toggleBtn";
+import { GROUP_LABEL } from "@focuspace/shared";
+import { ART_N, CAT_COATS } from "../engine/core/config";
 import { useTitle } from "../lib/useTitle";
 import { BACKGROUNDS } from "../areas/study/components/backgrounds";
 
@@ -13,10 +16,8 @@ interface EngineHook {
   paintItem(cv: HTMLCanvasElement, type: string, data?: Record<string, unknown>, frame?: number): void;
 }
 
-const GROUPS: [string, string][] = [["sound", "Phát âm thanh"], ["decor", "Trang trí"], ["desk", "Trên bàn"]];
+const GROUPS = Object.entries(GROUP_LABEL);
 const ZOOMS = [1, 2, 4, 8];
-const COATS = ["Cam", "Xám tro", "Kem"];
-const ART_N = 10;
 
 export default function SpritesPage() {
   useTitle("Xem đồ vật (dev) — FocuSpace", "Trang dev: xem và xuất hình 18 đồ vật.");
@@ -78,7 +79,6 @@ export default function SpritesPage() {
     a.click();
   }
 
-  const btn = (active: boolean) => `border px-3 py-1 text-sm ${active ? "border-amber bg-amber text-[#2a1606]" : "border-line hover:border-amber"}`;
 
   return (
     <main className="mx-auto grid max-w-6xl gap-6 px-4 py-8">
@@ -95,21 +95,21 @@ export default function SpritesPage() {
 
       <section aria-label="Tuỳ chọn" className="card grid gap-3 p-4 text-sm">
         <div className="flex flex-wrap items-center gap-2"><span className="w-28 text-muted">Phóng to</span>
-          {ZOOMS.map((z) => <button key={z} type="button" className={btn(zoom === z)} onClick={() => setZoom(z)}>{z}×</button>)}</div>
+          {ZOOMS.map((z) => <button key={z} type="button" className={toggleBtn(zoom === z)} onClick={() => setZoom(z)}>{z}×</button>)}</div>
         <div className="flex flex-wrap items-center gap-2"><span className="w-28 text-muted">Nền</span>
-          {BACKGROUNDS.map(([n], i) => <button key={n} type="button" className={btn(bg === i)} onClick={() => setBg(i)}>{n}</button>)}</div>
+          {BACKGROUNDS.map(([n], i) => <button key={n} type="button" className={toggleBtn(bg === i)} onClick={() => setBg(i)}>{n}</button>)}</div>
         <div className="flex flex-wrap items-center gap-2"><span className="w-28 text-muted">Trạng thái</span>
-          <button type="button" className={btn(on)} onClick={() => setOn(true)}>Bật</button>
-          <button type="button" className={btn(!on)} onClick={() => setOn(false)}>Tắt</button></div>
+          <button type="button" className={toggleBtn(on)} onClick={() => setOn(true)}>Bật</button>
+          <button type="button" className={toggleBtn(!on)} onClick={() => setOn(false)}>Tắt</button></div>
         <div className="flex flex-wrap items-center gap-2"><span className="w-28 text-muted">Hoạt hoạ</span>
-          <button type="button" className={btn(playing)} onClick={() => setPlaying((p) => !p)}>{playing ? "Đang chạy" : "Đang dừng"}</button>
-          <button type="button" className={btn(false)} onClick={() => { setPlaying(false); setFrame((f) => Math.max(0, f - 1)); }} aria-label="Khung trước">◀</button>
-          <button type="button" className={btn(false)} onClick={() => { setPlaying(false); setFrame((f) => f + 1); }} aria-label="Khung sau">▶</button>
+          <button type="button" className={toggleBtn(playing)} onClick={() => setPlaying((p) => !p)}>{playing ? "Đang chạy" : "Đang dừng"}</button>
+          <button type="button" className={toggleBtn(false)} onClick={() => { setPlaying(false); setFrame((f) => Math.max(0, f - 1)); }} aria-label="Khung trước">◀</button>
+          <button type="button" className={toggleBtn(false)} onClick={() => { setPlaying(false); setFrame((f) => f + 1); }} aria-label="Khung sau">▶</button>
           <span className="text-muted" data-testid="frame">Khung {frame}</span></div>
         <div className="flex flex-wrap items-center gap-2"><span className="w-28 text-muted">Màu lông mèo</span>
-          {COATS.map((n, i) => <button key={n} type="button" className={btn(coat === i)} onClick={() => setCoat(i)}>{n}</button>)}</div>
+          {CAT_COATS.map(({ n }, i) => <button key={n} type="button" className={toggleBtn(coat === i)} onClick={() => setCoat(i)}>{n}</button>)}</div>
         <div className="flex flex-wrap items-center gap-2"><span className="w-28 text-muted">Tranh khung ảnh</span>
-          {Array.from({ length: ART_N }, (_, i) => <button key={i} type="button" className={btn(art === i)} onClick={() => setArt(i)}>{i}</button>)}</div>
+          {Array.from({ length: ART_N }, (_, i) => <button key={i} type="button" className={toggleBtn(art === i)} onClick={() => setArt(i)}>{i}</button>)}</div>
       </section>
 
       {error && <p role="alert" className="text-danger">{error}</p>}
@@ -130,7 +130,7 @@ export default function SpritesPage() {
                   </div>
                   <figcaption className="flex items-center justify-between gap-2 text-sm">
                     <span><b className="font-semibold">{t.name}</b> <span className="text-muted">{t.type} · {t.w}×{t.h}</span></span>
-                    <button type="button" className={btn(false)} onClick={() => exportPng(t)}>Xuất PNG</button>
+                    <button type="button" className={toggleBtn(false)} onClick={() => exportPng(t)}>Xuất PNG</button>
                   </figcaption>
                 </figure>
               ))}
