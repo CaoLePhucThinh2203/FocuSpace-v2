@@ -23,7 +23,7 @@ Kế hoạch thay hình đồ vật và ba phòng bằng hình đẹp hơn do ch
 | 5.5 | Phòng học — lớp tĩnh | `data/rooms/study.ts`: `drawStudyStatic`, `drawStudyDesk`, `STUDY_RUGS` | Code TS (mục 3b) | Tường, sàn, khung cửa sổ, tranh, giá, lò sưởi, ghế, bàn, 4 thảm |
 | 5.6 | Phòng học — hoạt hoạ + ánh sáng | `studyAnim.ts` (cửa sổ 4 thời tiết, lửa), `character.ts` (nhân vật là 3 hình pixel theo phòng `data/characters/defaultCharacter.ts`, vị trí và mốc phòng ở `data/characters/layout.ts`; người dùng tự vẽ lại ở Xưởng vẽ `/studio`, PRD v6.5; code chỉ vẽ trang sách lật, nốt nhạc), `curtains.ts` (`drawCurtains`), `study.ts` `drawStudyLight` | Code TS | Nhân vật dùng chung Sân vườn |
 | 5.7 | Phòng ngủ | `bed.ts` (`drawBedStatic`, `RUGS`, `drawBedLight`), `bedAnim.ts` | Code TS | |
-| 5.8 | Sân vườn, từng khung cảnh | `out.ts` (`drawOutStatic`, `drawOutForeground`, `drawOutLight`, `drawApples`), `outAnim.ts` | Code TS | 5 cảnh: city, forest, beach, glacier, hill — mỗi cảnh một nhánh nhỏ được |
+| 5.8 | Sân vườn, từng khung cảnh | `out.ts` (`drawOutStatic`, `drawOutForeground`, `drawOutLight`) và các phần `outBack.ts`, `outGround.ts`, `outHouse.ts`, `outTree.ts` (`drawApples`), `outShapes.ts`, `outAnim.ts` | Code TS | 5 cảnh: city, forest, beach, glacier, hill — mỗi cảnh một nhánh nhỏ được |
 | 5.9 | Hạt (nếu muốn) | `systems/particles.ts` | Code TS | Giữ `createParticles()` tạo mảng một lần |
 
 ## 3. Prompt mẫu gửi chatbot
@@ -73,7 +73,7 @@ Lớp hoạt hoạ vẽ đè lên lớp tĩnh mỗi 100 ms; lớp ánh sáng là
 
 ## 4. Hợp đồng cần giữ
 
-### 4a. Đồ vật (kích thước ở `core/config.ts` `TYPES` và `shared/src/catalog.ts`)
+### 4a. Đồ vật (kích thước ở `shared/src/catalog.ts`)
 
 | Mã | W × H | Trạng thái (khung × ticks) | Vùng `ITEM_FX` vẽ đè |
 |---|---|---|---|
@@ -91,7 +91,7 @@ Lớp hoạt hoạ vẽ đè lên lớp tĩnh mỗi 100 ms; lớp ánh sáng là
 | `candle` | 6 × 12 | `lit` 2 × 2; `light` | |
 | `books` 14 × 10, `plant` 12 × 16, `cactus` 10 × 14, `catbed` 30 × 10, `bigplant` 24 × 50 | | `default` 1 | |
 
-Đổi kích thước một đồ vật: sửa `TYPES` (`core/config.ts`), `shared/src/catalog.ts` + seeder, kiểm tra đồ đặt trên giá / mặt bàn vẫn khớp (`placement.test.ts`).
+Đổi kích thước một đồ vật: sửa `shared/src/catalog.ts` + seeder (`TYPES` của engine lấy từ đó), kiểm tra đồ đặt trên giá / mặt bàn vẫn khớp (`placement.test.ts`).
 
 ### 4b. Phòng (toạ độ logic 320×180)
 
