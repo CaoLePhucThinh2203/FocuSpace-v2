@@ -117,6 +117,7 @@ export function createPomodoroUI(E: Engine) {
     if (pomo.remaining <= 0) {   // hết giờ: chuông, sang giai đoạn kế tiếp của vòng và dừng chờ bấm Bắt đầu (AC-05.3, AC-05.7)
       E.sounds.playBell();
       tel.pomodoroEnd("completed");   // AC-05.3
+      if (pomo.mode === "focus") void tel.flush().then(() => window.dispatchEvent(new Event("focuspace:focus-saved")));   // gửi ngay để có coin (BR-15); Room.tsx báo số coin
       const nx = nextPhase(pomo.mode, pomo.done, rhythmOf(E.pomoCfg).rounds);
       pomo.done = nx.done; pomoSetPhase(nx.phase);
       return;
