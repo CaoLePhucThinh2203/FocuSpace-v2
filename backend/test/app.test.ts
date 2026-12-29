@@ -48,5 +48,5 @@ describe("API cơ bản", () => {
     }
   });
   // Đăng ký/đăng nhập/refresh, 409 REVISION_CONFLICT, telemetry gửi trùng: integration test trên PostgreSQL thật
-  // ở bedroom.test.ts, study.test.ts, garden.test.ts (DB tạm dựng trong test/setup/globalSetup.ts).
+  // ở auth.test.ts, room-state.test.ts, telemetry.test.ts (DB tạm dựng trong test/setup/globalSetup.ts).
 });

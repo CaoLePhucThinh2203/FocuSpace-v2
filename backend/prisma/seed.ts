@@ -1,4 +1,4 @@
-/** Seeder: gọi mọi hàm seed* trong backend/src/areas/<khu-vực>/seed.ts (đồ vật — Hưng, khung cảnh — Nhiên). */
+/** Seeder: gọi mọi hàm seed* trong backend/src/areas/<module>/seed.ts. */
 import { PrismaClient } from "@prisma/client";
 import { loadAreaExports } from "../src/lib/areas";
 

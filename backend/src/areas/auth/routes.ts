@@ -6,7 +6,6 @@ import { a } from "../../lib/http";
 import { requireAuth } from "../../middleware/auth";
 import * as rl from "../../middleware/rateLimit";
 import { authService } from "./authService";
-import { statsService } from "./statsService";
 
 const RT_COOKIE = "fs_rt";
 const cookieOpts = (): CookieOptions => ({
@@ -24,11 +23,10 @@ const displayName = z
   .min(1, "Tên hiển thị không được để trống.")
   .max(40, "Tên hiển thị tối đa 40 ký tự.");
 
-/** Tuấn Lộc — auth (L7), /me (L8), /me/stats (L9). */
-export function bedroomRoutes(db: Db) {
+/** /auth/* và /me (API 4.2–4.8). */
+export function authRoutes(db: Db) {
   const r = Router();
-  const auth = authService(db),
-    stats = statsService(db);
+  const auth = authService(db);
 
   r.post(
     "/auth/register",
@@ -92,30 +90,6 @@ export function bedroomRoutes(db: Db) {
       const b = z.object({ password: z.string().min(1, "Nhập mật khẩu để xác nhận.") }).parse(req.body);
       await auth.xoaTaiKhoan(req.userId!, b.password);
       res.clearCookie(RT_COOKIE, { path: "/api/v1/auth" }).status(204).end();
-    }),
-  );
-  r.get(
-    "/me/stats",
-    requireAuth,
-    rl.userLimiter,
-    a(async (req, res) => {
-      const q = z
-        .object({
-          range: z.enum(["7d", "30d", "all"]).default("7d"),
-          tz: z
-            .string()
-            .default("Asia/Ho_Chi_Minh")
-            .refine((tz) => {
-              try {
-                new Intl.DateTimeFormat("en", { timeZone: tz });
-                return true;
-              } catch {
-                return false;
-              }
-            }, "Múi giờ không hợp lệ."),
-        })
-        .parse(req.query);
-      res.json(await stats.layThongKe(req.userId!, q.range, q.tz));
     }),
   );
   return r;

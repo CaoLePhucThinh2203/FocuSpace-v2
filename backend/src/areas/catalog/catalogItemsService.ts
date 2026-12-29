@@ -1,6 +1,6 @@
 import type { Db } from "../../lib/prisma";
 
-/** CatalogService — phần đồ vật (UC.07, API 4.12). Người phụ trách: Tuấn Hưng. */
+/** CatalogService — phần đồ vật (UC.07, API 4.12). */
 export function catalogItemsService(db: Db) {
   return {
     async layDoVat(room?: "study" | "bed", group?: "sound" | "decor" | "desk") {

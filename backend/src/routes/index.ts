@@ -24,8 +24,7 @@ export async function apiRouter(db: Db) {
     throw new Error("Kiểm tra Sentry backend FocuSpace");
   });
 
-  // study (Thịnh): /room-state · items-audio (Hưng): /catalog/items · garden (Nhiên): /catalog/scenes, /telemetry/batch
-  // bedroom (Lộc): /auth/*, /me, /me/stats — khu vực nào chưa có routes.ts thì endpoint đó trả 404.
+  // Module nào chưa có routes.ts thì endpoint của nó trả 404.
   for (const { fn } of await loadAreaExports("routes", (n) => n.endsWith("Routes"))) r.use(fn(db));
   return r;
 }

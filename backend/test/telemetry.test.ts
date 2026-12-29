@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import request from "supertest";
 import { randomUUID } from "node:crypto";
-import { seedScenes } from "../src/areas/garden/seed";
 import { app, db, makeUser, resetData } from "./setup/db";
 
 function batch(clientId = "cl-test") {
@@ -18,21 +17,8 @@ const send = (b: unknown, auth?: string) => {
   return (auth ? r.set("Authorization", auth) : r).send(b as object);
 };
 
-describe("Khung cảnh và telemetry (N8, N9) — integration", () => {
+describe("POST /telemetry/batch (N9) — integration", () => {
   beforeEach(resetData);
-
-  it("GET /catalog/scenes trả 5 khung cảnh, đúng 1 mặc định là Khu rừng, Cache-Control 1 giờ (AC-07.3)", async () => {
-    const r = await request(app).get("/api/v1/catalog/scenes");
-    expect(r.status).toBe(200);
-    expect(r.headers["cache-control"]).toBe("public, max-age=3600");
-    expect(r.body.scenes.map((s: { code: string }) => s.code)).toEqual(["city", "forest", "beach", "glacier", "hill"]);
-    expect(r.body.scenes.filter((s: { isDefault: boolean }) => s.isDefault).map((s: { code: string }) => s.code)).toEqual(["forest"]);
-  });
-
-  it("seeder khung cảnh chạy lại vẫn 5 dòng (N4)", async () => {
-    await seedScenes(db);
-    expect(await db.scene.count()).toBe(5);
-  });
 
   it("POST /telemetry/batch trả 202 và ghi phiên, Pomodoro, lỗi", async () => {
     const r = await send(batch());

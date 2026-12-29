@@ -1,6 +1,6 @@
 import type { Db } from "../../lib/prisma";
 
-/** CatalogService — phần khung cảnh (UC.07, API 4.13). Người phụ trách: Đình Nhiên. */
+/** CatalogService — phần khung cảnh (UC.07, API 4.13). */
 export function scenesService(db: Db) {
   return {
     async layKhungCanh() {

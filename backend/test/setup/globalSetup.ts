@@ -12,8 +12,7 @@ import { fileURLToPath } from "node:url";
 import EmbeddedPostgres from "embedded-postgres";
 import { PrismaClient } from "@prisma/client";
 import type { GlobalSetupContext } from "vitest/node";
-import { seedItemTypes } from "../../src/areas/items-audio/seed";
-import { seedScenes } from "../../src/areas/garden/seed";
+import { seedItemTypes, seedScenes } from "../../src/areas/catalog/seed";
 
 declare module "vitest" {
   export interface ProvidedContext { databaseUrl: string }

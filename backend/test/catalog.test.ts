@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import request from "supertest";
-import { seedItemTypes } from "../src/areas/items-audio/seed";
+import { seedItemTypes, seedScenes } from "../src/areas/catalog/seed";
 import { app, db } from "./setup/db";
 
 describe("GET /catalog/items (H6, H11) — integration", () => {
@@ -39,5 +39,20 @@ describe("GET /catalog/items (H6, H11) — integration", () => {
     const rows = await db.itemType.findMany({ orderBy: { sortOrder: "asc" }, select: { code: true, sortOrder: true } });
     expect(rows.slice(-3)).toEqual([{ code: "catsit", sortOrder: 16 }, { code: "lamp", sortOrder: 17 }, { code: "cup", sortOrder: 18 }]);
     expect(rows.map((r) => r.sortOrder)).toEqual(rows.map((_, i) => i + 1));
+  });
+});
+
+describe("GET /catalog/scenes (N4, N8) — integration", () => {
+  it("GET /catalog/scenes trả 5 khung cảnh, đúng 1 mặc định là Khu rừng, Cache-Control 1 giờ (AC-07.3)", async () => {
+    const r = await request(app).get("/api/v1/catalog/scenes");
+    expect(r.status).toBe(200);
+    expect(r.headers["cache-control"]).toBe("public, max-age=3600");
+    expect(r.body.scenes.map((s: { code: string }) => s.code)).toEqual(["city", "forest", "beach", "glacier", "hill"]);
+    expect(r.body.scenes.filter((s: { isDefault: boolean }) => s.isDefault).map((s: { code: string }) => s.code)).toEqual(["forest"]);
+  });
+
+  it("seeder khung cảnh chạy lại vẫn 5 dòng (N4)", async () => {
+    await seedScenes(db);
+    expect(await db.scene.count()).toBe(5);
   });
 });

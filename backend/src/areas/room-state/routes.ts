@@ -8,8 +8,8 @@ import { requireAuth } from "../../middleware/auth";
 import { userLimiter } from "../../middleware/rateLimit";
 import { roomStateService } from "./roomStateService";
 
-/** Phúc Thịnh — GET/PUT /room-state (T12). */
-export function studyRoutes(db: Db) {
+/** GET/PUT /room-state (T12). */
+export function roomStateRoutes(db: Db) {
   const r = Router();
   const rooms = roomStateService(db);
   r.get("/room-state", requireAuth, userLimiter, a(async (req, res) => res.json(await rooms.layTrangThai(req.userId!))));
