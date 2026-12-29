@@ -88,6 +88,7 @@ erDiagram
         boolean in_bed
         real default_vol
         boolean removable
+        int price
         smallint sort_order
     }
     scenes {
@@ -97,9 +98,26 @@ erDiagram
         boolean is_default
         smallint sort_order
     }
+    users ||--o{ coin_entries : "có"
+    users ||--o{ user_items : "sở hữu"
+    item_types ||--o{ user_items : "được mua"
+    coin_entries {
+        uuid id PK
+        uuid user_id FK
+        int amount
+        varchar reason
+        varchar ref_id
+        timestamptz occurred_at
+        timestamptz created_at
+    }
+    user_items {
+        uuid user_id PK, FK
+        varchar item_code PK, FK
+        timestamptz acquired_at
+    }
 ```
 
-`item_types` và `scenes` là bảng danh mục, không có khóa ngoại: `Item.type` trong `room_states.data` (JSONB) và `out.scene` tham chiếu tới `code` về mặt logic, được kiểm tra bằng schema Zod dùng chung.
+`item_types` và `scenes` là bảng danh mục (`user_items` có khóa ngoại tới `item_types`); căn phòng thì không có khóa ngoại: `Item.type` trong `room_states.data` (JSONB) và `out.scene` tham chiếu tới `code` về mặt logic, được kiểm tra bằng schema Zod dùng chung.
 
 ### Ánh xạ với biểu đồ lớp (Chương 1, Hình 1.28)
 
@@ -229,6 +247,7 @@ Index: `(usage_session_id)`, `(occurred_at)`.
 | in_bed | boolean | Không | false | Dùng được ở Phòng ngủ |
 | default_vol | real | Có | | 0–1; chỉ đồ phát âm thanh |
 | removable | boolean | Không | true | false với đèn bàn, ly cà phê (BR-03) |
+| price | integer | Không | 0 | ≥ 0; giá bằng coin, 0 = miễn phí (PRD BR-14) |
 | sort_order | smallint | Không | | UNIQUE; thứ tự hiển thị |
 
 Dữ liệu seeder (lấy nguyên từ hằng số `TYPES`, `STUDY_TYPES`, `BED_ITEM_TYPES` của prototype):
@@ -254,7 +273,7 @@ Dữ liệu seeder (lấy nguyên từ hằng số `TYPES`, `STUDY_TYPES`, `BED_
 | 17 | lamp | Đèn bàn | desk | 20×24 | ✓ | | | Chiếu sáng bàn học |
 | 18 | cup | Ly cà phê | desk | 12×14 | ✓ | | | Đồ trang trí trên bàn |
 
-`removable = false` cho `lamp`, `cup`; còn lại `true`.
+`removable = false` cho `lamp`, `cup`; còn lại `true`. `price`: `cactus`, `frame`, `catbed` 50; `fan`, `tv`, `catsit` 150; `vinyl`, `musicbox` 300; còn lại 0.
 
 ### 3.8 `scenes` (khung cảnh Sân vườn — có seeder)
 
@@ -276,6 +295,30 @@ Dữ liệu seeder (hằng số `SCENES` của prototype; mặc định theo `DE
 | 4 | glacier | Núi băng | | Tiếng suối chảy |
 | 5 | hill | Đồi ven biển | | Tiếng gió và sóng xa |
 
+### 3.9 `coin_entries` (sổ coin, PRD v6.24)
+
+| Cột | Kiểu | Null | Mặc định | Ràng buộc / ghi chú |
+|---|---|---|---|---|
+| id | uuid | Không | gen_random_uuid() | PK |
+| user_id | uuid | Không | | FK users, ON DELETE CASCADE |
+| amount | integer | Không | | Dương khi cộng, âm khi mua |
+| reason | varchar(8) | Không | | `focus` (amount > 0) hoặc `purchase` (amount < 0), có CHECK |
+| ref_id | varchar(36) | Không | | id phiên Pomodoro hoặc mã đồ vật |
+| occurred_at | timestamptz | Không | | Lúc phiên Focus kết thúc / lúc mua |
+| created_at | timestamptz | Không | now() | |
+
+UNIQUE (user_id, reason, ref_id): mỗi phiên cộng một lần, mỗi món mua một lần. Index (user_id, occurred_at). Số dư = tổng `amount`, không lưu riêng.
+
+### 3.10 `user_items` (đồ vật đã mua, PRD v6.24)
+
+| Cột | Kiểu | Null | Mặc định | Ràng buộc / ghi chú |
+|---|---|---|---|---|
+| user_id | uuid | Không | | PK cùng item_code; FK users, ON DELETE CASCADE |
+| item_code | varchar(16) | Không | | FK item_types(code), ON DELETE RESTRICT |
+| acquired_at | timestamptz | Không | now() | |
+
+Migration `20261229090000_shop` điền giá cho các đồ vật đã có trong bảng (bản triển khai không chạy lại seeder) và tặng sẵn 8 món có giá cho mọi tài khoản đang có (BR-16).
+
 ## 4. Ánh xạ API ↔ bảng
 
 | Endpoint | Bảng | Use case |
@@ -287,10 +330,12 @@ Dữ liệu seeder (hằng số `SCENES` của prototype; mặc định theo `DE
 | GET / PATCH /me | users | UC.11 |
 | DELETE /me | users (DELETE → cascade refresh_tokens, room_states; usage_sessions.user_id = NULL) | UC.11 |
 | GET / PUT /room-state | room_states | UC.09 (PUT kích hoạt bởi UC.02–UC.04) |
-| POST /telemetry/batch | usage_sessions, pomodoro_sessions, client_errors (upsert) | UC.05, UC.06 (include Ghi nhận số liệu sử dụng), UC.03, UC.10 |
+| POST /telemetry/batch | usage_sessions, pomodoro_sessions, client_errors (upsert); coin_entries (INSERT khi xong Focus) | UC.05, UC.06 (include Ghi nhận số liệu sử dụng), UC.03, UC.10 |
 | GET /catalog/items | item_types (lọc `in_study`/`in_bed`, `item_group`) | UC.07 |
 | GET /catalog/scenes | scenes | UC.07 |
 | GET /me/stats | pomodoro_sessions ⨝ usage_sessions (lọc `user_id`) | UC.10 |
+| GET /me/wallet | coin_entries (tổng amount), user_items | UC.13 |
+| POST /me/items | users (khóa dòng), item_types, coin_entries, user_items (INSERT) | UC.13 |
 | GET /health | `SELECT 1` | — (vận hành) |
 
 Use case không đọc/ghi bảng trực tiếp: UC.01, UC.12 (chỉ phía trình duyệt); UC.02 – UC.04 ghi LocalStorage, lên `room_states.data` gián tiếp qua UC.09.
@@ -349,3 +394,4 @@ WHERE u.user_id = $uid
 | 10–13/11/2026 | Thêm bảng danh mục, seeder, truy vấn trang Thống kê; ánh xạ lớp thực thể ↔ bảng; ERD vẽ lại trong drawio. Duyệt ở buổi họp 13/11. |
 | 14/11/2026 | Rút gọn: bỏ mục "Câu hỏi cần duyệt" (đã duyệt 13/11) và việc dọn dữ liệu hằng đêm (không làm trong đồ án). |
 | 15/11/2026 | Thống nhất với PRD v5.7–v5.8: `pomodoro_sessions.mode` ghi `break` cho cả nghỉ ngắn và nghỉ dài, `planned_sec` theo nhịp học; không đổi bảng, cột. |
+| 29/12/2026 | Thêm `coin_entries`, `user_items`, cột `item_types.price` cho cửa hàng coin (PRD v6.24). |

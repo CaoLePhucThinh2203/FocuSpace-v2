@@ -6,7 +6,7 @@ Tài liệu API REST — FocuSpace bản chính thức
 |------------------------|-------------------------------------------------------------------------|
 | **Sản phẩm**           | FocuSpace — web app pixel art Lo-fi Semi-Sandbox                        |
 | **Phiên bản API**      | v1                                                                      |
-| **Phiên bản tài liệu** | v1.6 (thêm loại đồ vật `catsit` Mèo ngồi, 07/12/2026) · v1.5 (thêm 4.1b thử Sentry 28/11/2026) · v1.4 (thống nhất với code 15/11/2026) · v1.3 (rút gọn 14/11/2026) · v1.0 phê duyệt 07/11/2026; v1.1 – v1.2 duyệt ở buổi họp kế hoạch 13/11/2026 |
+| **Phiên bản tài liệu** | v1.7 (thêm ví coin, mua đồ vật 4.15–4.16, 29/12/2026) · v1.6 (thêm loại đồ vật `catsit` Mèo ngồi, 07/12/2026) · v1.5 (thêm 4.1b thử Sentry 28/11/2026) · v1.4 (thống nhất với code 15/11/2026) · v1.3 (rút gọn 14/11/2026) · v1.0 phê duyệt 07/11/2026; v1.1 – v1.2 duyệt ở buổi họp kế hoạch 13/11/2026 |
 | **Nguồn**              | docs/API.md · docs/DATABASE.md · docs/PRD.md · prototype/FocuSpace-Semi-Sandbox.html · docs/analysis/FocuSpace_Diagrams.drawio, Chương 1 Phân tích hệ thống |
 
 # 1. Tổng quan & Giới thiệu
@@ -28,7 +28,7 @@ API phục vụ frontend FocuSpace (ứng dụng web chạy trong trình duyệt
 
 - **Nội dung trang động:** danh mục đồ vật, khung cảnh cho trang Thư viện và thống kê học tập của người dùng cho phần Thống kê trong trang Tài khoản.
 
-14 endpoint (và 1 endpoint vận hành 4.1b chỉ bật tạm khi thử Sentry), kèm use case và phương thức service (theo Chương 1 Phân tích hệ thống, biểu đồ lớp Hình 1.27):
+16 endpoint (và 1 endpoint vận hành 4.1b chỉ bật tạm khi thử Sentry), kèm use case và phương thức service (theo Chương 1 Phân tích hệ thống, biểu đồ lớp Hình 1.27):
 
 | **Mục** | **Endpoint** | **Use case** | **Phương thức service** |
 |---|---|---|---|
@@ -47,6 +47,8 @@ API phục vụ frontend FocuSpace (ứng dụng web chạy trong trình duyệt
 | 4.12 | GET /catalog/items | UC.07 Xem Thư viện đồ vật & khung cảnh | CatalogService.layDoVat |
 | 4.13 | GET /catalog/scenes | UC.07 Xem Thư viện đồ vật & khung cảnh | CatalogService.layKhungCanh |
 | 4.14 | GET /me/stats | UC.10 Xem Thống kê học tập | StatsService.layThongKe |
+| 4.15 | GET /me/wallet | UC.13 Tích coin và mua đồ vật | ShopService.layVi |
+| 4.16 | POST /me/items | UC.13 Tích coin và mua đồ vật | ShopService.muaDoVat |
 
 Use case không gọi API trực tiếp: UC.01 Chuyển không gian, UC.04 Sắp xếp đồ vật (thay đổi phòng được đẩy lên gián tiếp qua `PUT /room-state` ở UC.09) và UC.12 Xem Trang chủ và Giới thiệu & Liên hệ (trang tĩnh; chỉ ghi page_view lên Google Analytics).
 
@@ -1037,7 +1039,8 @@ Ví dụ rút gọn cho GET /catalog/items?room=bed&group=sound (đủ 7 mục, 
         "bed"
       ],
       "defaultVol": 0.5,
-      "removable": true
+      "removable": true,
+      "price": 150
     }
   ],
   "total": 7
@@ -1205,6 +1208,50 @@ Không có body.
 
 range hoặc tz không hợp lệ; cấu trúc lỗi như mục 4.12.
 
+## 4.15 Lấy ví coin
+
+| **Method & URL** | **GET /me/wallet 🔒** |
+|---|---|
+| Mô tả | Số dư coin và mã các đồ vật đã mua của người dùng đang đăng nhập. |
+| Use case | UC.13 Tích coin và mua đồ vật |
+| Phương thức service | ShopService.layVi |
+
+**Response thành công (200 OK)**
+
+```json
+{ "balance": 50, "owned": ["tv"] }
+```
+
+- Không có endpoint cộng coin: máy chủ tự cộng khi `POST /telemetry/batch` (4.11) có phiên Focus hoàn thành hợp lệ (PRD BR-15), cho chủ của phiên sử dụng, kể cả khi access token đã hết hạn giữa phiên.
+
+**Response lỗi:** 401 UNAUTHENTICATED.
+
+## 4.16 Mua đồ vật
+
+| **Method & URL** | **POST /me/items 🔒** |
+|---|---|
+| Mô tả | Trừ coin và giao đồ vật trong một transaction. |
+| Use case | UC.13 Tích coin và mua đồ vật |
+| Phương thức service | ShopService.muaDoVat |
+
+**Request Body**
+
+```json
+{ "code": "tv" }
+```
+
+**Response thành công (201 Created):** ví sau khi mua, cấu trúc như 4.15.
+
+**Response lỗi**
+
+| **HTTP** | **code** | **Khi nào** |
+|---|---|---|
+| 400 | VALIDATION_ERROR | Thiếu hoặc sai `code` |
+| 401 | UNAUTHENTICATED | Chưa đăng nhập |
+| 404 | ITEM_NOT_FOUND | Không có đồ vật này |
+| 409 | ALREADY_OWNED | Đã mua, hoặc đồ miễn phí |
+| 409 | NOT_ENOUGH_COINS | Không đủ coin; không trừ gì |
+
 # 5. Rate Limiting & Versioning
 
 ## 5.1 Rate Limit
@@ -1286,3 +1333,4 @@ Dùng trong GET /room-state (trường data) và PUT /room-state (trường data
 | v1.4 | 15/11/2026 | Thống nhất với code: cookie `fs_rt` SameSite=None ở production, Lax ở máy dev (§2, 4.2); Phụ lục A `study.items`, `bed.items` ≤ 25 (BR-06, G12). Không đổi endpoint. |
 | v1.5 | 28/11/2026 | Thêm 4.1b `GET /debug/sentry` (vận hành, chỉ bật khi `SENTRY_TEST_ROUTE=1`) để thử Sentry backend trên Render theo bản chấm thử lần 2 (#182). Không đổi các endpoint khác. |
 | v1.6 | 07/12/2026 | Phụ lục A: thêm loại đồ vật `catsit` (Mèo ngồi) vào loại hợp lệ của `study.items`, `bed.items`; danh mục 18 loại (PRD v6.6). Không đổi endpoint. |
+| v1.7 | 29/12/2026 | Thêm 4.15 `GET /me/wallet`, 4.16 `POST /me/items`; 4.12 trả thêm `price`; 4.11 cộng coin cho phiên Focus hợp lệ, request và response không đổi (PRD v6.24). |
