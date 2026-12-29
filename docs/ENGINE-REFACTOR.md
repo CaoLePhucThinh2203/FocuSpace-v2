@@ -23,7 +23,7 @@ Kế hoạch tách `frontend/src/engine/legacy/roomEngine.js` (≈ 3.460 dòng) 
 - Một file `roomEngine.js`: hằng số, state, âm thanh tổng hợp, vẽ 3 phòng, đồ vật, ánh sáng, tương tác, khay, popover, vòng lặp.
 - Vòng lặp `requestAnimationFrame` gọi `tick()` mỗi 100 ms; `tick()` tăng `frame`, vẽ lớp hoạt hoạ (`animCv`), ánh sáng (`lightCv`, 160×90), rồi vẽ đồ vật.
 - Đã có cache: `deskCache` (bàn học), `fgCache` (nhà + cây Sân vườn), canvas riêng cho cây lớn, đầu nhân vật Phòng ngủ, đồng hồ treo tường; ánh sáng Phòng ngủ dùng `destination-out` ở 160×90 rồi phóng lên.
-- Quy tắc nghiệp vụ đã tách, có test: `shared/src/spatial.ts` (gain/pan), `areas/items-audio/engine/placement.ts`, `catPurr.ts`, `areas/bedroom/engine/sleepTimer.ts`, `areas/study/engine/pomodoro.ts`, `rooms.ts`. Danh mục đồ vật (tên, kích thước, phòng, nhóm) ở `shared/src/catalog.ts`, server dùng để seed.
+- Quy tắc nghiệp vụ đã tách, có test: `shared/src/spatial.ts` (gain/pan), `areas/room/engine/placement.ts`, `catPurr.ts`, `areas/room/engine/sleepTimer.ts`, `areas/room/engine/pomodoro.ts`, `rooms.ts`. Danh mục đồ vật (tên, kích thước, phòng, nhóm) ở `shared/src/catalog.ts`, server dùng để seed.
 - E2E dựa vào hook `window.__focuspace` (`state`, `ROOM`, `switchRoom`, `pomo`, `itemsById`…). **Giữ nguyên tên và hành vi các hook này.**
 
 ## 3. Cấu trúc (sau Bước 4)
@@ -81,7 +81,7 @@ export const candle: ItemArt = {
 ```
 
 - `variants`: bảng màu thay thế, chỉ ghi ký tự đổi màu. Mèo dùng `"1"`, `"2"` cho màu lông Xám tro, Kem (`cat.ts`).
-- Chọn trạng thái là việc của engine: nến, sách chỉ có trạng thái mặc định; mèo chọn bằng hàm thuần `areas/items-audio/engine/catPose.ts` (`sleep`, `sleepZzz`, `wakeHalf`, `wakeOpen`, `wakeMeow`).
+- Chọn trạng thái là việc của engine: nến, sách chỉ có trạng thái mặc định; mèo chọn bằng hàm thuần `areas/room/engine/catPose.ts` (`sleep`, `sleepZzz`, `wakeHalf`, `wakeOpen`, `wakeMeow`).
 - `core/pixelRenderer.ts` giải mã mỗi khung một lần thành canvas phụ (cache `type:biến thể:trạng thái:khung`), mỗi nhịp chỉ `drawImage`; `validateArt` kiểm tra kích thước, ký tự, màu.
 - `light` (Bước 3): nguồn sáng của đồ vật trên lớp sáng 160×90 — tâm `x`, `y` (pixel logic tính từ góc trên trái đồ vật), lỗ trong bóng tối `hole: { r, a }`, quầng màu `glow: { r, rgb, a }`, `flicker` (nhân bán kính và độ đậm quầng với hệ số 0,9–1 mỗi nhịp). Nến: `{ x: 3, y: 1, hole: { r: 14, a: 0.85 }, glow: { r: 11, rgb: "255,170,80", a: 0.24 }, flicker: true }`. Đồ có ánh sáng khai báo ở đây, không vẽ quầng vào khung hình.
 - Phần hình đổi theo giờ, ngẫu nhiên hoặc góc quay liên tục không ghi được thành khung cố định, nên vẫn vẽ bằng code ở `ITEM_FX` (`systems/sprites.ts`), đè lên khung hình mỗi nhịp: nhiễu sóng + vạch quét Tivi, cánh quạt quay, chấm sáng đĩa than (vẽ lại cần đĩa đè lên), chữ số đồng hồ Pomodoro. Hook `paintItem(cv, type, { fx: false })` bỏ qua phần này (công cụ chụp dùng).

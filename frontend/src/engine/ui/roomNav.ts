@@ -1,8 +1,8 @@
 /**
  * Chuyển phòng (UC.01): nút phòng trên thanh công cụ, mũi tên đi giữa các phòng (Phòng ngủ ← Phòng học → Sân vườn; bấm cửa nhà để vào),
- * đổi khung cảnh Sân vườn. Quy tắc ở areas/study/engine/rooms.ts. Chép từ engine cũ, khối "CHUYỂN PHÒNG" (Bước 4d).
+ * đổi khung cảnh Sân vườn. Quy tắc ở areas/room/engine/rooms.ts. Chép từ engine cũ, khối "CHUYỂN PHÒNG" (Bước 4d).
  */
-import { NAVS, canSwitch, lastIndoorAfter, pausesPomodoro } from "../../areas/study/engine/rooms";
+import { NAVS, canSwitch, lastIndoorAfter, pausesPomodoro } from "../../areas/room/engine/rooms";
 import { SCENES, SCENE_IDS, type RoomId } from "../core/config";
 import type { Engine } from "../core/engine";
 import { $ } from "../core/viewport";
@@ -39,7 +39,7 @@ export function createRoomNav(E: Engine, room: { setupRoom(): void; teardownRoom
     E.save();
   }
 
-  /* ---------- Mũi tên đi giữa các phòng — bảng NAVS ở areas/study/engine/rooms.ts ---------- */
+  /* ---------- Mũi tên đi giữa các phòng — bảng NAVS ở areas/room/engine/rooms.ts ---------- */
   function buildNav(): void {
     document.querySelectorAll(".nav-arrow,.nav-door").forEach(n => n.remove());
     (NAVS[ROOM.cur] || []).forEach(n => {

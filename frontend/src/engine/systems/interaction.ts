@@ -1,12 +1,12 @@
 /**
  * Đồ vật trong phòng và tương tác trên khung phòng (UC.02, UC.04): tỷ lệ hiển thị, vùng bấm cố định, thêm / đặt / xoá đồ,
  * bấm mèo; kéo thả ở drag.ts. Quy tắc đặt đồ BR-03→06 là hàm thuần ở
- * areas/items-audio/engine/placement.ts. Chép từ engine cũ, khối "KHUNG PHÒNG + TỶ LỆ HIỂN THỊ" (Bước 4d).
+ * areas/room/engine/placement.ts. Chép từ engine cũ, khối "KHUNG PHÒNG + TỶ LỆ HIỂN THỊ" (Bước 4d).
  */
 import { isLocked } from "@focuspace/shared";
 import { readOwned } from "../../areas/shop/wallet";
-import * as Placement from "../../areas/items-audio/engine/placement";
-import { CAT_MEOW_AT, CAT_WAKE_END } from "../../areas/items-audio/engine/catPose";
+import * as Placement from "../../areas/room/engine/placement";
+import { CAT_MEOW_AT, CAT_WAKE_END } from "../../areas/room/engine/catPose";
 import { ART_N, H, TYPES, W } from "../core/config";
 import type { Engine, FixedSpot, ItemObj } from "../core/engine";
 import { uid, type ItemData } from "../core/state";
@@ -53,7 +53,7 @@ export function createItems(E: Engine) {
      - Đèn, ly cà phê (phòng học): chỉ trượt dọc mặt bàn.
      - Đồ khác: thả lên một mặt phẳng (mặt bàn, mặt tủ đầu giường, mặt chăn) thì tự đặt sát mặt đó;
        thả phía trước thì đứng trên sàn; chỗ khác đứng trên sàn. */
-  function clampPos(d: ItemData): void {   // quy tắc đặt đồ BR-03→06: areas/items-audio/engine/placement.ts
+  function clampPos(d: ItemData): void {   // quy tắc đặt đồ BR-03→06: areas/room/engine/placement.ts
     const cfg = E.ROOMCFG[E.ROOM.cur];
     Object.assign(d, Placement.clampPos(d, TYPES[d.type], E.ROOM.cur, cfg, cfg.list(), TYPES.catbed));
   }

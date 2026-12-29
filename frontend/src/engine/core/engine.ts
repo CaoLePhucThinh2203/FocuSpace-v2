@@ -3,10 +3,10 @@
  * core/roomEngine.ts tạo một đối tượng Engine rồi gắn từng hệ thống (âm thanh, đồ vật, khay, popover, Pomodoro, hẹn giờ ngủ, chuyển phòng);
  * các hệ thống gọi nhau qua đối tượng này lúc chạy (không import vòng).
  */
-import type { Telemetry } from "../../areas/garden/telemetry";
-import type { PomoConfig, Phase } from "../../areas/study/engine/pomodoro";
-import type { Sleep } from "../../areas/bedroom/engine/sleepTimer";
-import type { Shelf, Surface } from "../../areas/items-audio/engine/placement";
+import type { Telemetry } from "../../areas/telemetry/telemetry";
+import type { PomoConfig, Phase } from "../../areas/room/engine/pomodoro";
+import type { Sleep } from "../../areas/room/engine/sleepTimer";
+import type { Shelf, Surface } from "../../areas/room/engine/placement";
 import type { Emitter } from "../systems/audio/graph";
 import type { Sounds } from "../systems/audio/sounds";
 import type { SpriteEnv } from "../systems/sprites";

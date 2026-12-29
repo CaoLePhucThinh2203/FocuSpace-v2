@@ -1,6 +1,6 @@
 # Engine Căn phòng
 
-Engine vẽ canvas, âm thanh Web Audio, đồ vật, khay, popover, Pomodoro, hẹn giờ ngủ của trang `/room` (`frontend/src/areas/study/pages/Room.tsx` gọi `startRoomEngine()` trong `core/roomEngine.ts`). Bản đầu là phần `<script>` của `prototype/web/room.html`; Bước 0–4 của `docs/ENGINE-REFACTOR.md` tách thành các module TypeScript dưới đây mà **không đổi hình, âm thanh, hành vi** (ảnh mẫu khớp từng pixel). `prototype/FocuSpace-Semi-Sandbox.html` chỉ dùng để đối chiếu hình, màu.
+Engine vẽ canvas, âm thanh Web Audio, đồ vật, khay, popover, Pomodoro, hẹn giờ ngủ của trang `/room` (`frontend/src/areas/room/pages/Room.tsx` gọi `startRoomEngine()` trong `core/roomEngine.ts`). Bản đầu là phần `<script>` của `prototype/web/room.html`; Bước 0–4 của `docs/ENGINE-REFACTOR.md` tách thành các module TypeScript dưới đây mà **không đổi hình, âm thanh, hành vi** (ảnh mẫu khớp từng pixel). `prototype/FocuSpace-Semi-Sandbox.html` chỉ dùng để đối chiếu hình, màu.
 
 Engine không import React. Quy tắc nghiệp vụ (BR/AC) là **hàm thuần** có unit test ở `shared/` và `frontend/src/areas/<khu-vực>/engine/`; engine import và gọi lại.
 
@@ -14,7 +14,7 @@ Engine không import React. Quy tắc nghiệp vụ (BR/AC) là **hàm thuần**
 | `core/viewport.ts` | Xoay trang trên điện thoại dựng dọc, toạ độ con trỏ, `$`, `fmt` | Thịnh |
 | `core/pixel.ts`, `core/pixelRenderer.ts`, `core/layerCache.ts` | Hàm vẽ pixel; vẽ dữ liệu hình đồ vật; canvas phụ cho lớp tĩnh | Thịnh |
 | `data/items/*.ts` | Hình 18 đồ vật (dữ liệu pixel, mục 4 của ENGINE-REFACTOR) | Hưng |
-| `data/characters/defaultCharacter.ts`, `layout.ts` | Nhân vật mặc định: 3 hình pixel Phòng học 38×44, Sân vườn 38×68, Phòng ngủ 26×24; `layout.ts`: vị trí trong phòng, mốc phòng cho Xưởng vẽ, đổi toạ độ phòng ↔ lưới (Phòng ngủ xoay 90°). Nhân vật người dùng tự vẽ ở Xưởng vẽ `/studio` lưu ở LocalStorage `focuspace.character.v2`, engine nạp lúc khởi động (`areas/study/engine/character.ts` `loadCharacter`, PRD FR-PAGE-09 v6.5) | Thịnh |
+| `data/characters/defaultCharacter.ts`, `layout.ts` | Nhân vật mặc định: 3 hình pixel Phòng học 38×44, Sân vườn 38×68, Phòng ngủ 26×24; `layout.ts`: vị trí trong phòng, mốc phòng cho Xưởng vẽ, đổi toạ độ phòng ↔ lưới (Phòng ngủ xoay 90°). Nhân vật người dùng tự vẽ ở Xưởng vẽ `/studio` lưu ở LocalStorage `focuspace.character.v2`, engine nạp lúc khởi động (`areas/studio/engine/character.ts` `loadCharacter`, PRD FR-PAGE-09 v6.5) | Thịnh |
 | `data/rooms/study.ts`, `studyAnim.ts`, `character.ts` | Phòng học: lớp tĩnh, bàn, ánh sáng; cửa sổ theo thời tiết, lửa lò sưởi; nhân vật vẽ từ hình pixel theo phòng (`drawStudyCharacter`, `drawGardenCharacter`, `drawSleepHead`, `setCharacter`), code chỉ vẽ trang sách lật, nốt nhạc | Thịnh |
 | `data/rooms/bed.ts`, `bedAnim.ts` | Phòng ngủ: lớp tĩnh, ánh sáng; bầu trời đêm, dây đèn, người ngủ, đèn ngủ, đồng hồ treo tường | Lộc |
 | `data/rooms/out.ts`, `outBack.ts`, `outGround.ts`, `outHouse.ts`, `outTree.ts`, `outShapes.ts`, `outAnim.ts`, `treeShadow.ts`, `canopyShade.ts` | Sân vườn: `out.ts` ghép các lớp và ánh sáng, từng phần ở `outBack` (phông sau), `outGround` (mặt đất), `outHouse` (nhà gỗ), `outTree` (cây lớn), `outShapes` (khối dùng lại). Trời, khung cảnh, nhà, cây, ánh sáng; mây, xe, sóng, chim, xích đu; bóng cây lớn chiếu theo hình tán; tô tán cây lớn một khối, màu theo cảnh | Nhiên |
@@ -36,11 +36,11 @@ Engine không import React. Quy tắc nghiệp vụ (BR/AC) là **hàm thuần**
 | Module | Engine gọi ở | Quy tắc | Người |
 |---|---|---|---|
 | `shared/src/spatial.ts`, `catalog.ts`, `scenes.ts`, `roomState.ts`, `migrate.ts` | `core/config.ts` lấy hằng số, danh mục, công thức từ đây; `core/state.ts` cùng định dạng bản lưu (server, đồng bộ `/room-state`) | BR-06, BR-07, BR-12 | Hưng, Nhiên, Thịnh, Lộc |
-| `areas/study/engine/pomodoro.ts` | `ui/pomodoro.ts` | BR-01, AC-05.3–05.7 | Thịnh |
-| `areas/study/engine/rooms.ts` | `ui/roomNav.ts` (`NAVS`, `switchRoom`) | FR-NAV-01→03, AC-01.2, AC-05.8 | Thịnh |
-| `areas/bedroom/engine/sleepTimer.ts` | `ui/sleep.ts` | BR-02, FR-TIME-03 | Lộc |
-| `areas/items-audio/engine/placement.ts` | `systems/interaction.ts` (`clampPos`, `addItem`), `ROOMCFG.surfaces/shelves` | BR-03→06, AC-04.2, AC-04.4 | Hưng |
-| `areas/items-audio/engine/catPurr.ts`, `catPose.ts` | `systems/audio/sounds.ts`, `systems/sprites.ts` | PRD v5.18 | Hưng |
+| `areas/room/engine/pomodoro.ts` | `ui/pomodoro.ts` | BR-01, AC-05.3–05.7 | Thịnh |
+| `areas/room/engine/rooms.ts` | `ui/roomNav.ts` (`NAVS`, `switchRoom`) | FR-NAV-01→03, AC-01.2, AC-05.8 | Thịnh |
+| `areas/room/engine/sleepTimer.ts` | `ui/sleep.ts` | BR-02, FR-TIME-03 | Lộc |
+| `areas/room/engine/placement.ts` | `systems/interaction.ts` (`clampPos`, `addItem`), `ROOMCFG.surfaces/shelves` | BR-03→06, AC-04.2, AC-04.4 | Hưng |
+| `areas/room/engine/catPurr.ts`, `catPose.ts` | `systems/audio/sounds.ts`, `systems/sprites.ts` | PRD v5.18 | Hưng |
 | `lib/time.ts` | `ui/pomodoro.ts` (tiếng tích tắc) | AC-05.6 | Thịnh |
 
 Thêm quy tắc mới: viết hàm thuần trong thư mục khu vực, test trước, rồi gọi từ engine. File chung (`core/`, `systems/`, `ui/`) sửa qua PR gán Thịnh duyệt.

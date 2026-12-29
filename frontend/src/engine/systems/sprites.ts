@@ -7,8 +7,8 @@ import { drawArt } from "../core/pixelRenderer";
 import { ART_N, TYPES } from "../core/config";
 import { fmt } from "../core/viewport";
 import { ITEM_ART } from "../data/items";
-import { CAT_WAKE_END, catPose } from "../../areas/items-audio/engine/catPose";
-import type { Phase } from "../../areas/study/engine/pomodoro";
+import { CAT_WAKE_END, catPose } from "../../areas/room/engine/catPose";
+import type { Phase } from "../../areas/room/engine/pomodoro";
 
 /** Phần dữ liệu đồ vật mà hình cần (ItemData hoặc dữ liệu thử của /dev/sprites) */
 export interface SpriteData { id?: string; on?: boolean; art?: number; coat?: number; fx?: boolean }

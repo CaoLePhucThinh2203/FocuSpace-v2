@@ -3,7 +3,7 @@
  * âm thanh đồ vật, mèo rù rù theo lượt, tiếng còi xe ở khung cảnh Thành phố, tích tắc đồng hồ treo tường.
  * Chép từ engine cũ, khối "AUDIO ENGINE" và "Nguồn âm cố định của từng phòng" (Bước 4c).
  */
-import * as CatPurr from "../../../areas/items-audio/engine/catPurr";
+import * as CatPurr from "../../../areas/room/engine/catPurr";
 import { LISTENERS, TYPES, clamp, type RoomId } from "../../core/config";
 import type { Engine, ItemObj } from "../../core/engine";
 import type { ItemData } from "../../core/state";
@@ -163,7 +163,7 @@ export function createSounds(E: Engine) {
   const playClick = () => playMaster(SHOT.click);
   const playBell = () => playMaster(SHOT.bell);
 
-  /* ---------- Mèo rù rù theo lượt (PRD v5.18; thời lượng ở areas/items-audio/engine/catPurr.ts) ----------
+  /* ---------- Mèo rù rù theo lượt (PRD v5.18; thời lượng ở areas/room/engine/catPurr.ts) ----------
      Bật mèo hoặc vào phòng thì rù rù ngay một lượt 10–15 giây, rồi im 3–5 phút, lặp lại; mỗi con một lịch riêng.
      Hệ số to/nhỏ của lượt đặt ở em.input.gain, tách khỏi em.cur.g mà wakeCat dùng để tắt tiếng lúc mèo kêu "meo". */
   const catPurrSpeed = { on: 1, off: 1 };   // chỉ test E2E đổi để tua nhanh thời gian

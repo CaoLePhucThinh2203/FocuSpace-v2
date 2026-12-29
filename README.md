@@ -62,7 +62,7 @@ Trang dành cho phát triển (chỉ có ở `npm run dev`): `/dev/audio` nghe A
 |---|---|
 | `shared/` | Schema trạng thái phòng (Zod), chuyển đổi bản lưu cũ, danh mục đồ vật và khung cảnh — dùng chung cho frontend và backend |
 | `frontend/src/engine/` | Engine Căn phòng (TypeScript, không dùng React): vẽ, đồ vật, phòng, âm thanh, giao diện trong phòng — bảng module ở [`frontend/src/engine/README.md`](frontend/src/engine/README.md) |
-| `frontend/src/areas/` | Các trang React và quy tắc nghiệp vụ viết thành hàm thuần theo khu vực |
+| `frontend/src/areas/` | Các trang React và quy tắc nghiệp vụ viết thành hàm thuần, chia module theo nghiệp vụ (`auth`, `catalog`, `room`, `shop`, `site`, `stats`, `studio`, `telemetry`) |
 | `backend/` | API Express phân lớp routes → services → Prisma |
 | `prototype/` | Bản thiết kế gốc của đồ án (chỉ để tham khảo) |
 

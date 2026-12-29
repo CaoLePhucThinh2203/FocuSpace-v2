@@ -1,10 +1,10 @@
 /**
  * Pomodoro theo vòng (UC.05, Phòng học + Sân vườn): Focus → nghỉ ngắn, lặp lại; đủ số phiên của nhịp thì nghỉ dài.
- * Quy tắc ở areas/study/engine/pomodoro.ts; nhịp đã chọn lưu riêng ở POMO_KEY. Header có số giờ + nút, bảng Nhịp học mở từ số giờ.
+ * Quy tắc ở areas/room/engine/pomodoro.ts; nhịp đã chọn lưu riêng ở POMO_KEY. Header có số giờ + nút, bảng Nhịp học mở từ số giờ.
  * Chép từ engine cũ, khối "POMODORO" (Bước 4d).
  */
 import { shouldTick } from "../../lib/time";
-import { RHYTHMS, RHYTHM_IDS, nextPhase, parseConfig, phaseSeconds, rhythmOf, setCustom, type Phase, type PomoConfig, type RhythmId } from "../../areas/study/engine/pomodoro";
+import { RHYTHMS, RHYTHM_IDS, nextPhase, parseConfig, phaseSeconds, rhythmOf, setCustom, type Phase, type PomoConfig, type RhythmId } from "../../areas/room/engine/pomodoro";
 import { POMO_KEY } from "../core/config";
 import type { Engine, Pomo } from "../core/engine";
 import { $, fmt } from "../core/viewport";

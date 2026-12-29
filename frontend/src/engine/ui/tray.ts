@@ -6,7 +6,7 @@ import { isLocked, priceOf } from "@focuspace/shared";
 import { coinSvg } from "../../areas/shop/coinIcon";
 import { buyItem, fetchWallet, readOwned } from "../../areas/shop/wallet";
 import { ApiError, errorMessage } from "../../lib/api";
-import { canPlaceIn } from "../../areas/items-audio/engine/placement";
+import { canPlaceIn } from "../../areas/room/engine/placement";
 import { H, LISTENERS, SCENES, TRAYS, TYPES, W, spatial, type TrayKind } from "../core/config";
 import type { Engine, MixRow } from "../core/engine";
 import { $, pt } from "../core/viewport";

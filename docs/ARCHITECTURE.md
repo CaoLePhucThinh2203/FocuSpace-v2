@@ -121,23 +121,36 @@ Hai khối lớn: **ứng dụng trong trình duyệt** chịu toàn bộ trải
 
 | **Lớp (Chương 1, Hình 1.26 – 1.28)** | **Module mã nguồn** (`frontend/src/`, `backend/src/`) |
 |---|---|
-| GiaoDienCanPhong | `areas/study/pages/Room.tsx` (header chung, hộp thoại hợp nhất, ô thông báo), `areas/study/engine/markup.ts` + `room.css` (khung Căn phòng); thanh công cụ, khay, popover, Bảng âm lượng, khay Khung cảnh, ô Hẹn giờ ngủ dựng trong `engine/ui/` (`tray.ts`, `popover.ts` + `popoverPanels.ts`, `pomodoro.ts`, `sleep.ts`, `roomNav.ts`) |
-| RoomEngine | `engine/core/roomEngine.ts` (vòng lặp, dựng / dọn phòng, khởi động) + `engine/data/rooms/` (vẽ ba không gian) + `areas/study/engine/rooms.ts` (bảng chuyển phòng, quy tắc chuyển) |
-| QuanLyDoVat | `areas/items-audio/engine/placement.ts` (+ `shared/src/spatial.ts`) |
+| GiaoDienCanPhong | `areas/room/pages/Room.tsx` (header chung, hộp thoại hợp nhất, ô thông báo), `areas/room/engine/markup.ts` + `room.css` (khung Căn phòng); thanh công cụ, khay, popover, Bảng âm lượng, khay Khung cảnh, ô Hẹn giờ ngủ dựng trong `engine/ui/` (`tray.ts`, `popover.ts` + `popoverPanels.ts`, `pomodoro.ts`, `sleep.ts`, `roomNav.ts`) |
+| RoomEngine | `engine/core/roomEngine.ts` (vòng lặp, dựng / dọn phòng, khởi động) + `engine/data/rooms/` (vẽ ba không gian) + `areas/room/engine/rooms.ts` (bảng chuyển phòng, quy tắc chuyển) |
+| QuanLyDoVat | `areas/room/engine/placement.ts` (+ `shared/src/spatial.ts`) |
 | AmThanhKhongGian | `engine/systems/audio/` (đồ thị Web Audio, `Emitter`, âm tổng hợp, Lo-fi, định tuyến theo phòng) + `shared/src/spatial.ts` (công thức gain/pan) |
-| BoDemPomodoro / HenGioNgu | `areas/study/engine/pomodoro.ts` / `areas/bedroom/engine/sleepTimer.ts` |
-| BoLuuTruCucBo / DongBoClient | `areas/study/roomSync.ts` + `lib/api.ts` + `shared/src/migrate.ts` |
-| TelemetryQueue | `areas/garden/telemetry.ts` |
-| TrangChu, TrangThuVien, TrangTaiKhoan, TrangGioiThieu | `areas/study/pages/` (Home, Library, Account, About, NotFound); form đăng nhập và hồ sơ ở `components/account/` |
-| Xưởng vẽ (v6.1, chưa có lớp trong biểu đồ) | `areas/study/pages/Studio.tsx` (bố cục ba cột v6.20, khối giao diện `components/studio/`), logic trình vẽ `components/pixel/usePixelEditor.ts` (giao diện cũ `components/PixelEditor.tsx` còn cho `/dev/pixel`), phần lưu `components/useStudioCharacter.ts`, hàm thuần `areas/study/engine/character.ts`, `pixelEdit.ts` |
-| TrangThongKe | `areas/bedroom/pages/Stats.tsx` |
-| AuthService, StatsService | `backend/src/areas/bedroom/` (authService, statsService, routes) |
-| RoomStateService | `backend/src/areas/study/roomStateService.ts` |
-| CatalogService | `backend/src/areas/items-audio/catalogItemsService.ts`, `backend/src/areas/garden/scenesService.ts` |
-| TelemetryService | `backend/src/areas/garden/telemetryService.ts` |
+| BoDemPomodoro / HenGioNgu | `areas/room/engine/pomodoro.ts` / `areas/room/engine/sleepTimer.ts` |
+| BoLuuTruCucBo / DongBoClient | `areas/room/roomSync.ts` + `lib/api.ts` + `shared/src/migrate.ts` |
+| TelemetryQueue | `areas/telemetry/telemetry.ts` |
+| TrangChu, TrangThuVien, TrangTaiKhoan, TrangGioiThieu | `areas/site/pages/` (Home, About, NotFound), `areas/catalog/pages/Library.tsx`, `areas/auth/pages/Account.tsx` (form đăng nhập và hồ sơ ở `areas/auth/components/`) |
+| Xưởng vẽ (v6.1, chưa có lớp trong biểu đồ) | `areas/studio/pages/Studio.tsx` (bố cục ba cột v6.20, khối giao diện `components/`), logic trình vẽ `components/pixel/usePixelEditor.ts` (giao diện cũ `components/PixelEditor.tsx` còn cho `/dev/pixel`), phần lưu `components/useStudioCharacter.ts`, hàm thuần `areas/studio/engine/character.ts`, `pixelEdit.ts` |
+| TrangThongKe | `areas/stats/components/StatsPanel.tsx` (nằm trong trang Tài khoản từ PRD v6.19) |
+| AuthService, StatsService | `backend/src/areas/auth/` (authService, routes), `backend/src/areas/stats/` (statsService, routes) |
+| RoomStateService | `backend/src/areas/room-state/roomStateService.ts` |
+| CatalogService | `backend/src/areas/catalog/` (catalogItemsService, scenesService, seed) |
+| TelemetryService | `backend/src/areas/telemetry/telemetryService.ts` |
 | ShopService (v6.24, chưa có lớp trong biểu đồ) | `backend/src/areas/shop/` (shopService, coinService, routes), luật coin `shared/src/shop.ts`, ví phía trình duyệt `frontend/src/areas/shop/wallet.ts` |
 
-Router và seeder của mỗi khu vực được nạp tự động (`backend/src/lib/areas.ts`, `frontend/src/lib/areas.ts`), nên phần nền chạy được khi chưa có code của khu vực khác.
+Thư mục `areas/` chia module theo nghiệp vụ (từ PRD v6.25; trước đó chia theo phân công của nhóm: bedroom, garden, items-audio, study):
+
+| Module | Backend | Frontend |
+|---|---|---|
+| `auth` | Đăng ký, đăng nhập, phiên, `/me` | Trang Tài khoản |
+| `catalog` | Danh mục đồ vật, khung cảnh, seeder | Trang Thư viện |
+| `room` / `room-state` | `room-state`: lưu và đọc trạng thái phòng | `room`: trang Căn phòng, đồng bộ, quy tắc đặt đồ, Pomodoro, hẹn giờ ngủ, chuyển phòng, mèo |
+| `shop` | Ví coin, mua đồ | Thẻ Cửa hàng |
+| `stats` | `/me/stats` | Phần Thống kê trong trang Tài khoản |
+| `telemetry` | Nhận lô số liệu | Gom và gửi số liệu, bật GA4, Sentry |
+| `site` | — | Khung trang, menu, chân trang, Trang chủ, Giới thiệu, 404 |
+| `studio` | — | Xưởng vẽ |
+
+Router và seeder của mỗi module được nạp tự động (`backend/src/lib/areas.ts`, `frontend/src/lib/areas.ts`).
 
 Thông điệp trong biểu đồ Sequence (Chương 1 §1.4) dùng đúng tên phương thức của các lớp này. Hình biểu đồ lớp: Phụ lục A.
 
@@ -283,3 +296,4 @@ Biểu đồ gồm ba tầng. Tầng giao diện có GiaoDienCanPhong (trang Că
 | v1.6 | 15/11/2026 | 3.4: font Be Vietnam Pro tự host thay Google Fonts (bỏ yêu cầu CSS chặn hiển thị, Lighthouse H12). |
 | v1.7 | 17/11/2026 | Vẽ lại sơ đồ theo mẫu báo cáo: Hình 2 xuất lại từ Sequence UC.09 mới; Hình 4 là ERD kiểu Chen, thêm Hình 5 Lược đồ quan hệ; Phụ lục A gộp ba biểu đồ lớp thành một (Chương 1 in tách theo tầng: Hình 1.26 – 1.28; ERD, Lược đồ quan hệ đánh lại thành Hình 1.29, 1.30). Ảnh sơ đồ chuyển vào `docs/images/diagrams/`. |
 | v1.8 | 05/12/2026 | FocuSpace v2: Room Engine tách thành module TypeScript (`engine/core`, `data`, `systems`, `ui`), xoá `engine/legacy/roomEngine.js`; 3.2 và bảng ánh xạ lớp ↔ module ghi đường dẫn mới. |
+| v1.9 | 29/12/2026 | 3.2: thư mục `areas/` đổi tên module theo nghiệp vụ (auth, catalog, room / room-state, shop, site, stats, studio, telemetry), thêm bảng module, bảng ánh xạ lớp ↔ module ghi đường dẫn mới (PRD v6.25). |

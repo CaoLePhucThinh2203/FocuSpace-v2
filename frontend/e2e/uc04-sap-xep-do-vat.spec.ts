@@ -51,7 +51,7 @@ test.describe("UC.04 Sắp xếp đồ vật (Hưng)", () => {
   });
 
   // AC-04.4 (đồ khớp tầng giá, chậu cây lớn chỉ đứng sàn, giường mèo chỉ ở Phòng ngủ) là unit test:
-  // frontend/src/areas/items-audio/engine/placement.test.ts.
+  // frontend/src/areas/room/engine/placement.test.ts.
 
   test("AC-04.5 phím mũi tên dịch 2 / 8 đơn vị, Delete xóa đồ", async ({ page }) => {
     await openRoom(page);
