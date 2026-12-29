@@ -8,7 +8,7 @@ Engine không import React. Quy tắc nghiệp vụ (BR/AC) là **hàm thuần**
 
 | Thư mục / file | Nội dung | Chủ khu vực |
 |---|---|---|
-| `core/roomEngine.ts` | Điều phối: cấu hình phòng (`ROOMCFG`), vòng lặp 10 FPS (`tick`), dựng / dọn phòng, hook kiểm thử | Thịnh |
+| `core/roomEngine.ts` | Điều phối: cấu hình phòng (`ROOMCFG`: tên, vùng bấm, đồ vật, cách vẽ nền `drawBack` và một nhịp `step`, dòng âm lượng `mixRows` — mọi thứ riêng của một phòng khai báo ở đây), vòng lặp 10 FPS (`tick`), dựng / dọn phòng, hook kiểm thử | Thịnh |
 | `core/engine.ts` | Kiểu `Engine`: ngữ cảnh dùng chung, các hệ thống gọi nhau qua đây | Thịnh |
 | `core/config.ts`, `core/state.ts` | `config.ts`: hằng số riêng của engine; kích thước phòng, điểm nghe, Spatial Audio, tên / cỡ / âm lượng đồ vật, khung cảnh lấy từ `shared/` (sửa ở đó); `state.ts`: đọc / chuyển bản lưu LocalStorage `focuspace.room.v4` | Thịnh |
 | `core/viewport.ts` | Xoay trang trên điện thoại dựng dọc, toạ độ con trỏ, `$`, `fmt` | Thịnh |
