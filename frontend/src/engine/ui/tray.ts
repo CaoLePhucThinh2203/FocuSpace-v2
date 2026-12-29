@@ -3,14 +3,12 @@
  * Chép từ engine cũ, phần "Floating Icon Toolbar + khay đồ vật" (Bước 4d).
  */
 import { canPlaceIn } from "../../areas/items-audio/engine/placement";
-import { BED_WEATHERS, H, LISTENERS, SCENES, TRAYS, TYPES, W, WEATHERS, spatial, type TrayKind } from "../core/config";
-import type { Engine } from "../core/engine";
+import { H, LISTENERS, SCENES, TRAYS, TYPES, W, spatial, type TrayKind } from "../core/config";
+import type { Engine, MixRow } from "../core/engine";
 import { $, pt } from "../core/viewport";
 import { drawOutForeground, drawOutStatic, type OutScene } from "../data/rooms/out";
 import { drawApples } from "../data/rooms/outTree";
 import { paintType } from "../systems/sprites";
-
-interface MixRow { label: string; master?: boolean; get(): [boolean, number]; set(on: boolean, v: number): void }
 
 export function createTray(E: Engine) {
   const { state } = E;
@@ -27,23 +25,14 @@ export function createTray(E: Engine) {
     toolbar.querySelectorAll(".tb-btn").forEach(b => b.setAttribute("aria-pressed", "false"));
   }
   function mixerRows(): MixRow[] {
-    const cur = E.ROOM.cur, S = E.sounds, rows: MixRow[] = [], push = (label: string, get: MixRow["get"], set: MixRow["set"]) => rows.push({ label, get, set });
-    rows.push({ label: "Âm lượng tổng", master: true, get: () => [state.masterOn, state.masterVol], set: (on, v) => { state.masterOn = on; state.masterVol = v; S.applyMaster(); } });   // điều khiển toàn bộ âm thanh
-    if (cur === "study") {
-      push("Cửa sổ · " + WEATHERS.find(w => w.id === state.weather)!.label, () => [state.windowOn, state.windowVol], (on, v) => { state.windowOn = on; state.windowVol = v; S.applyWindow(); });
-      push("Lò sưởi", () => [state.fireOn, state.fireVol], (on, v) => { state.fireOn = on; state.fireVol = v; S.applyFire(); });
-    } else if (cur === "bed") {
-      const bs = state.bed;
-      push("Cửa sổ · " + BED_WEATHERS.find(w => w.id === bs.weather)!.label, () => [bs.windowOn, bs.windowVol], (on, v) => { bs.windowOn = on; bs.windowVol = v; S.applyBedWindow(); });
-      push("Đồng hồ tích tắc", () => [bs.clock.on, bs.clock.vol], (on, v) => { bs.clock.on = on; bs.clock.vol = v; S.applyWallClock(); });
-    } else {
-      const so = state.out;
-      push("Khung cảnh · " + SCENES.find(x => x.id === so.scene)!.label, () => [so.on, so.vol], (on, v) => { so.on = on; so.vol = v; S.applyScene(); });
-    }
-    if (cur !== "bed") push("Tai nghe", () => [state.headphone.on, state.headphone.vol], (on, v) => { state.headphone.on = on; state.headphone.vol = v; S.applyHeadphone(); });
-    E.ROOMCFG[cur].list().forEach(d => {
+    const S = E.sounds, room = E.ROOMCFG[E.ROOM.cur];
+    const rows: MixRow[] = [
+      { label: "Âm lượng tổng", master: true, get: () => [state.masterOn, state.masterVol], set: (on, v) => { state.masterOn = on; state.masterVol = v; S.applyMaster(); } },   // điều khiển toàn bộ âm thanh
+      ...room.mixRows(),
+    ];
+    room.list().forEach(d => {
       const t = TYPES[d.type]; if (!t.sound) return;
-      push(t.name, () => [d.on, d.vol], (on, v) => { d.on = on; d.vol = v; const o = E.itemsById.get(d.id); if (o) S.applyItemAudio(o); });
+      rows.push({ label: t.name, get: () => [d.on, d.vol], set: (on, v) => { d.on = on; d.vol = v; const o = E.itemsById.get(d.id); if (o) S.applyItemAudio(o); } });
     });
     return rows;
   }

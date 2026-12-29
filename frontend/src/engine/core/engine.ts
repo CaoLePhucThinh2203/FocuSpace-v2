@@ -23,12 +23,18 @@ import type { ItemData, RoomState } from "./state";
 export interface ItemObj { data: ItemData; el: HTMLButtonElement; ctx: CanvasRenderingContext2D; em: Emitter | null }
 /** Vùng bấm cố định của phòng (cửa sổ, lò sưởi, thảm, tai nghe…), toạ độ logic */
 export interface FixedSpot { x: number; y: number; w: number; h: number; label: string }
+/** Một dòng của bảng âm lượng: đọc / đặt bật tắt và âm lượng của một nguồn */
+export interface MixRow { label: string; master?: boolean; get(): [boolean, number]; set(on: boolean, v: number): void }
+/** Mọi thứ riêng của một phòng; thêm phòng mới là thêm một mục vào ROOMCFG (core/roomEngine.ts) */
 export interface RoomCfg {
   name: string;
   sound: string[];                    // đồ phát âm thanh có trong khay của phòng
   list(): ItemData[]; setList(v: ItemData[]): void;
   surfaces: Surface[]; shelves: Shelf[];
   fixed: Record<string, FixedSpot>;
+  drawBack(): void;                   // vẽ lớp tĩnh
+  step(frame: number): void;          // một nhịp: lớp hoạt hoạ + ánh sáng
+  mixRows(): MixRow[];                // nguồn âm cố định trong bảng âm lượng (đồ vật do ui/tray.ts thêm)
 }
 export interface Pomo { mode: Phase; done: number; remaining: number; running: boolean; endAt: number; tk?: boolean }
 
