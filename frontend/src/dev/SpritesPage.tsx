@@ -3,7 +3,7 @@ import { toggleBtn } from "../lib/toggleBtn";
 import { GROUP_LABEL } from "@focuspace/shared";
 import { ART_N, CAT_COATS } from "../engine/core/config";
 import { useTitle } from "../lib/useTitle";
-import { BACKGROUNDS } from "../areas/study/components/backgrounds";
+import { BACKGROUNDS } from "../areas/studio/components/backgrounds";
 
 /**
  * /dev/sprites — chỉ có ở bản dev (import.meta.env.DEV). Xem 18 đồ vật ở mọi trạng thái, phóng to, xuất PNG

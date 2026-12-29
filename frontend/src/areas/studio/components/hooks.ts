@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
-import { fitCell } from "../../engine/pixelEdit";
+import { fitCell } from "../engine/pixelEdit";
 
 /** Cỡ ô lưới vẽ: tự vừa khung `box` (theo dõi đổi cỡ), hoặc cỡ người dùng chọn bằng −/+. */
 export function useFitCell(box: RefObject<HTMLElement>, w: number, h: number) {

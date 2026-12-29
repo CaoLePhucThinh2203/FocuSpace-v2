@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../../../lib/api";
-import { flushPending } from "../../garden/telemetry";
+import { flushPending } from "../../telemetry/telemetry";
 
 interface StatsRes {
   range: string; from: string; to: string;

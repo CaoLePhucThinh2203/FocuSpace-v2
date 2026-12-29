@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { StatsPanel } from "../../bedroom/components/StatsPanel";
+import { StatsPanel } from "../../stats/components/StatsPanel";
 import { useTitle } from "../../../lib/useTitle";
 import { useAuth } from "../../../store/auth";
-import { AuthForm } from "../components/account/AuthForm";
-import { Profile } from "../components/account/Profile";
+import { AuthForm } from "../components/AuthForm";
+import { Profile } from "../components/Profile";
 
 /**
  * Tài khoản: đăng nhập/đăng ký (UC.08), đổi tên, đăng xuất, xóa tài khoản (UC.11) và — từ v6.19 — thống kê học tập

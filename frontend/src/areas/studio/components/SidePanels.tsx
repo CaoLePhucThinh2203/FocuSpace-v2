@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { RoomCanvas, SpriteCanvas, shownFrame } from "../pixel/canvases";
-import { isColor, type Editor } from "../pixel/usePixelEditor";
-import { BACKGROUNDS, CHECKER } from "../backgrounds";
-import { BED_LENGTHS, type BedLength, type Studio } from "../useStudioCharacter";
+import { RoomCanvas, SpriteCanvas, shownFrame } from "./pixel/canvases";
+import { isColor, type Editor } from "./pixel/usePixelEditor";
+import { BACKGROUNDS, CHECKER } from "./backgrounds";
+import { BED_LENGTHS, type BedLength, type Studio } from "./useStudioCharacter";
 import { IconBtn } from "./Controls";
 
 /** Cột bên phải của Xưởng vẽ: bảng màu, xem trước, độ dài thân trên giường. */

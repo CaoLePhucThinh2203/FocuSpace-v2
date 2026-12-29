@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { errorMessage } from "../../../../lib/api";
-import { useAuth } from "../../../../store/auth";
+import { errorMessage } from "../../../lib/api";
+import { useAuth } from "../../../store/auth";
 import { Field } from "./Field";
 
 /** Hồ sơ: đổi tên, đăng xuất, xóa tài khoản (UC.11). */

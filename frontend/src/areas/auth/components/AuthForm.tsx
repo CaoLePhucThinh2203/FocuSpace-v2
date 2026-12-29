@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { errorMessage } from "../../../../lib/api";
-import { track } from "../../../../lib/analytics";
-import { useAuth } from "../../../../store/auth";
+import { errorMessage } from "../../../lib/api";
+import { track } from "../../../lib/analytics";
+import { useAuth } from "../../../store/auth";
 import { Field } from "./Field";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

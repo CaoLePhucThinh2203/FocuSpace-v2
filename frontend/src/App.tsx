@@ -1,17 +1,17 @@
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Layout } from "./areas/study/components/Layout";
+import { Layout } from "./areas/site/components/Layout";
 import { useAuth } from "./store/auth";
 import { areaRoutes } from "./lib/areas";
 
 // Tách mã theo trang (Lighthouse): engine Căn phòng chỉ tải khi vào /room.
-const Home = lazy(() => import("./areas/study/pages/Home"));
-const Room = lazy(() => import("./areas/study/pages/Room"));
-const Library = lazy(() => import("./areas/study/pages/Library"));
-const Account = lazy(() => import("./areas/study/pages/Account"));
-const About = lazy(() => import("./areas/study/pages/About"));
-const Studio = lazy(() => import("./areas/study/pages/Studio"));
-const NotFound = lazy(() => import("./areas/study/pages/NotFound"));
+const Home = lazy(() => import("./areas/site/pages/Home"));
+const Room = lazy(() => import("./areas/room/pages/Room"));
+const Library = lazy(() => import("./areas/catalog/pages/Library"));
+const Account = lazy(() => import("./areas/auth/pages/Account"));
+const About = lazy(() => import("./areas/site/pages/About"));
+const Studio = lazy(() => import("./areas/studio/pages/Studio"));
+const NotFound = lazy(() => import("./areas/site/pages/NotFound"));
 // Trang dev xem đồ vật (docs/ENGINE-REFACTOR.md, Bước 1): bản build bỏ hẳn vì import.meta.env.DEV = false.
 const DevSprites = import.meta.env.DEV ? lazy(() => import("./dev/SpritesPage")) : null;
 // Trang dev vẽ đồ vật từng pixel (docs/ART-UPGRADE.md), cũng chỉ có ở bản dev.

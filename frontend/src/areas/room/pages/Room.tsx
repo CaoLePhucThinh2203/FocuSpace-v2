@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import roomCss from "../engine/room.css?inline";
 import { ROOM_MARKUP } from "../engine/markup";
 import { startRoomEngine } from "../../../engine/core/roomEngine";
-import { Logo, SiteNav } from "../components/SiteNav";
+import { Logo, SiteNav } from "../../site/components/SiteNav";
 import { pullBeforeStart, resolveMerge, startAutoPush, type MergeChoice } from "../roomSync";
 import { fetchWallet } from "../../shop/wallet";
 import { useTitle } from "../../../lib/useTitle";

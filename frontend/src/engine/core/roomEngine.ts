@@ -1,15 +1,15 @@
 /**
  * Engine Căn phòng — điều phối (docs/ENGINE-REFACTOR.md mục 3): tạo trạng thái và các hệ thống, vòng lặp 10 FPS,
- * dựng / dọn phòng khi chuyển phòng, hook kiểm thử window.__focuspace. Chạy trong trang /room (areas/study/pages/Room.tsx)
+ * dựng / dọn phòng khi chuyển phòng, hook kiểm thử window.__focuspace. Chạy trong trang /room (areas/room/pages/Room.tsx)
  * trên khung ROOM_MARKUP đã có trong DOM. Engine đọc/ghi LocalStorage khóa "focuspace.room.v4";
- * areas/study/roomSync.ts đồng bộ khóa này với /room-state.
+ * areas/room/roomSync.ts đồng bộ khóa này với /room-state.
  *
  * Bản đầu là phần <script> của prototype/web/room.html; Bước 0–4 tách thành các module dưới đây mà không đổi hình, âm thanh, hành vi.
  * Thứ tự gọi Math.random lúc khởi động và trong mỗi nhịp giữ như bản gốc (ảnh mẫu gieo Math.random, e2e/engineHarness.ts).
  */
-import { startRoomTelemetry } from "../../areas/garden/telemetry";
-import { SLEEP_OFF } from "../../areas/bedroom/engine/sleepTimer";
-import * as Placement from "../../areas/items-audio/engine/placement";
+import { startRoomTelemetry } from "../../areas/telemetry/telemetry";
+import { SLEEP_OFF } from "../../areas/room/engine/sleepTimer";
+import * as Placement from "../../areas/room/engine/placement";
 import { LayerCache } from "./layerCache";
 import { BED_WEATHERS, CURT_T, D_MAX, H, LISTENERS, SCENES, STORAGE_KEY, TYPES, W, WEATHERS, W_HALF, clamp, spatial } from "./config";
 import type { Engine, MixRow, RoomCfg } from "./engine";
@@ -21,7 +21,7 @@ import { drawBedLight, drawBedStatic } from "../data/rooms/bed";
 import { drawOutForeground, drawOutLight, drawOutStatic } from "../data/rooms/out";
 import { drawCurtains } from "../data/rooms/curtains";
 import { drawHeadNotes, drawStudyCharacter, setCharacter } from "../data/rooms/character";
-import { loadCharacter } from "../../areas/study/engine/character";
+import { loadCharacter } from "../../areas/studio/engine/character";
 import { drawFire, drawStudyWindow } from "../data/rooms/studyAnim";
 import { drawBedAnim } from "../data/rooms/bedAnim";
 import { drawOutAnim } from "../data/rooms/outAnim";
@@ -39,7 +39,7 @@ import { createRoomNav } from "../ui/roomNav";
 type TestWindow = Window & { __focuspacePauseLoop?: boolean; __focuspace?: unknown };
 
 export function startRoomEngine(): void {
-  const tel = startRoomTelemetry();   // N10: phiên sử dụng, Pomodoro, lỗi client → POST /telemetry/batch (areas/garden/telemetry.ts)
+  const tel = startRoomTelemetry();   // N10: phiên sử dụng, Pomodoro, lỗi client → POST /telemetry/batch (areas/telemetry/telemetry.ts)
   const state = loadState();
   setCharacter(loadCharacter(localStorage));   // nhân vật tự vẽ ở Xưởng vẽ (FR-PAGE-09), không có thì nhân vật mặc định
   const { cfg: pomoCfg, pomo } = loadPomo();
@@ -62,7 +62,7 @@ export function startRoomEngine(): void {
       name: "Phòng học",
       sound: ["tv", "cat", "clock"],
       list: () => state.items, setList: v => { state.items = v; },
-      get surfaces() { return Placement.studyGeometry(state.fireSide).surfaces; },   // mặt bàn + mặt trên lò sưởi (areas/items-audio/engine/placement.ts)
+      get surfaces() { return Placement.studyGeometry(state.fireSide).surfaces; },   // mặt bàn + mặt trên lò sưởi (areas/room/engine/placement.ts)
       shelves: Placement.STUDY_SHELVES,   // 3 tầng giá treo tường: đồ kéo lại gần sẽ tự khớp vào
       fixed: {
         window:    { x: 112, y: 6,  w: 96, h: 74, label: "Cửa sổ · thời tiết & rèm" },
@@ -124,7 +124,7 @@ export function startRoomEngine(): void {
     tel, state, ROOMCFG, pomo, pomoCfg, save, redrawBg,
     ROOM: { cur: state.room, busy: false },
     itemsById: new Map(), lampObj: null, frame: 0, S: 2,
-    sleep: { ...SLEEP_OFF },   // min: mức đã chọn; chọn xong chờ bấm Bắt đầu như Pomodoro (areas/bedroom/engine/sleepTimer.ts)
+    sleep: { ...SLEEP_OFF },   // min: mức đã chọn; chọn xong chờ bấm Bắt đầu như Pomodoro (areas/room/engine/sleepTimer.ts)
     sprite: { get lampOn() { return state.lampOn; }, catWake: new Map<string, number>(), pomo },
   } as unknown as Engine;
   const { ROOM, itemsById } = E;

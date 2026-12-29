@@ -1,7 +1,7 @@
 import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { SpriteCanvas } from "../pixel/canvases";
-import type { Editor } from "../pixel/usePixelEditor";
-import type { Studio, StudioActions } from "../useStudioCharacter";
+import { SpriteCanvas } from "./pixel/canvases";
+import type { Editor } from "./pixel/usePixelEditor";
+import type { Studio, StudioActions } from "./useStudioCharacter";
 import { Menu, menuItem } from "./Controls";
 
 /** Thanh trên của Xưởng vẽ (tab 3 hình, phần lưu, hộp thoại code) và thông báo sau khi lưu. */

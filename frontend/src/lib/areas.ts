@@ -1,7 +1,7 @@
 import type { ComponentType, LazyExoticComponent } from "react";
 
 /**
- * Cổng cắm khu vực. Mỗi khu vực (items-audio, garden, bedroom…) có thể thêm file
+ * Cổng cắm khu vực. Mỗi module (stats, telemetry…) có thể thêm file
  * `src/areas/<khu-vực>/index.ts` export `area: AreaModule`. Base tự tìm bằng import.meta.glob:
  * khu vực chưa có file này thì bị bỏ qua, web vẫn build và chạy được.
  */

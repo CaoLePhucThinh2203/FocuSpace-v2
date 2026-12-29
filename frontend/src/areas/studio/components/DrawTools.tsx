@@ -1,7 +1,7 @@
-import { SpriteCanvas } from "../pixel/canvases";
-import { GUIDE_COLORS, type Editor, type Tool } from "../pixel/usePixelEditor";
-import { CHECKER } from "../backgrounds";
-import { STATE_LABELS } from "../useStudioCharacter";
+import { SpriteCanvas } from "./pixel/canvases";
+import { GUIDE_COLORS, type Editor, type Tool } from "./pixel/usePixelEditor";
+import { CHECKER } from "./backgrounds";
+import { STATE_LABELS } from "./useStudioCharacter";
 import { IconBtn, Menu, menuItem } from "./Controls";
 import type { Fit } from "./hooks";
 import type { IconName } from "./icons";

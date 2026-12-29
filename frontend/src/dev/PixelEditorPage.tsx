@@ -2,8 +2,8 @@ import { useState } from "react";
 import { ITEM_TYPES } from "@focuspace/shared";
 import { useTitle } from "../lib/useTitle";
 import { ITEM_ART } from "../engine/data/items";
-import { PixelEditor, type PixelEntry } from "../areas/study/components/PixelEditor";
-import { toSource } from "../areas/study/engine/pixelEdit";
+import { PixelEditor, type PixelEntry } from "../areas/studio/components/PixelEditor";
+import { toSource } from "../areas/studio/engine/pixelEdit";
 
 /**
  * /dev/pixel — chỉ có ở bản dev (import.meta.env.DEV). Vẽ / sửa hình đồ vật bằng trình vẽ dùng chung (PixelEditor),

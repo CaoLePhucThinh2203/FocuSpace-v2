@@ -1,9 +1,9 @@
 /**
  * Hẹn giờ ngủ (UC.06, chỉ Phòng ngủ): chọn Tắt/15/30/60 phút ở bảng mở từ header hoặc popover đồng hồ treo tường, chờ bấm Bắt đầu như Pomodoro.
- * Hai phút cuối, toàn bộ âm thanh nhỏ dần đều về 0 rồi dừng hẳn. Quy tắc ở areas/bedroom/engine/sleepTimer.ts.
+ * Hai phút cuối, toàn bộ âm thanh nhỏ dần đều về 0 rồi dừng hẳn. Quy tắc ở areas/room/engine/sleepTimer.ts.
  * Chép từ engine cũ, khối "HẸN GIỜ NGỦ" (Bước 4d).
  */
-import * as SleepTimer from "../../areas/bedroom/engine/sleepTimer";
+import * as SleepTimer from "../../areas/room/engine/sleepTimer";
 import type { Engine } from "../core/engine";
 import { $, fmt } from "../core/viewport";
 import { CHEV_X } from "./pomodoro";

@@ -1,6 +1,6 @@
 /**
  * Trạng thái Căn phòng lưu ở LocalStorage khóa "focuspace.room.v4" (đọc, chuyển bản lưu cũ, mặc định).
- * Chép từ engine cũ (roomEngine.js, đã xoá ở Bước 4e), khối "TRẠNG THÁI" (Bước 4e). areas/study/roomSync.ts đồng bộ khóa này với /room-state.
+ * Chép từ engine cũ (roomEngine.js, đã xoá ở Bước 4e), khối "TRẠNG THÁI" (Bước 4e). areas/room/roomSync.ts đồng bộ khóa này với /room-state.
  */
 import { MAX_ITEMS_PER_ROOM } from "@focuspace/shared";
 import type { OutScene } from "../data/rooms/out";

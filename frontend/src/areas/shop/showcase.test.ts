@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BED_GEOMETRY, clampPos, studyGeometry } from "../items-audio/engine/placement";
+import { BED_GEOMETRY, clampPos, studyGeometry } from "../room/engine/placement";
 import { TYPES } from "../../engine/core/config";
 import { GOODS, SHOW_SPOT, roomsOf } from "./showcase";
 

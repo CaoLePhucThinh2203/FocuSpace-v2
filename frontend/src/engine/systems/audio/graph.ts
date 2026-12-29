@@ -3,7 +3,7 @@
  * Emitter → roomOut[phòng] (cross-fade khi đổi phòng) → fade (giảm âm khi hết giờ ngủ) → master → loa.
  * Chép từ engine cũ (roomEngine.js, đã xoá ở Bước 4e), khối "AUDIO ENGINE" và "ĐỊNH TUYẾN ÂM THANH THEO PHÒNG" (Bước 4c).
  */
-import type { Telemetry } from "../../../areas/garden/telemetry";
+import type { Telemetry } from "../../../areas/telemetry/telemetry";
 import { LISTENERS, spatial, type Point, type RoomId, type Spatial } from "../../core/config";
 import { EVENT_LOOKAHEAD, EVENT_PUMP, nextGap, planEvents, planSwell, renderOnce, type Fill, type Swell } from "./bed";
 import type { RenderedBed } from "./bedRender";
