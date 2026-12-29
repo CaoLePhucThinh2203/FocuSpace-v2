@@ -11,8 +11,8 @@ import { startRoomTelemetry } from "../../areas/garden/telemetry";
 import { SLEEP_OFF } from "../../areas/bedroom/engine/sleepTimer";
 import * as Placement from "../../areas/items-audio/engine/placement";
 import { LayerCache } from "./layerCache";
-import { CURT_T, D_MAX, H, LISTENERS, STORAGE_KEY, TYPES, W, W_HALF, clamp, spatial } from "./config";
-import type { Engine, RoomCfg } from "./engine";
+import { BED_WEATHERS, CURT_T, D_MAX, H, LISTENERS, SCENES, STORAGE_KEY, TYPES, W, WEATHERS, W_HALF, clamp, spatial } from "./config";
+import type { Engine, MixRow, RoomCfg } from "./engine";
 import { loadState } from "./state";
 import { $, initRotation } from "./viewport";
 import { ITEM_ART } from "../data/items";
@@ -55,7 +55,8 @@ export function startRoomEngine(): void {
     }, 250);
   }
 
-  /* ---------- Cấu hình từng phòng ---------- */
+  /* ---------- Cấu hình từng phòng (vẽ một nhịp: stepStudy, stepBed, stepOut bên dưới) ---------- */
+  const headphoneRow: MixRow = { label: "Tai nghe", get: () => [state.headphone.on, state.headphone.vol], set: (on, v) => { state.headphone.on = on; state.headphone.vol = v; S.applyHeadphone(); } };   // Phòng học + Sân vườn
   const ROOMCFG: Record<"study" | "bed" | "out", RoomCfg> = {
     study: {
       name: "Phòng học",
@@ -69,6 +70,13 @@ export function startRoomEngine(): void {
         rug:       { x: 66,  y: 150, w: 188, h: 26, label: "Thảm · đổi họa tiết" },
         headphone: { x: 146, y: 73, w: 28, h: 20, label: "Tai nghe · nhạc Lo-fi" },
       },
+      drawBack: () => drawStudyStatic(bg, { fireSide: state.fireSide, rug: state.studyRug }),
+      step: stepStudy,
+      mixRows: () => [
+        { label: "Cửa sổ · " + WEATHERS.find(w => w.id === state.weather)!.label, get: () => [state.windowOn, state.windowVol], set: (on, v) => { state.windowOn = on; state.windowVol = v; S.applyWindow(); } },
+        { label: "Lò sưởi", get: () => [state.fireOn, state.fireVol], set: (on, v) => { state.fireOn = on; state.fireVol = v; S.applyFire(); } },
+        headphoneRow,
+      ],
     },
     bed: {
       name: "Phòng ngủ",
@@ -82,6 +90,15 @@ export function startRoomEngine(): void {
         wallclock: { x: 215, y: 26, w: 25, h: 25, label: "Đồng hồ treo tường" },
         rug:     { x: 174, y: 124, w: 142, h: 49, label: "Thảm · đổi họa tiết" },   // khớp thảm Phòng ngủ (x 174–316, đáy y 173); mép trên chừa 2 px cho đèn ngủ
       },
+      drawBack: () => drawBedStatic(bg, { rug: state.rug }),
+      step: stepBed,
+      mixRows: () => {
+        const bs = state.bed;
+        return [
+          { label: "Cửa sổ · " + BED_WEATHERS.find(w => w.id === bs.weather)!.label, get: () => [bs.windowOn, bs.windowVol], set: (on, v) => { bs.windowOn = on; bs.windowVol = v; S.applyBedWindow(); } },
+          { label: "Đồng hồ tích tắc", get: () => [bs.clock.on, bs.clock.vol], set: (on, v) => { bs.clock.on = on; bs.clock.vol = v; S.applyWallClock(); } },
+        ];
+      },
     },
     out: {
       name: "Sân vườn",
@@ -90,6 +107,15 @@ export function startRoomEngine(): void {
       surfaces: [], shelves: [],
       fixed: {
         headphone: { x: 146, y: 87, w: 28,  h: 23,  label: "Tai nghe · nhạc Lo-fi" },
+      },
+      drawBack: outBackdrop,
+      step: stepOut,
+      mixRows: () => {
+        const so = state.out;
+        return [
+          { label: "Khung cảnh · " + SCENES.find(x => x.id === so.scene)!.label, get: () => [so.on, so.vol], set: (on, v) => { so.on = on; so.vol = v; S.applyScene(); } },
+          headphoneRow,
+        ];
       },
     },
   };
@@ -120,9 +146,7 @@ export function startRoomEngine(): void {
   }
   function redrawBg(): void {
     bg.clearRect(0, 0, W, H);
-    if (ROOM.cur === "study") drawStudyStatic(bg, { fireSide: state.fireSide, rug: state.studyRug });
-    else if (ROOM.cur === "bed") drawBedStatic(bg, { rug: state.rug });
-    else outBackdrop();
+    ROOMCFG[ROOM.cur].drawBack();
   }
 
   E.items = createItems(E);
@@ -147,31 +171,38 @@ export function startRoomEngine(): void {
   }
 
   /* ---------- Một nhịp (10 FPS — PRD 6.1) ---------- */
+  /** Lật trang sách: 90 nhịp một lần, mỗi lần 5 nhịp (Phòng học, Sân vườn) */
+  function stepFlip(frame: number): void {
+    if (frame % 90 === 0) flipFrame = 0; else if (flipFrame >= 0) { flipFrame++; if (flipFrame > 4) flipFrame = -1; }
+  }
+  function stepStudy(frame: number): void {
+    stepFlip(frame);
+    curtAmt += clamp((CURT_T[state.curtain] || 0) - curtAmt, -0.15, 0.15);
+    an.clearRect(0, 0, W, H);
+    drawStudyWindow(an, frame, { weather: state.weather, lightning: S.lightningOn, particles: P });
+    drawCurtains(an, curtAmt, "study");
+    drawFire(an, { fireSide: state.fireSide, fireOn: state.fireOn });
+    an.drawImage(deskLayer.get("desk", drawStudyDesk), 0, 0);
+    drawStudyCharacter(an, frame, blink, flipFrame);   // hình nhân vật vẽ đè lên bàn (PRD v6.5)
+    if (state.headphone.on) drawHeadNotes(an, frame);
+    drawLightStudy();
+  }
+  function stepBed(frame: number): void {
+    curtBed += clamp(CURT_T[state.bed.curtain] - curtBed, -0.15, 0.15);
+    an.clearRect(0, 0, W, H);
+    drawBedAnim(an, frame, { weather: state.bed.weather, curtAmt: curtBed, lampOn: state.bed.lampOn, particles: P });
+    drawLightBed(frame);
+  }
+  function stepOut(frame: number): void {
+    stepFlip(frame);
+    an.clearRect(0, 0, W, H);
+    drawOutAnim(an, frame, { scene: state.out.scene, headphoneOn: state.headphone.on, flipFrame, blink, foreground: fgCache, particles: P });
+    drawOutLight(li, { scene: state.out.scene, frame });
+  }
   function tick(): void {
     const frame = ++E.frame;
     blink = frame % 42 === 0;
-    if (ROOM.cur === "study") {
-      if (frame % 90 === 0) flipFrame = 0; else if (flipFrame >= 0) { flipFrame++; if (flipFrame > 4) flipFrame = -1; }
-      curtAmt += clamp((CURT_T[state.curtain] || 0) - curtAmt, -0.15, 0.15);
-      an.clearRect(0, 0, W, H);
-      drawStudyWindow(an, frame, { weather: state.weather, lightning: S.lightningOn, particles: P });
-      drawCurtains(an, curtAmt, "study");
-      drawFire(an, { fireSide: state.fireSide, fireOn: state.fireOn });
-      an.drawImage(deskLayer.get("desk", drawStudyDesk), 0, 0);
-      drawStudyCharacter(an, frame, blink, flipFrame);   // hình nhân vật vẽ đè lên bàn (PRD v6.5)
-      if (state.headphone.on) drawHeadNotes(an, frame);
-      drawLightStudy();
-    } else if (ROOM.cur === "bed") {
-      curtBed += clamp(CURT_T[state.bed.curtain] - curtBed, -0.15, 0.15);
-      an.clearRect(0, 0, W, H);
-      drawBedAnim(an, frame, { weather: state.bed.weather, curtAmt: curtBed, lampOn: state.bed.lampOn, particles: P });
-      drawLightBed(frame);
-    } else {
-      if (frame % 90 === 0) flipFrame = 0; else if (flipFrame >= 0) { flipFrame++; if (flipFrame > 4) flipFrame = -1; }
-      an.clearRect(0, 0, W, H);
-      drawOutAnim(an, frame, { scene: state.out.scene, headphoneOn: state.headphone.on, flipFrame, blink, foreground: fgCache, particles: P });
-      drawOutLight(li, { scene: state.out.scene, frame });
-    }
+    ROOMCFG[ROOM.cur].step(frame);
     itemsById.forEach(E.items.drawItemSprite);
   }
   let lastT = 0, loopPaused = !!(window as TestWindow).__focuspacePauseLoop;   // chỉ kiểm thử bật, để vẽ tất định từ lúc tải (docs/ENGINE-REFACTOR.md, Bước 0)
