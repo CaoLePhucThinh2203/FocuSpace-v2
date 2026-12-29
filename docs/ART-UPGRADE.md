@@ -99,7 +99,7 @@ Lớp hoạt hoạ vẽ đè lên lớp tĩnh mỗi 100 ms; lớp ánh sáng là
 |---|---|---|
 | Phòng học | ô kính cửa sổ x 124–196, y 18–70; rèm `CURTAIN_GEO.study`; mặt bàn x 92–228, y 115 (thân bàn tới 158); lò sưởi phải x 272–322, y 40–120 (trái: dời −266, `fireDx`, `FY`); 3 tầng giá x 226–268 / 214–262 / 236–270, mặt y 40 / 66 / 92; thảm x 66–254, y 150–176; đầu nhân vật quanh x 146–174, y 73–93 | vùng bấm `ROOMCFG.study.fixed` (`core/roomEngine.ts`), `placement.ts` (`studyGeometry`, `STUDY_SHELVES`), `studyAnim.ts`, `drawStudyLight` |
 | Phòng ngủ | ô kính `BW` x 130–190, y 18–68; rèm `CURTAIN_GEO.bed`; đèn ngủ x 285–303, y 96–124; đồng hồ treo tường tâm (227, 38) bán kính 12; thảm x 174–316, y 124–173; giá x 14–66 / 40–100 / 14–66 mặt y 40 / 66 / 92, ngăn tủ x 276–312 mặt y 146; mặt tủ đầu giường x 274–314, y 124; mặt chăn x 200–274, y 91–92; gối (điểm nghe) (286, 92) | `ROOMCFG.bed.fixed`, `placement.ts` (`BED_GEOMETRY`), `bedAnim.ts`, `drawBedLight` |
-| Sân vườn | chân trời `HZ` = 104; cửa nhà (nút vào Phòng học) x ≈ 260–282, y ≈ 98–154 — đặt bằng CSS `.nav-door` trong `areas/study/engine/room.css`; người trên xích đu / tai nghe x 146–174, y 87–110 | `ROOMCFG.out.fixed`, `NAVS` (`areas/study/engine/rooms.ts`), `outAnim.ts` |
+| Sân vườn | chân trời `HZ` = 104; cửa nhà (nút vào Phòng học) x ≈ 260–282, y ≈ 98–154 — đặt bằng CSS `.nav-door` trong `areas/room/engine/room.css`; người trên xích đu / tai nghe x 146–174, y 87–110 | `ROOMCFG.out.fixed`, `NAVS` (`areas/room/engine/rooms.ts`), `outAnim.ts` |
 
 ## 5. Quy trình cho mỗi phần
 
@@ -109,7 +109,7 @@ Lớp hoạt hoạ vẽ đè lên lớp tĩnh mỗi 100 ms; lớp ánh sáng là
    - `npx tsc --noEmit -p frontend/tsconfig.json` — sai kiểu / thiếu tham số.
    - `npm test --workspaces --if-present` — `items.test.ts` (`validateArt`) báo sai kích thước, ký tự lạ, màu sai.
 4. Xem hình: `npm run dev` → `/dev/sprites` (đồ vật: mọi trạng thái, zoom 1×–8×, 5 nền) hoặc `/room` (phòng; đổi thời tiết, rèm, đèn, khung cảnh để xem đủ).
-5. Chưa ưng: gửi lại chatbot kèm ảnh chụp `/dev/sprites` và ý sửa; lặp bước 2–4. Hoặc tự sửa từng pixel ở `/dev/pixel` (chỉ bản dev; dùng chung trình vẽ `areas/study/components/PixelEditor.tsx` với trang Xưởng vẽ `/studio`): chọn đồ vật / trạng thái / khung / biến thể, tô bằng bảng màu của đồ, đổi hoặc thêm màu, xem trước 1× và 4× chạy theo `ticks`, rồi bấm "Copy ItemArt TS" và dán đè vào `data/items/<mã>.ts`. Bản nháp lưu trong trình duyệt (LocalStorage `focuspace.dev.pixel`); phần `ITEM_FX` không hiện ở trang này.
+5. Chưa ưng: gửi lại chatbot kèm ảnh chụp `/dev/sprites` và ý sửa; lặp bước 2–4. Hoặc tự sửa từng pixel ở `/dev/pixel` (chỉ bản dev; dùng chung trình vẽ `areas/studio/components/PixelEditor.tsx` với trang Xưởng vẽ `/studio`): chọn đồ vật / trạng thái / khung / biến thể, tô bằng bảng màu của đồ, đổi hoặc thêm màu, xem trước 1× và 4× chạy theo `ticks`, rồi bấm "Copy ItemArt TS" và dán đè vào `data/items/<mã>.ts`. Bản nháp lưu trong trình duyệt (LocalStorage `focuspace.dev.pixel`); phần `ITEM_FX` không hiện ở trang này.
 6. Ưng rồi: cập nhật ảnh mẫu và chạy toàn bộ test:
    - `npx playwright test e2e/engine-golden.spec.ts e2e/engine-items.spec.ts --project=desktop --update-snapshots` (trong `frontend/`), xem lại các ảnh `.png` đổi trong `git diff --stat`.
    - `npx playwright test --workers=2` (149 test).
