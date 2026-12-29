@@ -1,25 +1,42 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 // shared khai báo "sideEffects": false nên bản build chỉ lấy phần catalog, không kéo theo Zod + roomState (Lighthouse)
 import { GROUP_LABEL, type ItemGroup } from "@focuspace/shared";
-import { api } from "../../../lib/api";
+import { api, errorMessage } from "../../../lib/api";
+import { useAuth } from "../../../store/auth";
+import { CoinPrice } from "../../shop/components/CoinPrice";
+import { fetchWallet, type Wallet } from "../../shop/wallet";
 import { useTitle } from "../../../lib/useTitle";
 
-interface Item { code: string; name: string; description: string | null; group: ItemGroup; width: number; height: number; rooms: string[] }
+interface Item { code: string; name: string; description: string | null; group: ItemGroup; width: number; height: number; rooms: string[]; price: number }
 interface Scene { code: string; name: string; description: string; isDefault: boolean }
 const ROOM_LABEL: Record<string, string> = { study: "Phòng học", bed: "Phòng ngủ" };
+// Cửa hàng vẽ đồ bằng hàm của engine nên tách riêng: mở thẻ Đồ vật, Khung cảnh thì không phải tải
+const Shop = lazy(() => import("../../shop/components/Shop"));
+const TABS = { items: "Đồ vật", scenes: "Khung cảnh", shop: "Cửa hàng" };
+type Tab = keyof typeof TABS;
 type Load<T> = { state: "loading" } | { state: "error" } | { state: "ok"; data: T };
 
-/** Thư viện đồ vật & khung cảnh — trang động đọc CSDL (UC.07, FR-LIB-01→06). */
+/** Thư viện đồ vật & khung cảnh — trang động đọc CSDL (UC.07, FR-LIB-01→06), kèm thẻ Cửa hàng coin (UC.13). */
 export default function Library() {
   useTitle("Thư viện đồ vật và khung cảnh — FocuSpace", "Danh mục 18 đồ vật và 5 khung cảnh của FocuSpace, lọc theo phòng và nhóm âm thanh.");
   const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") === "scenes" ? "scenes" : "items";
+  const tabParam = params.get("tab") ?? "";
+  const tab: Tab = tabParam === "scenes" || tabParam === "shop" ? tabParam : "items";
   const room = params.get("room") ?? "";
   const group = params.get("group") ?? "";
   const [items, setItems] = useState<Load<Item[]>>({ state: "loading" });
   const [scenes, setScenes] = useState<Load<Scene[]>>({ state: "loading" });
   const [retry, setRetry] = useState(0);
+  const { user, ready } = useAuth();
+  const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [walletError, setWalletError] = useState("");
+
+  useEffect(() => {
+    setWallet(null);
+    setWalletError("");
+    if (user) fetchWallet().then(setWallet, (e) => setWalletError(errorMessage(e)));
+  }, [user]);
 
   useEffect(() => {
     if (tab !== "items") return;
@@ -43,6 +60,7 @@ export default function Library() {
   const set = (k: string, v: string) => {
     const p = new URLSearchParams(params);
     if (v) p.set(k, v); else p.delete(k);
+    p.delete("item");   // món đang xem ở Cửa hàng
     setParams(p, { replace: true });
   };
   const seg = (k: string, cur: string, opts: [string, string][]) => (
@@ -69,7 +87,7 @@ export default function Library() {
           kind === "items" ? (
             <li key={i} className="card flex animate-pulse gap-4 p-4">
               <div className="size-16 shrink-0 bg-panel" />
-              <div className="h-24 flex-1" />
+              <div className="h-32 flex-1" />
             </li>
           ) : (
             <li key={i} className="card animate-pulse overflow-hidden">
@@ -82,22 +100,34 @@ export default function Library() {
     </>
   );
 
+  /** Dòng cuối thẻ đồ vật: miễn phí, đã có, hoặc giá kèm đường sang Cửa hàng (BR-14) */
+  const shopRow = (it: Item) => {
+    if (!it.price) return <span className="text-xs text-muted">Miễn phí</span>;
+    if (wallet?.owned.includes(it.code)) return <span className="text-xs text-ok">Đã có</span>;
+    return <><CoinPrice n={it.price} /><Link to={`?tab=shop&item=${it.code}`} aria-label={`Xem ${it.name} ở cửa hàng`} className="text-xs underline hover:text-amber">Xem ở cửa hàng</Link></>;
+  };
+
   return (
     // min-h-screen: lúc danh sách đang tải, chân trang không lọt vào khung nhìn rồi bị đẩy xuống khi dữ liệu về (CLS)
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-10">
-      <h1 className="font-display text-2xl font-bold sm:text-3xl">Thư viện</h1>
-      <p className="mt-2 text-muted">Tất cả đồ vật, khung cảnh trong phòng.</p>
+      <h1 className="font-display text-2xl font-bold sm:text-3xl">Thư viện và cửa hàng</h1>
+      <p className="mt-2 text-muted">Tất cả đồ vật, khung cảnh trong phòng, và nơi đổi coin lấy đồ.</p>
 
       <div className="mt-6 flex gap-2" role="tablist">
-        {(["items", "scenes"] as const).map((t) => (
+        {(Object.keys(TABS) as Tab[]).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} type="button"
-            className={`btn ${tab === t ? "btn-primary" : ""}`} onClick={() => set("tab", t === "items" ? "" : "scenes")}>
-            {t === "items" ? "Đồ vật" : "Khung cảnh"}
+            className={`btn ${tab === t ? "btn-primary" : ""}`} onClick={() => set("tab", t === "items" ? "" : t)}>
+            {TABS[t]}
           </button>
         ))}
       </div>
 
-      {tab === "items" ? (
+      {tab === "shop" && (
+        <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+          <Shop wallet={wallet} guest={ready && !user} error={walletError} onWallet={setWallet} />
+        </Suspense>
+      )}
+      {tab === "items" && (
         <section className="mt-6 grid gap-4">
           <div className="flex flex-wrap items-center gap-4">
             <span className="text-xs text-muted">Phòng</span>
@@ -122,6 +152,7 @@ export default function Library() {
                       <p className="text-xs text-muted">
                         {GROUP_LABEL[it.group]} · {it.width}×{it.height} · {it.rooms.map((r) => ROOM_LABEL[r]).join(", ")}
                       </p>
+                      <div className="flex min-h-8 flex-wrap items-center gap-2">{shopRow(it)}</div>
                     </div>
                   </li>
                 ))}
@@ -129,7 +160,8 @@ export default function Library() {
             </>
           ))}
         </section>
-      ) : (
+      )}
+      {tab === "scenes" && (
         <section className="mt-6">
           {scenes.state === "loading" && skeleton("scenes")}
           {scenes.state === "error" && errorBox}

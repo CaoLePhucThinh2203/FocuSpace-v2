@@ -7,7 +7,7 @@ test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
 /** Dữ liệu GET /catalog/items dựng từ danh mục dùng chung (giống CatalogService). */
 const items = ITEM_TYPES.map((t) => ({
   code: t.code, name: t.name, description: t.description, group: t.group, width: t.width, height: t.height,
-  rooms: [...(t.inStudy ? ["study"] : []), ...(t.inBed ? ["bed"] : [])], defaultVol: t.defaultVol, removable: t.removable,
+  rooms: [...(t.inStudy ? ["study"] : []), ...(t.inBed ? ["bed"] : [])], defaultVol: t.defaultVol, removable: t.removable, price: t.price,
 }));
 
 test.describe("UC.07 Thư viện — không nhảy bố cục (AC-NF.1, H12)", () => {
