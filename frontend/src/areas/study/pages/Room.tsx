@@ -5,6 +5,7 @@ import { ROOM_MARKUP } from "../engine/markup";
 import { startRoomEngine } from "../../../engine/core/roomEngine";
 import { Logo, SiteNav } from "../components/SiteNav";
 import { pullBeforeStart, resolveMerge, startAutoPush, type MergeChoice } from "../roomSync";
+import { fetchWallet } from "../../shop/wallet";
 import { useTitle } from "../../../lib/useTitle";
 import { useAuth } from "../../../store/auth";
 
@@ -56,9 +57,24 @@ export default function Room() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
+  /** Coin (BR-15): nhớ số dư lúc vào phòng; mỗi phiên Focus lưu xong thì hỏi lại và báo số coin vừa được. */
+  function watchCoins() {
+    let last: number | null = null;
+    const load = () => fetchWallet().then((w) => {
+      const gain = last === null ? 0 : w.balance - last;
+      last = w.balance;
+      return gain;
+    }, () => 0);
+    void load();
+    window.addEventListener("focuspace:focus-saved", () => void load().then((gain) => {
+      if (gain > 0) window.dispatchEvent(new CustomEvent("focuspace:notice", { detail: `Xong phiên Focus, bạn được ${gain} coin` }));
+    }));
+  }
+
   function boot() {
     startRoomEngine();
     if (user) {
+      watchCoins();
       startAutoPush(
         user.id,
         () => { setNotice("Phòng đã được cập nhật từ thiết bị khác."); setTimeout(() => location.reload(), 1500); },

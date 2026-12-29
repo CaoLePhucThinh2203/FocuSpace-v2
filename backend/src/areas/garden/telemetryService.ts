@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Db } from "../../lib/prisma";
+import { congCoin, type FocusRun } from "../shop/coinService";
 
 /** Lô số liệu POST /telemetry/batch (API 4.11): schema kiểm tra đầu vào, kiểu Batch suy ra từ đây. */
 export const batchSchema = z.object({
@@ -42,6 +43,20 @@ export function telemetryService(db: Db) {
             endedAt: p.endedAt ? new Date(p.endedAt) : null, outcome: p.outcome,
           };
           await tx.pomodoroSession.upsert({ where: { id: p.id }, update: data, create: { id: p.id, ...data } });
+        }
+        // Coin (BR-15) cộng cho chủ của phiên sử dụng: access token chỉ sống 15 phút, thường đã hết hạn khi xong một phiên Focus.
+        const runs = b.pomodoros.filter((p) => p.mode === "focus" && p.outcome === "completed" && p.endedAt);
+        if (runs.length) {
+          const owners = new Map((await tx.usageSession.findMany({
+            where: { id: { in: runs.map((p) => p.sessionId) }, userId: { not: null } }, select: { id: true, userId: true },
+          })).map((s) => [s.id, s.userId!]));
+          const byUser = new Map<string, FocusRun[]>();
+          for (const p of runs) {
+            const owner = owners.get(p.sessionId);
+            if (!owner) continue;
+            byUser.set(owner, [...(byUser.get(owner) ?? []), { id: p.id, plannedSec: p.plannedSec, startedAt: new Date(p.startedAt), endedAt: new Date(p.endedAt!) }]);
+          }
+          for (const [owner, list] of byUser) await congCoin(tx, owner, list);
         }
         for (const e of b.errors) {
           await tx.clientError.upsert({

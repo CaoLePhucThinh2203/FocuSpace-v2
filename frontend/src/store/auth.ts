@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { api, json, refreshSession, setAccessToken, type Session, type User } from "../lib/api";
+import { clearOwned } from "../areas/shop/wallet";
 
 interface AuthState {
   user: User | null;
@@ -33,6 +34,7 @@ export const useAuth = create<AuthState>((set) => ({
   async logout() {
     await api("/auth/logout", { method: "POST" }).catch(() => undefined);
     setAccessToken(null);
+    clearOwned();
     set({ user: null });
   },
   async rename(displayName) {
@@ -42,6 +44,7 @@ export const useAuth = create<AuthState>((set) => ({
   async deleteAccount(password) {
     await api("/me", { method: "DELETE", body: json({ password }) });
     setAccessToken(null);
+    clearOwned();
     set({ user: null });
   },
 }));

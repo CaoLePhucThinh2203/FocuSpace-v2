@@ -10,7 +10,7 @@ export function catalogItemsService(db: Db) {
       });
       return rows.map((r) => ({
         code: r.code, name: r.name, description: r.description, group: r.itemGroup, width: r.width, height: r.height,
-        rooms: [...(r.inStudy ? ["study"] : []), ...(r.inBed ? ["bed"] : [])], defaultVol: r.defaultVol, removable: r.removable,
+        rooms: [...(r.inStudy ? ["study"] : []), ...(r.inBed ? ["bed"] : [])], defaultVol: r.defaultVol, removable: r.removable, price: r.price,
       }));
     },
   };

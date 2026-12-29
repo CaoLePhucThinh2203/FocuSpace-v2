@@ -85,7 +85,7 @@ Hai khối lớn: **ứng dụng trong trình duyệt** chịu toàn bộ trải
 
 ### Kiểu kiến trúc
 
-- **Modular monolith**, không dùng microservice: chỉ có 5 miền nghiệp vụ nhỏ (auth, room state, telemetry, catalog, stats), tương ứng 5 lớp service AuthService, RoomStateService, TelemetryService, CatalogService, StatsService, 14 endpoint; tách service sẽ tăng chi phí vận hành mà không có lợi về mở rộng.
+- **Modular monolith**, không dùng microservice: chỉ có 6 miền nghiệp vụ nhỏ (auth, room state, telemetry, catalog, stats, shop từ v6.24), tương ứng 5 lớp service AuthService, RoomStateService, TelemetryService, CatalogService, StatsService, 14 endpoint; tách service sẽ tăng chi phí vận hành mà không có lợi về mở rộng.
 
 - Backend phân lớp: routes (HTTP, validate) → services (nghiệp vụ) → Prisma (dữ liệu). Phụ thuộc bên ngoài truyền vào qua tham số (ví dụ createApp({ db })) để test được — tinh thần Ports & Adapters.
 
@@ -135,6 +135,7 @@ Hai khối lớn: **ứng dụng trong trình duyệt** chịu toàn bộ trải
 | RoomStateService | `backend/src/areas/study/roomStateService.ts` |
 | CatalogService | `backend/src/areas/items-audio/catalogItemsService.ts`, `backend/src/areas/garden/scenesService.ts` |
 | TelemetryService | `backend/src/areas/garden/telemetryService.ts` |
+| ShopService (v6.24, chưa có lớp trong biểu đồ) | `backend/src/areas/shop/` (shopService, coinService, routes), luật coin `shared/src/shop.ts`, ví phía trình duyệt `frontend/src/areas/shop/wallet.ts` |
 
 Router và seeder của mỗi khu vực được nạp tự động (`backend/src/lib/areas.ts`, `frontend/src/lib/areas.ts`), nên phần nền chạy được khi chưa có code của khu vực khác.
 

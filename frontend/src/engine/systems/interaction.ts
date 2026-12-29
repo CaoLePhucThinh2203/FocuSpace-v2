@@ -3,6 +3,8 @@
  * bấm mèo; kéo thả ở drag.ts. Quy tắc đặt đồ BR-03→06 là hàm thuần ở
  * areas/items-audio/engine/placement.ts. Chép từ engine cũ, khối "KHUNG PHÒNG + TỶ LỆ HIỂN THỊ" (Bước 4d).
  */
+import { isLocked } from "@focuspace/shared";
+import { readOwned } from "../../areas/shop/wallet";
 import * as Placement from "../../areas/items-audio/engine/placement";
 import { CAT_MEOW_AT, CAT_WAKE_END } from "../../areas/items-audio/engine/catPose";
 import { ART_N, H, TYPES, W } from "../core/config";
@@ -101,6 +103,7 @@ export function createItems(E: Engine) {
   function notify(msg: string): void { window.dispatchEvent(new CustomEvent("focuspace:notice", { detail: msg })); }
   function addItem(type: string, x: number, y: number): void {
     if (!Placement.canAdd(E.ROOMCFG[E.ROOM.cur].list().length)) { notify(Placement.ROOM_FULL_MESSAGE); return; }   // BR-06 / AC-04.2: phòng đủ 25 đồ thì không thêm, chỉ thông báo
+    if (isLocked(type, readOwned())) { notify("Món này đang khóa, mua bằng coin để dùng"); return; }   // BR-14
     if (!Placement.canPlaceIn(type, E.ROOM.cur)) return;   // BR-05: giường mèo chỉ ở Phòng ngủ
     const t = TYPES[type];
     const d: ItemData = { id: uid(), type, x: x - t.w / 2, y: y - t.h / 2, on: type !== "clock", vol: t.vol ?? 0.5, track: 0 };   // đồng hồ: tích tắc mặc định tắt
@@ -133,6 +136,6 @@ export function createItems(E: Engine) {
 
   const { bindDrag, toLogical, showMeter, hideMeter } = createDrag(E, { moveTo, wakeCat, removeItem });
 
-  return { layout, buildHotspots, spawn, addItem, removeItem, drawItemSprite, clear, toLogical, showMeter, hideMeter };
+  return { layout, buildHotspots, spawn, addItem, notify, removeItem, drawItemSprite, clear, toLogical, showMeter, hideMeter };
 }
 export type Items = ReturnType<typeof createItems>;

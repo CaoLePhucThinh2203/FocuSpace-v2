@@ -2,6 +2,10 @@
  * Thanh công cụ nổi + khay (UC.03, UC.04): khay đồ vật phát âm thanh / trang trí (kéo thẻ vào phòng), bảng âm lượng, khay Khung cảnh.
  * Chép từ engine cũ, phần "Floating Icon Toolbar + khay đồ vật" (Bước 4d).
  */
+import { isLocked, priceOf } from "@focuspace/shared";
+import { coinSvg } from "../../areas/shop/coinIcon";
+import { buyItem, fetchWallet, readOwned } from "../../areas/shop/wallet";
+import { ApiError, errorMessage } from "../../lib/api";
 import { canPlaceIn } from "../../areas/items-audio/engine/placement";
 import { H, LISTENERS, SCENES, TRAYS, TYPES, W, spatial, type TrayKind } from "../core/config";
 import type { Engine, MixRow } from "../core/engine";
@@ -9,6 +13,8 @@ import { $, pt } from "../core/viewport";
 import { drawOutForeground, drawOutStatic, type OutScene } from "../data/rooms/out";
 import { drawApples } from "../data/rooms/outTree";
 import { paintType } from "../systems/sprites";
+
+const ICON_LOCK = `<svg viewBox="0 0 8 9" width="8" height="9" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h4v1H2zM1 1h1v3H1zM6 1h1v3H6zM0 4h8v5H0z"/></svg>`;
 
 export function createTray(E: Engine) {
   const { state } = E;
@@ -76,6 +82,25 @@ export function createTray(E: Engine) {
       trayTypes(kind).forEach(type => cards.appendChild(makeCard(type)));
     }
   }
+  /** Mua ngay trong khay: rời Căn phòng giữa phiên Focus thì phiên bị ghi bỏ dở, nên không bắt người dùng sang trang khác. */
+  function renderBuy(type: string): void {
+    const t = TYPES[type], price = priceOf(type), kind = trayKind!;
+    tray.innerHTML = `<h3>Mua ${t.name}</h3><p class="note" role="status">Đang xem số coin của bạn…</p><div class="actions"><button type="button" class="btn primary" id="buyOk" disabled>Mua ${price} coin</button><button type="button" class="btn" id="buyBack">Quay lại</button></div>`;
+    const note = tray.querySelector<HTMLElement>(".note")!, ok = tray.querySelector<HTMLButtonElement>("#buyOk")!;
+    const fail = (e: unknown) => { note.textContent = e instanceof ApiError && e.status === 401 ? "Đăng nhập ở trang Tài khoản để tích coin và mua đồ." : errorMessage(e); };
+    tray.querySelector("#buyBack")!.addEventListener("click", () => openTray(kind));
+    ok.addEventListener("click", () => {
+      ok.disabled = true;
+      buyItem(type).then(() => { E.items.notify(`Đã mua ${t.name}`); if (note.isConnected) openTray(kind); }, fail);
+    });
+    fetchWallet().then(w => {
+      if (!note.isConnected) return;
+      if (w.owned.includes(type)) { openTray(kind); return; }   // đã mua ở máy khác
+      const lack = price - w.balance;
+      note.textContent = lack > 0 ? `Bạn có ${w.balance} coin, còn thiếu ${lack}. Mỗi phút Focus hoàn thành được 1 coin.` : `Bạn có ${w.balance} coin, mua xong còn ${-lack}.`;
+      ok.disabled = lack > 0;
+    }, fail);
+  }
   /** Thẻ đồ vật trong khay: kéo vào phòng, hoặc bấm / Enter để đặt vào chỗ mặc định */
   function makeCard(type: string): HTMLButtonElement {
     const t = TYPES[type], I = E.items;
@@ -85,6 +110,12 @@ export function createTray(E: Engine) {
     const sc = Math.min(40 / t.w, 32 / t.h); cv.style.width = t.w * sc + "px"; cv.style.height = t.h * sc + "px";
     b.innerHTML = `<span class="ico"></span><span class="nm">${t.name}</span>`;
     b.querySelector(".ico")!.appendChild(cv);
+    if (isLocked(type, readOwned())) {
+      b.classList.add("locked"); b.setAttribute("aria-label", `${t.name} đang khóa, giá ${priceOf(type)} coin`);
+      b.insertAdjacentHTML("beforeend", `<span class="price">${ICON_LOCK}${coinSvg(10)}${priceOf(type)}</span>`);
+      b.addEventListener("click", () => renderBuy(type));
+      return b;
+    }
     let ghost: HTMLDivElement | null = null, moved = false, start: [number, number] | null = null;
     b.addEventListener("pointerdown", e => {
       if (e.button !== 0) return;
