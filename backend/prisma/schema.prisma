@@ -24,6 +24,8 @@ model User {
   refreshTokens RefreshToken[]
   roomState     RoomStateRow?
   usageSessions UsageSession[]
+  coinEntries   CoinEntry[]
+  items         UserItem[]
 
   @@map("users")
 }
@@ -117,9 +119,41 @@ model ItemType {
   inBed       Boolean @default(false) @map("in_bed")
   defaultVol  Float?  @map("default_vol") @db.Real
   removable   Boolean @default(true)
+  price       Int     @default(0)
   sortOrder   Int     @unique @map("sort_order") @db.SmallInt
 
+  owners UserItem[]
+
   @@map("item_types")
+}
+
+/// Sổ coin: mỗi lần cộng (Focus hoàn thành) hoặc trừ (mua đồ) là một dòng; số dư = tổng amount.
+model CoinEntry {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  amount     Int
+  reason     String   @db.VarChar(8)
+  refId      String   @map("ref_id") @db.VarChar(36)
+  occurredAt DateTime @map("occurred_at") @db.Timestamptz
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, reason, refId])
+  @@index([userId, occurredAt])
+  @@map("coin_entries")
+}
+
+model UserItem {
+  userId     String   @map("user_id") @db.Uuid
+  itemCode   String   @map("item_code") @db.VarChar(16)
+  acquiredAt DateTime @default(now()) @map("acquired_at") @db.Timestamptz
+
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item ItemType @relation(fields: [itemCode], references: [code], onDelete: Restrict)
+
+  @@id([userId, itemCode])
+  @@map("user_items")
 }
 
 model Scene {

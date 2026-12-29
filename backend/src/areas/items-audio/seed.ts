@@ -12,7 +12,7 @@ export async function seedItemTypes(db: Db) {
     for (const t of ITEM_TYPES) {
       const data = {
         name: t.name, description: t.description, itemGroup: t.group, width: t.width, height: t.height,
-        inStudy: t.inStudy, inBed: t.inBed, defaultVol: t.defaultVol, removable: t.removable, sortOrder: t.sortOrder,
+        inStudy: t.inStudy, inBed: t.inBed, defaultVol: t.defaultVol, removable: t.removable, price: t.price, sortOrder: t.sortOrder,
       };
       await tx.itemType.upsert({ where: { code: t.code }, update: data, create: { code: t.code, ...data } });
     }
